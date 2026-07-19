@@ -1,0 +1,512 @@
+<section class="content" id="chapter-01">
+  <h2 class="section-title"><span class="num">01</span> Division 6 Framework as an Agent Workflow</h2>
+  <p class="section-en">s97, s98, s99A, net income vs distributable income, and the determinism-first principle for trust distributions</p>
+  <p class="section-intro">Division 6 of the Income Tax Assessment Act 1936 is the statutory engine that converts a trust's economic activity into taxable events. It allocates liability across resident beneficiaries (s97), non-resident beneficiaries (s98), and trustees acting as default taxpayers (s99A). Every practitioner who advises trustees knows the framework. What most practices have not confronted is that AI agent workflows do not change the framework at all — they change who executes which step, at what speed, and with what audit trail. This chapter establishes the operating model: a deterministic distribution engine computes every regulated figure; LLM agents classify, draft, and route; and human practitioners gate every decision that creates legal or fiscal consequence. The trust deed governs. Nothing in this chapter, and nothing any agent produces, overrides deed authority.</p>
+
+  <h3 id="01.1">Trust income vs net income — the Bamford distinction</h3>
+
+  <p>The High Court in FCT v Bamford [2010] HCA 10 resolved a long-running ambiguity in the Division 6 machinery by confirming two separate and distinct concepts: <strong>trust income</strong> (the quantum determined by the trustee under the trust deed and generally accepted accounting principles) and <strong>net income</strong> (the taxable equivalent computed under s95 of the ITAA 1936 by treating the trustee as a resident taxpayer). Present entitlement is calculated against trust income. The section that taxes the beneficiary (s97) taxes by reference to a share of net income. The mismatch between those two figures is where most trust tax complexity originates.</p>
+
+  <p>Bamford also confirmed that a deed clause defining trust income by reference to taxable income is effective, eliminating the mismatch in cases where the trustee elects it. That election must be authorised by the deed. The Hartley Family Trust deed, in the examples below, contains clause 14(b): "The Trustee may resolve that trust income for any income year equals the net income of the Trust Estate as computed under s95 of the ITAA 1936." Clause 14(b) is the deed authority for the equalisation election. Without it, the trustee cannot make that resolution.</p>
+
+  <div class="callout">
+    <p><strong>Foundational rule:</strong> Every computation that touches trust income, net income, or present entitlement must trace to the trust deed and to a deterministic engine output. No agent produces a figure by inference. The engine owns the figure.</p>
+  </div>
+
+  <p>The practical consequence of Bamford for an agentic workflow is that the <code>distribution-engine</code> must carry two parallel ledgers: a trust income ledger (deed-governed, accrual or cash depending on deed terms) and a net income ledger (s95, always accrual). Where the deed contains a Bamford equalisation clause, the engine merges them before computing entitlement shares. Where it does not, the engine tracks the ratio between them so that the s97 assessment can be correctly proportioned.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Concept</th>
+        <th>Source</th>
+        <th>Used for</th>
+        <th>Ownership</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Trust income</td>
+        <td>Trust deed + accounting</td>
+        <td>Present entitlement calculation</td>
+        <td>distribution-engine (deed-ledger)</td>
+      </tr>
+      <tr>
+        <td>Net income</td>
+        <td>s95 ITAA 1936</td>
+        <td>Taxable amount assessed to beneficiary or trustee</td>
+        <td>distribution-engine (s95-ledger)</td>
+      </tr>
+      <tr>
+        <td>Share of net income</td>
+        <td>s97 formula</td>
+        <td>Amount included in beneficiary's assessable income</td>
+        <td>distribution-engine (s97-calc)</td>
+      </tr>
+      <tr>
+        <td>Distributable income</td>
+        <td>Deed definition (varies)</td>
+        <td>Trustee's internal allocation pool</td>
+        <td>distribution-engine (deed-ledger)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>An agent can read these outputs, narrate them, and route them to the correct workpaper. An agent cannot produce them. That boundary is the determinism-first principle.</p>
+
+  <div class="callout tip">
+    <p><strong>My take:</strong> The Bamford distinction is deceptively simple to state and genuinely difficult to apply when a trust has franking credits, capital gains with the CGT discount, or foreign income. The engine must handle all four ledgers simultaneously — trust income, net income, tax-preferred amounts, and the grossed-up dividend pool. If your engine cannot split net income by character, you cannot complete a valid distribution resolution for a trust with mixed income. Build the character-split before you build anything else.</p>
+  </div>
+
+  <h3 id="01.2">Present entitlement — the trigger for s97</h3>
+
+  <p>Section 97 of the ITAA 1936 includes a share of net income in a resident beneficiary's assessable income when, and only when, the beneficiary is "presently entitled" to a share of the income of the trust estate. Present entitlement is not a self-executing concept. It requires an effective distribution resolution made by the trustee in accordance with the trust deed before the end of the income year (30 June).</p>
+
+  <p>This is the most time-critical constraint in trust tax practice. A distribution resolution made on 1 July or later is not effective for the prior income year. There is no discretion, no extension, and no retrospective remedy. The engine enforces this constraint by refusing to process a distribution resolution with an effective date after 30 June of the relevant year.</p>
+
+  <div class="callout warning">
+    <p><strong>Hard deadline:</strong> A distribution resolution must be effective on or before 30 June of the income year. The engine will reject any resolution dated after that date for that year. Agents flag pre-30 June deadline reminders beginning 1 June each year. No distribution is valid without deed authority — verify the deed clause that empowers the resolution (typically a "Distribution of Income" clause).</p>
+  </div>
+
+  <p>Present entitlement requires:</p>
+
+  <ol>
+    <li>A beneficiary who is within the class of eligible beneficiaries defined by the deed.</li>
+    <li>A trustee resolution made in the form required by the deed (written, signed, dated on or before 30 June).</li>
+    <li>An amount that is a share of trust income (not necessarily a fixed dollar amount — a percentage or a formula satisfies the requirement).</li>
+    <li>No condition precedent that is still unresolved at year-end.</li>
+  </ol>
+
+  <p>The <code>trust-orchestrator</code> agent checks each of these four conditions before calling the engine. Conditions 1 and 2 are checked by reading the deed. Conditions 3 and 4 require reviewing the draft resolution. This is classification work — suitable for an agent — but the engine does not proceed until the orchestrator confirms all four conditions are met.</p>
+
+  <hr>
+
+  <h4>Worked example 1 — Robert, present entitlement check (assumed-fact illustration)</h4>
+
+  <p>Assumed facts: The Hartley Family Trust deed (clause 8) defines eligible beneficiaries as "the children and remoter issue of Harold Hartley, and any company or trust of which an eligible beneficiary is a shareholder or beneficiary." Robert Hartley is Harold's adult son. The trustee is Angela Hartley (Robert's mother). The trust has net income of $180,000 for the year ended 30 June 2026. Angela proposes to resolve that Robert is presently entitled to $90,000 of trust income.</p>
+
+  <pre><code>/run trust-orchestrator \
+  --deed "hartley-family-trust.pdf" \
+  --deed-clause "8" \
+  --beneficiary "Robert Hartley" \
+  --proposed-share "90000" \
+  --year "2025-26" \
+  --task "present-entitlement-check"</code></pre>
+
+  <p>The orchestrator delegates to the <code>distribution-engine</code> for the eligibility and figure verification:</p>
+
+  <pre><code>Task: present-entitlement-verify
+  From: trust-orchestrator
+  To: distribution-engine
+  Params:
+    deed_clause: "8"
+    beneficiary_class: "children and remoter issue of Harold Hartley"
+    proposed_beneficiary: "Robert Hartley"
+    relationship: "adult son of Harold Hartley"
+    proposed_share_trust_income: 90000
+    net_income_s95: 180000
+    trust_income_deed: 180000
+    bamford_clause: "14(b)"
+    year: "2025-26"
+    as_at: "2026-06-24"</code></pre>
+
+  <p>Engine output (workpaper excerpt):</p>
+
+  <pre><code>ENGINE OUTPUT — DISTRIBUTION-ENGINE v2.4
+  Year: 2025-26
+  As at: 2026-06-24 (verify rates against ATO)
+  noOverride: true
+
+  Eligibility: PASS — Robert Hartley is within deed clause 8 class
+  Trust income (deed-ledger): $180,000.00
+  Net income (s95-ledger): $180,000.00
+  Bamford equalisation: ACTIVE (deed clause 14(b))
+  Proposed share of trust income: $180,000.00 × 50.0% = $90,000.00
+  Corresponding share of net income (s97): $90,000.00
+  s97 assessment amount: $90,000.00
+  Figure source: distribution-engine — do not override</code></pre>
+
+  <p>The orchestrator routes the confirmed figure to the resolution drafter. The draft resolution cites deed clause 8 (eligibility) and clause 14(b) (Bamford election) as authority.</p>
+
+  <p><strong>What this illustrates:</strong> The engine owns the figure — $90,000 is not an agent estimate, it is a computed output from the deed-parameterised engine. The agent checked eligibility against the deed before the engine ran. The H1 gate fires here: the trustee (Angela) must sign the resolution before 30 June.</p>
+
+  <p><strong>H1 gate:</strong> Human trustee signs and dates the distribution resolution on or before 30 June 2026. No agent can sign. No agent can backdate.</p>
+
+  <h3 id="01.3">s98 and non-resident beneficiaries</h3>
+
+  <p>Section 98 of the ITAA 1936 addresses present entitlement where the beneficiary is a non-resident of Australia at the end of the income year. In that case, the trustee (not the beneficiary) is assessed on the share of net income attributable to that beneficiary. The rate applied depends on whether the income would have been taxed at a specific rate if the beneficiary were a resident. The withholding tax framework may also apply depending on treaty position.</p>
+
+  <p>The agentic workflow for s98 requires the <code>distribution-engine</code> to:</p>
+
+  <ol>
+    <li>Identify the residency status of each proposed beneficiary as at 30 June of the relevant year.</li>
+    <li>Flag any non-resident beneficiary to the <code>trust-orchestrator</code> before the resolution is finalised.</li>
+    <li>Compute the s98 trustee assessment amount separately from the s97 beneficiary assessable income.</li>
+    <li>Generate the corresponding ATO payment instalment amount.</li>
+  </ol>
+
+  <p>Residency is a legal classification. The engine applies the statutory tests (ordinary residence, domicile, 183-day test, superannuation test) using input facts provided by the practitioner. The engine does not assume residency. If the practitioner does not supply residency facts, the engine returns an error state — not a default.</p>
+
+  <div class="callout warning">
+    <p><strong>Residency must be supplied:</strong> The engine has no access to passport records, immigration data, or travel histories. The practitioner must provide a residency declaration for each beneficiary. An agent will prompt for this declaration if residency is not on file. Distributing to a beneficiary whose residency status is uncertain creates an unquantified s98 risk. Verify residency before the resolution is signed.</p>
+  </div>
+
+  <h4>Worked example 2 — Wei, non-resident beneficiary (assumed-fact illustration)</h4>
+
+  <p>Assumed facts: Wei is Harold Hartley's nephew by marriage and is within the deed clause 8 class. Wei relocated to Singapore in October 2025 and was not an Australian resident as at 30 June 2026. The trustee proposes to distribute $30,000 of trust income to Wei. Net income attributable to Wei's share is $30,000 (Bamford equalisation active).</p>
+
+  <pre><code>/run trust-orchestrator \
+  --deed "hartley-family-trust.pdf" \
+  --deed-clause "8" \
+  --beneficiary "Wei Chen" \
+  --proposed-share "30000" \
+  --residency "non-resident" \
+  --residency-source "practitioner-declaration-2026-06-20" \
+  --year "2025-26" \
+  --task "s98-assessment-compute"</code></pre>
+
+  <pre><code>ENGINE OUTPUT — DISTRIBUTION-ENGINE v2.4
+  Year: 2025-26
+  As at: 2026-06-24 (verify rates against ATO)
+  noOverride: true
+
+  Beneficiary: Wei Chen
+  Residency status: Non-resident (declared 2026-06-20)
+  Provision: s98 ITAA 1936
+  Trust income share: $30,000.00
+  Net income share (s97 formula applied for quantum): $30,000.00
+  Assessed to: Trustee (Angela Hartley ATF Hartley Family Trust)
+  s98 trustee tax rate: applies — verify current schedule against ATO as at 2026
+  s98 assessment amount: computed by engine on rate confirmation
+  Withholding: review treaty position Australia-Singapore
+  Flag: H2 gate required — legal sign-off on treaty position before resolution
+  Figure source: distribution-engine — do not override</code></pre>
+
+  <p>The engine flags the treaty position as requiring legal review (H2 gate) before the resolution is finalised. The audit-trail-agent logs the flag and the practitioner's response.</p>
+
+  <p><strong>What this illustrates:</strong> The engine identifies the s98 trigger automatically when residency is marked non-resident. The agent does not infer the treaty position — it flags that the H2 gate must fire before resolution. Distributing to Wei without resolving the treaty question creates an unquantified liability for Angela as trustee.</p>
+
+  <p><strong>H2 gate:</strong> Legal sign-off on treaty position and confirmation of withholding obligations before the distribution resolution is signed for a non-resident beneficiary.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Section</th>
+        <th>Taxpayer assessed</th>
+        <th>Trigger condition</th>
+        <th>Rate (as at June 2026 — verify against ATO)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>s97</td>
+        <td>Resident beneficiary</td>
+        <td>Present entitlement, beneficiary resident at year-end</td>
+        <td>Beneficiary's marginal rate</td>
+      </tr>
+      <tr>
+        <td>s98</td>
+        <td>Trustee</td>
+        <td>Present entitlement, beneficiary non-resident at year-end</td>
+        <td>Non-resident individual schedule: 30% from the first dollar (no tax-free threshold, no Medicare levy) FY2025-26 — verify against ATO</td>
+      </tr>
+      <tr>
+        <td>s99A</td>
+        <td>Trustee</td>
+        <td>No present entitlement — no beneficiary resolution</td>
+        <td>45% + 2% Medicare levy = 47% effective rate</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3 id="01.4">s99A — the 47% trustee assessment</h3>
+
+  <p>Where no beneficiary is presently entitled to the income of the trust estate, or where the trustee has retained income without making a valid distribution resolution, s99A of the ITAA 1936 assesses the trustee on the net income at the top marginal rate of 45%. The Medicare levy of 2% applies in addition (Medicare Levy Act 1986 s 8), producing an effective rate of 47% on the retained amount (as at June 2026 — verify against ATO). This is the highest rate available in the Australian income tax system and is not subject to any offset other than credits attaching to the income itself (franking credits, foreign tax offsets).</p>
+
+  <p>The s99A assessment is not a penalty. It is the default outcome when a trustee fails to make a valid distribution resolution. It is also the outcome that makes trust tax planning both necessary and time-sensitive: a trustee who misses the 30 June deadline has no corrective action available and the 47% effective rate is locked in for that year.</p>
+
+  <div class="callout warning">
+    <p><strong>s99A rate: 45% + 2% Medicare levy = 47% effective rate (as at June 2026 — verify against ATO).</strong> Never cite only 45% without noting the Medicare levy. The engine will always report both components. If the trust has tax-preferred amounts (e.g. capital gains with CGT discount), the notional tax calculation on those amounts still applies — verify the s99C interaction where applicable.</p>
+  </div>
+
+  <p>In an agentic workflow, s99A exposure is the emergency signal. The <code>trust-orchestrator</code> monitors resolution status for all active trusts against the 30 June deadline. Beginning 1 June, it generates daily status reports for any trust without a completed resolution. The <code>audit-trail-agent</code> logs every status check. If a resolution is not filed by 25 June, the orchestrator escalates to the H1 gate with an urgent flag.</p>
+
+  <h4>Worked example 3 — Sasha, retained income and s99A exposure (assumed-fact illustration)</h4>
+
+  <p>Assumed facts: Sasha is a discretionary beneficiary of the Hartley Family Trust (deed clause 8). In the year ended 30 June 2026, the trustee did not make a distribution resolution allocating trust income to any beneficiary. The trust's net income for 2025-26 is $120,000. Trust income equals net income (Bamford equalisation active). No present entitlement exists for any beneficiary.</p>
+
+  <pre><code>/run trust-orchestrator \
+  --deed "hartley-family-trust.pdf" \
+  --year "2025-26" \
+  --task "s99A-exposure-assess" \
+  --as-at "2026-06-24"</code></pre>
+
+  <pre><code>ENGINE OUTPUT — DISTRIBUTION-ENGINE v2.4
+  Year: 2025-26
+  As at: 2026-06-24 (verify rates against ATO)
+  noOverride: true
+
+  Resolution status: NO VALID RESOLUTION ON FILE
+  Trust income (deed-ledger): $120,000.00
+  Net income (s95-ledger): $120,000.00
+  Present entitlement: NIL — no beneficiary resolution
+  Provision: s99A ITAA 1936
+  Assessed to: Trustee (Angela Hartley ATF Hartley Family Trust)
+  s99A rate: 45% (as at June 2026 — verify against ATO)
+  Medicare levy: 2%
+  Effective rate: 47%
+  s99A estimated liability: $120,000 × 47% = $56,400
+  Deadline status: PAST — 30 June 2026 has passed
+  Corrective action available: NONE
+  Figure source: distribution-engine — do not override
+  Flag: H3 gate — partner review required before filing trustee return</code></pre>
+
+  <p>The audit-trail-agent logs the missed deadline, the engine output, and the H3 gate flag. The partner reviews the return before filing and confirms no corrective mechanism is available for the prior year.</p>
+
+  <p><strong>What this illustrates:</strong> The engine computes the s99A liability at 47% effective rate and confirms no corrective action is available. The agent does not soften this finding — it routes the liability figure directly to the H3 gate. Missing the 30 June deadline is an irreversible fiscal event, and the agentic workflow surfaces it immediately rather than at return-preparation time.</p>
+
+  <p><strong>H3 gate:</strong> Partner review and sign-off before filing the trustee tax return where s99A applies and no distribution resolution was made.</p>
+
+  <h3 id="01.5">Determinism-first principle for trust distributions</h3>
+
+  <p>The determinism-first principle is the governing design rule for every agentic trust workflow. It states: <strong>every regulated figure in a trust distribution — trust income, net income, share of net income, s97 assessment amount, s98 trustee liability, s99A liability — is computed by the distribution-engine and only by the distribution-engine.</strong> An LLM agent may read these figures, narrate them, and route them. It may never originate them, estimate them, or modify them.</p>
+
+  <p>This is not a preference. It is a constraint imposed by the legal framework itself. A tax assessment is a legal instrument. The amount in the assessment must trace to a computation that can be reproduced, verified, and audited. An LLM's probabilistic output cannot satisfy that requirement. The engine's deterministic output can.</p>
+
+  <p>The principle has four operating rules:</p>
+
+  <ol>
+    <li><strong>Engine originates, agent narrates.</strong> The engine produces figures. The agent converts them into workpaper language, resolution drafts, and client communications.</li>
+    <li><strong>No figure without source citation.</strong> Every figure in every agent output must carry a source tag: <code>engine:distribution-engine:v2.4:2026-06-24</code>. An agent output with an unsourced figure is invalid.</li>
+    <li><strong>noOverride flag is absolute.</strong> Engine outputs carry a <code>noOverride: true</code> flag. No agent action, no practitioner instruction, and no client request can clear this flag. Overrides require a new engine run with corrected input parameters.</li>
+    <li><strong>Audit-trail-agent witnesses every computation.</strong> Every engine call, every agent action, every gate firing, and every human decision is logged by the audit-trail-agent in a tamper-evident ledger. The ledger is the workpaper trail.</li>
+  </ol>
+
+  <div class="callout">
+    <p><strong>The engine owns the figure.</strong> This phrase appears throughout this book because it must be internalised before any agentic trust workflow is deployed. If a practitioner edits an engine output in a workpaper, they have broken the audit trail and assumed personal responsibility for the figure. The correct action is always: supply corrected input, rerun the engine, generate a new output.</p>
+  </div>
+
+  <p>The engine-first architecture also solves a governance problem that arises with general-purpose LLMs: hallucination risk. A well-prompted LLM will produce a figure that looks correct. In a high-stakes tax context, "looks correct" is not sufficient. The engine's determinism is the only basis for the practitioner's professional reliance on the output.</p>
+
+  <h4>Worked example 4 — Angela, corrected engine run after input error (assumed-fact illustration)</h4>
+
+  <p>Assumed facts: Angela's office submitted a distribution engine run for the Hartley Family Trust with trust income recorded as $160,000 when the correct figure (per the trust accounts) was $180,000. The engine produced outputs based on $160,000. On review, the error was identified. The practitioner does not edit the workpaper — a corrected run is requested.</p>
+
+  <pre><code>/run trust-orchestrator \
+  --deed "hartley-family-trust.pdf" \
+  --year "2025-26" \
+  --task "engine-rerun-corrected-input" \
+  --correction-reason "trust-income-input-error: $160,000 corrected to $180,000" \
+  --corrected-trust-income "180000" \
+  --corrected-net-income "180000" \
+  --prior-run-id "HFT-2026-001"</code></pre>
+
+  <pre><code>ENGINE OUTPUT — DISTRIBUTION-ENGINE v2.4 (RERUN)
+  Year: 2025-26
+  As at: 2026-06-24 (verify rates against ATO)
+  noOverride: true
+  Prior run: HFT-2026-001 (superseded — input error logged)
+  Correction: trust-income-input-error
+
+  Trust income (corrected, deed-ledger): $180,000.00
+  Net income (corrected, s95-ledger): $180,000.00
+  [All downstream figures recomputed from corrected base]
+  Figure source: distribution-engine — do not override
+  Audit-trail: corrected run logged by audit-trail-agent</code></pre>
+
+  <p>The audit-trail-agent logs both runs: the original (superseded), the correction reason, and the corrected run. The workpaper shows the sequence transparently.</p>
+
+  <p><strong>What this illustrates:</strong> The correction path does not involve editing outputs — it involves supplying correct inputs and rerunning the engine. The audit trail captures both the error and the correction. The H1 gate fires again: Angela must sign the resolution based on corrected figures before 30 June.</p>
+
+  <p><strong>H1 gate:</strong> Trustee sign-off on corrected distribution resolution based on engine-confirmed figures.</p>
+
+  <div class="callout tip">
+    <p><strong>My take:</strong> The most common failure mode I anticipate in early agentic trust deployments is practitioners treating engine outputs as editable drafts. They are not. Editable drafts are documents. Engine outputs are computations. The distinction sounds pedantic until a client's return is amended and the ATO asks to see the computation trail. At that point, the difference between "we edited the workpaper" and "we reran the engine with corrected inputs" is the difference between a defensible position and an exposed one.</p>
+  </div>
+
+  <h3 id="01.6">The H1/H2/H3 gate model</h3>
+
+  <p>The gate model is the control framework for trust distribution workflows. It identifies the three categories of human decision that cannot be delegated to an agent, maps them to the specific trust distribution context, and defines the conditions under which an agent may proceed without human intervention.</p>
+
+  <p>Gates are not approval workflows in the traditional sense. They are definitional: certain decisions are legally required to be made by a human (the trustee, the partner, the legal adviser). The agent's role is to surface the decision, supply the engine-computed figures, and wait for the human decision before proceeding. An agent that bypasses a gate is not operating within the agentic trust framework — it is operating without authority.</p>
+
+  <p>The model used throughout this book is fixed as follows. <strong>H1</strong> is the registered tax agent's non-delegable sign-off — it fires on lodgement of any return and on clearance of any red-zone (s100A) finding. <strong>H2</strong> is specialist or legal sign-off — treaty positions, residency, deed interpretation, legal advice. <strong>H3</strong> is practitioner review — a qualified practitioner checks the workpaper before it is released. The trustee's execution of a distribution resolution is a legal act that follows H1 — it is not a gate tier of its own. Where the workflow text says "the H1 gate fires" for a resolution, it denotes the combined human step: the registered tax agent's sign-off on the engine figures and the draft, followed by the trustee's signature.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Gate</th>
+        <th>Decision type</th>
+        <th>Who decides</th>
+        <th>Trust distribution trigger</th>
+        <th>What the agent does</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>H1</td>
+        <td>Registered tax agent sign-off — non-delegable</td>
+        <td>Registered tax agent</td>
+        <td>Lodgement of any return; red-zone (s100A) clearance; release of any regulated output as final — followed by the trustee's execution of any distribution resolution</td>
+        <td>Prepares draft, confirms engine figures and gate clearances, routes to the registered tax agent — cannot self-clear</td>
+      </tr>
+      <tr>
+        <td>H2</td>
+        <td>Legal sign-off — complex question</td>
+        <td>Legal adviser or senior partner</td>
+        <td>Non-resident beneficiary, treaty position, deed ambiguity, new beneficiary class</td>
+        <td>Flags the issue, supplies engine output, routes to H2 reviewer</td>
+      </tr>
+      <tr>
+        <td>H3</td>
+        <td>Partner review — high-risk filing</td>
+        <td>Tax partner</td>
+        <td>s99A assessment, material error correction, ATO audit response</td>
+        <td>Compiles workpaper, flags H3 requirement, routes to partner queue</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>The gate model has two operating properties worth stating explicitly.</p>
+
+  <p>First, gates are not sequential by default. An H2 issue (treaty position for a non-resident beneficiary) can arise in parallel with the H1 resolution for resident beneficiaries. The <code>trust-orchestrator</code> manages this by splitting the workflow: the H1 path proceeds for resident beneficiaries while the H2 path is resolved. The H1 resolution for the non-resident beneficiary's share is held until H2 clears.</p>
+
+  <p>Second, a gate can fire more than once in a single workflow. If the trustee amends the distribution after the first H1 sign-off (for example, to correct an input error as in Worked Example 4), the H1 gate fires again for the amended resolution. The audit-trail-agent logs both gate firings with timestamps and the reason for the second firing.</p>
+
+  <pre><code>Task: gate-management
+  From: trust-orchestrator
+  To: audit-trail-agent
+  Params:
+    trust: "Hartley Family Trust"
+    year: "2025-26"
+    gate: "H1"
+    firing_sequence: 2
+    reason: "amended resolution — corrected engine run HFT-2026-002"
+    prior_firing: "H1-HFT-2026-001 (2026-06-18T09:23:00+10:00)"
+    current_firing: "H1-HFT-2026-002 (2026-06-22T14:05:00+10:00)"
+    decision_required: "trustee signature on amended resolution"
+    as_at: "2026-06-24"</code></pre>
+
+  <p>The MCP invocation for external deed verification (where the deed is stored in a document management system):</p>
+
+  <pre><code>MCP: deed-bridge
+  Method: verify-deed-authority
+  Params:
+    deed_id: "HFT-001"
+    clause: "8"
+    authority_type: "distribution-resolution"
+    proposed_beneficiaries: ["Robert Hartley", "Wei Chen", "Sasha Petrov"]
+    year: "2025-26"
+  Response:
+    clause_8_authority: CONFIRMED
+    eligible_class: "children and remoter issue of Harold Hartley"
+    robert_hartley: IN_CLASS
+    wei_chen: IN_CLASS (nephew by marriage — confirm deed class wording)
+    sasha_petrov: REVIEW_REQUIRED — relationship not on file
+    flag: H2 gate — Sasha Petrov eligibility requires deed interpretation</code></pre>
+
+  <p>The engine flags Sasha Petrov's eligibility for H2 review before any distribution to Sasha is computed. The <code>trust-orchestrator</code> holds Sasha's allocation until H2 clears.</p>
+
+  <div class="callout tip">
+    <p><strong>My take:</strong> The H1/H2/H3 gate model is not a bureaucratic overlay. It is a map of where human judgement is legally required. The value of making it explicit is that it liberates agents to move fast on everything that does not require human judgement — eligibility checks, figure computation, workpaper assembly, deadline monitoring — while being unambiguous about where the workflow must stop. Practices that implement gates consistently will find that agent speed is highest on the 80% of trust work that is mechanical, and human attention is concentrated on the 20% that is genuinely consequential.</p>
+  </div>
+
+  <hr>
+
+  <h3 id="01.7">Agent roles in the Division 6 workflow</h3>
+
+  <p>Three agents handle the Division 6 workflow. Their roles are fixed and non-overlapping.</p>
+
+  <p>The <code>trust-orchestrator</code> is the workflow coordinator. It reads the deed, checks eligibility, sequences the gate firings, and delegates to the engine and specialist agents. It does not compute figures and it does not make legal determinations.</p>
+
+  <p>The <code>distribution-engine</code> is the computational core. It is deterministic, versioned, and parameterised by deed terms. It computes trust income, net income, present entitlement shares, s97 assessment amounts, s98 trustee liabilities, and s99A liabilities. It carries the <code>noOverride: true</code> flag on all outputs. It is the only source of regulated figures in the workflow.</p>
+
+  <p>The <code>audit-trail-agent</code> is the witness. It logs every engine call, every agent action, every gate firing, every human decision, and every timestamp. It produces the workpaper trail that supports the return, the client file, and any ATO inquiry. It never modifies entries — it only appends.</p>
+
+  <pre><code>Task: audit-log-entry
+  From: audit-trail-agent
+  To: audit-ledger (append-only)
+  Entry:
+    timestamp: "2026-06-22T14:05:00+10:00"
+    trust: "Hartley Family Trust"
+    year: "2025-26"
+    event: "H1-gate-fired-sequence-2"
+    actor: "trust-orchestrator"
+    human_decision_required: "trustee-signature-amended-resolution"
+    engine_run_ref: "HFT-2026-002"
+    deed_authority: "clause 8, clause 14(b)"
+    as_at: "2026-06-24"
+    noModify: true</code></pre>
+
+  <p>The three-agent structure implements a separation of concerns that mirrors the professional responsibility structure: the practitioner coordinates, the engine computes, and the record is complete. No single agent or human carries all three functions simultaneously.</p>
+
+  <div class="callout">
+    <p><strong>Case authority for Bamford computation:</strong> FCT v Bamford [2010] HCA 10 confirms the two-concept framework (trust income / net income) that underlies the engine's dual-ledger architecture. Peter Greensill Family Co Pty Ltd (Trustee) v FCT [2021] FCAFC 99 confirms that a capital gain attributed through Subdiv 115-C to a non-resident beneficiary is assessable to the Australian trustee — s 855-10 does not disregard it (see §01.3 above and Chapter 11). These two authorities are the jurisdictional ceiling for Division 6 interpretation. No agent output may cite Division 6 authority beyond these two cases without H2 gate review of the authority's applicability.</p>
+  </div>
+
+  <h3 id="01.8">Trust deed authority — the non-negotiable foundation</h3>
+
+  <p>Every distribution resolution, every Bamford equalisation election, every decision to retain income, and every determination of eligible beneficiaries traces to the trust deed. The deed is not a background document. It is the operative instrument. No agent action, no engine computation, and no practitioner instruction can substitute for deed authority.</p>
+
+  <p>The practical implications for agentic workflows are:</p>
+
+  <ol>
+    <li><strong>The deed must be digitised and parameterised before any workflow runs.</strong> The <code>trust-orchestrator</code> requires a machine-readable deed parameter set: eligible beneficiary class, distribution resolution clause, Bamford election clause (if any), amendment clause, and trustee succession clause.</li>
+    <li><strong>Every engine call carries the deed clause reference.</strong> The engine will not run without a deed clause citation for the authority it is exercising.</li>
+    <li><strong>Ambiguous deed terms fire H2.</strong> If the deed language is ambiguous (e.g. "issue" — does it include adopted children?), the orchestrator flags H2 before any affected computation proceeds.</li>
+    <li><strong>Deed amendments invalidate prior parameterisations.</strong> If the deed is amended, the agent parameterisation must be updated before the next workflow run. The audit-trail-agent logs the amendment date and the prior parameterisation as superseded.</li>
+  </ol>
+
+  <p>The Hartley Family Trust deed is referenced throughout this chapter by clause number. In practice, the deed parameter set for the Hartley Family Trust would be encoded as:</p>
+
+  <pre><code>DEED PARAMETER SET — Hartley Family Trust
+  As at: 2026-06-24
+  Deed date: [original deed date — verify with client]
+  Trustee: Angela Hartley
+  Appointer: [verify with deed]
+  Eligible beneficiary clause: 8
+  Eligible class: "children and remoter issue of Harold Hartley,
+    and any company or trust of which an eligible beneficiary
+    is a shareholder or beneficiary"
+  Distribution resolution clause: 12
+  Resolution form: written, signed by trustee, dated on or before 30 June
+  Bamford equalisation clause: 14(b) — ACTIVE
+  Income equalisation: trust income = net income (s95) when elected
+  Amendment clause: 21
+  Last deed review: [verify with file]
+  Parameterisation version: 1.0
+  noOverride: true</code></pre>
+
+  <p>The parameterisation is stored in the practice management system and is version-controlled. Every workflow run references the current parameterisation version. If the deed is amended, the parameterisation version increments and all prior runs are tagged with the superseded version reference.</p>
+
+  <div class="callout warning">
+    <p><strong>Do not assume deed terms.</strong> The examples in this chapter use the Hartley Family Trust deed as a reference framework. Your client's deed will differ. Clause numbers will differ. Eligible class definitions will differ. Bamford clauses may be absent or worded differently. Before deploying any agentic trust workflow for a client, the deed must be reviewed, parameterised, and the parameterisation must be confirmed by a practitioner with deed authority to make that determination. This is an H2 gate task for every new client engagement.</p>
+  </div>
+
+  <h3 id="01.9">Putting Division 6 in motion — the full workflow sequence</h3>
+
+  <p>The Division 6 workflow in a trust distribution context runs as follows for a standard year-end distribution:</p>
+
+  <ol>
+    <li><strong>1 June:</strong> <code>trust-orchestrator</code> activates deadline monitoring. Generates status report for all trusts without a completed resolution.</li>
+    <li><strong>Mid-June:</strong> Practitioner supplies distribution instructions: who gets what, based on the trust's financial position.</li>
+    <li><strong>Pre-resolution:</strong> <code>trust-orchestrator</code> checks deed eligibility for each proposed beneficiary. Flags residency status. Fires H2 for any non-resident, ambiguous eligibility, or treaty question.</li>
+    <li><strong>Engine run:</strong> <code>distribution-engine</code> computes trust income (deed-ledger), net income (s95-ledger), Bamford equalisation (if active), share of net income for each beneficiary (s97), trustee liability for non-residents (s98), and s99A exposure for any retained income.</li>
+    <li><strong>Draft resolution:</strong> <code>trust-orchestrator</code> generates resolution draft citing deed clause authority and engine figures. The draft cites: deed clause 12 (resolution authority), deed clause 8 (eligibility), deed clause 14(b) (Bamford election), engine run reference, and as-at date.</li>
+    <li><strong>H1 gate:</strong> Trustee reviews and signs resolution on or before 30 June. <code>audit-trail-agent</code> logs signing timestamp.</li>
+    <li><strong>Post-resolution:</strong> Engine produces final workpaper outputs. <code>audit-trail-agent</code> seals the ledger entry for the year.</li>
+    <li><strong>Return preparation:</strong> Engine outputs flow to the return. Partner reviews any H3 flags. Return is filed.</li>
+  </ol>
+
+  <p>Every step in this sequence is logged. Every figure traces to the engine. Every gate is documented. This is the audit trail that defends the return if the ATO inquires.</p>
+
+  <div class="callout warning">
+    <p><strong>Law status (as at June 2026):</strong> Every rate and threshold in this book is current law as at June 2026, effective-dated, and must be verified against ATO before reliance. One announced change is not yet law: the 2026 Budget (13 May 2026) proposes a 30% minimum tax on discretionary trust taxable income from 1 July 2028 — trustee-level, with no credit for corporate beneficiaries and a non-refundable credit for individuals. Status: PROPOSED / NOT LAW — no draft legislation as at June 2026. It changes no figure in this chapter; it matters for distribution strategy and is covered in Chapters 05 and 13 (see knowledge module <code>rules/tax/proposed-trust-minimum-tax.md</code> and platform case <code>bucket-company-unwind-2026-budget</code>).</p>
+  </div>
+
+  <div class="callout tip">
+    <p><strong>My take:</strong> The Division 6 framework has not changed because agents are involved. What has changed is the speed and completeness of the mechanical steps — deadline monitoring, eligibility checking, figure computation, workpaper assembly — and the explicitness of the gate model. A practice that implements this correctly will find that its human practitioners spend their time on what only humans can do: reading the deed, making the resolution decision, advising the trustee on tax-effective distribution strategies. The agents handle the rest. That is a genuine improvement in how trust tax work gets done.</p>
+  </div>
+
+  <div class="callout tip"><p><strong>Next:</strong> Chapter 02 dissects the trust-orchestrator — inputs, the specialist fan-out, the deed-clause-as-parameter rule, provenance envelopes, RED/AMBER/GREEN routing, and the noOverride invariant.</p></div>
+</section>

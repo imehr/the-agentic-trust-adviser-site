@@ -1,0 +1,666 @@
+<section class="content" id="chapter-09">
+  <h2 class="section-title"><span class="num">09</span> Part IVA in the Trust Context</h2>
+  <p class="section-en">Dominant purpose, scheme identification, the Commissioner's power, and the H1 gate</p>
+  <p class="section-intro">Part IVA sits behind every major trust distribution decision like a second door. You can clear s100A, document the family dealings, and still face the Commissioner's general anti-avoidance power if the dominant purpose of the arrangement is obtaining a tax benefit. The two provisions are separate and both can apply to the same arrangement. For the registered tax agent running an agentic trust stack, that distinction is not academic — it determines which gate fires, which agent escalates, and whether you are calling a tax lawyer before the resolution is executed.</p>
+
+  <h3 id="09.1">Part IVA — the general anti-avoidance rule</h3>
+
+  <p>Part IVA of ITAA 1936 spans ss177A through 177G. The Commissioner's power sits in s177F: where a person obtains a tax benefit from a scheme, and a dominant purpose of the scheme was to obtain that tax benefit, the Commissioner may cancel the benefit and include the cancelled amount in the person's assessable income.</p>
+
+  <p>Three elements must all be present before s177F can apply.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Element</th>
+        <th>Statutory source</th>
+        <th>What you are assessing</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Scheme</td>
+        <td>s177A</td>
+        <td>Any arrangement, plan, proposal, or course of action — broad enough to include a series of steps taken as a whole</td>
+      </tr>
+      <tr>
+        <td>Tax benefit</td>
+        <td>s177C</td>
+        <td>A deduction, exemption, exclusion, or non-inclusion that would not have existed "but for" the scheme</td>
+      </tr>
+      <tr>
+        <td>Dominant purpose</td>
+        <td>s177D</td>
+        <td>Objectively assessed by reference to eight matters — not the subjective intent of any participant</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>In the trust context, the "scheme" most commonly presented to the Commissioner is an arrangement designed to direct trust income to low-tax-rate beneficiaries — minors, companies taxed at 25%, or loss entities — in a way that produces a distribution pattern with no commercial rationale other than the tax saving. The tax benefit is the non-inclusion of income in the assessable income of a high-rate taxpayer who, on the counterfactual, would have been assessable on it.</p>
+
+  <p>The critical point: Part IVA does not require a reimbursement agreement. It does not require the beneficiary to provide a benefit back to someone else. It does not require the elements of s100A at all. Part IVA operates independently. Where s100A does not apply — because, for example, the ordinary family dealings exclusion under s100A(8) applies — Part IVA may still be available to the Commissioner if the dominant purpose element is met.</p>
+
+  <div class="callout">
+    <p><strong>My take:</strong> Most practitioners treat Part IVA as a remote backstop they will never actually face. That is the wrong frame. The Commissioner has applied Part IVA to trust arrangements where s100A was not clearly established. The agent stack's job is to flag every indicator. Your job is to take those flags seriously and get the right adviser in the room before the resolution is signed.</p>
+  </div>
+
+  <p>The s100a-agent and the trust-orchestrator both carry Part IVA indicator logic. The agent flags. The agent does not determine. A Part IVA determination requires a qualified adviser with legal training, access to all the facts, and professional indemnity insurance for the conclusion. The flag is the start of the conversation, not the end.</p>
+
+  <pre><code>// Slash command — Part IVA pre-screen
+/trust-orchestrator run-part-iva-prescreen \
+  --trust "Chen Investment Trust" \
+  --income-year "2025-26" \
+  --distribution-pattern distributions/chen-2526.json \
+  --deed-clause "cl.4.2" \
+  --output workpapers/chen-piva-prescreen-2526.json</code></pre>
+
+  <hr />
+
+  <h3 id="09.2">Dominant purpose — objective assessment</h3>
+
+  <p>Section 177D sets out eight matters the Commissioner must consider when determining whether a dominant purpose of obtaining a tax benefit existed. "Dominant" does not mean "sole." An arrangement can have a commercial rationale and still have a dominant purpose of obtaining a tax benefit. The eight matters are considered collectively.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Matter (s177D)</th>
+        <th>What it captures in a trust context</th>
+        <th>Agent signal</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Manner in which the scheme was entered into or carried out</td>
+        <td>Was the distribution pattern established before or after the income was known? Was it structured around tax-rate differentials?</td>
+        <td>Timing-of-resolution flag; income-awareness flag</td>
+      </tr>
+      <tr>
+        <td>Form and substance of the scheme</td>
+        <td>Does the legal form of the distribution match its economic substance? Does the beneficiary actually receive and use the distributed funds?</td>
+        <td>UPE-with-no-sub-trust flag; funds-flow discrepancy</td>
+      </tr>
+      <tr>
+        <td>Time of the scheme</td>
+        <td>Was the trust or distribution structure created at the time income materialised?</td>
+        <td>Trust-establishment-timing flag</td>
+      </tr>
+      <tr>
+        <td>Result — including tax effect</td>
+        <td>What is the net tax saving compared to the counterfactual?</td>
+        <td>Counterfactual-tax-saving computation (engine-owned)</td>
+      </tr>
+      <tr>
+        <td>Any change in financial position of the taxpayer</td>
+        <td>Does the beneficiary's financial position genuinely change — or does the distributed amount flow back to the trustee or a related entity?</td>
+        <td>Funds-recirculation flag</td>
+      </tr>
+      <tr>
+        <td>Any change in financial position of a connected person</td>
+        <td>Who else benefits? Does the high-rate taxpayer still have use or enjoyment of the distributed funds?</td>
+        <td>Economic-benefit-retention flag</td>
+      </tr>
+      <tr>
+        <td>Any other consequence of the scheme</td>
+        <td>Any non-tax consequences — legal, reputational, commercial — that might explain the arrangement?</td>
+        <td>Commercial-rationale scoring (AMBER/RED)</td>
+      </tr>
+      <tr>
+        <td>Nature of any connection between parties</td>
+        <td>Family groupings, related entities, common control — all relevant to whether the arrangement is arm's length</td>
+        <td>Related-party-network flag</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>The assessment is objective. The Commissioner looks at the scheme as a whole and asks: what would a reasonable person, looking at the scheme and its context, identify as the dominant purpose? The taxpayer's stated intent is a relevant fact but it is not determinative.</p>
+
+  <p>In the trust context, the dominant purpose analysis typically focuses on the distribution pattern across multiple years, the identity of the beneficiaries, the lack of any commercial rationale for choosing low-rate beneficiaries over high-rate ones, and whether the funds distributed to low-rate beneficiaries are genuinely applied for their benefit.</p>
+
+  <pre><code>// Engine call — counterfactual tax saving computation
+distribution-engine.computeCounterfactual({
+  trust: "Chen Investment Trust",
+  incomeYear: "2025-26",
+  actualDistributions: distributions.chen2526,
+  counterfactualBeneficiary: "Robert Chen", // highest-rate taxpayer
+  marginalRateActual: 0.16,    // beneficiary marginal rate FY2025-26 (assumed; +2% Medicare levy)
+  marginalRateCounterfactual: 0.47, // Robert's marginal rate (assumed)
+  noOverride: true,
+  asAt: "2026-06-24"
+})</code></pre>
+
+  <p>The engine owns the counterfactual figure. The agent never originates it. The workpaper records the engine call, the inputs, and the as-at date.</p>
+
+  <div class="callout warning">
+    <p><strong>Warning:</strong> The dominant purpose test is assessed across the full scheme — not one distribution in isolation. Where a trust has a multi-year pattern of distributing exclusively to the lowest-rate family member with no documented reason, the agent will flag that pattern as a Part IVA indicator. A single year's distribution to a low-rate beneficiary, with documented commercial rationale, is a different fact pattern. Do not conflate them.</p>
+  </div>
+
+  <hr />
+
+  <h3 id="09.3">The scheme — the full factual matrix</h3>
+
+  <p>Section 177A defines "scheme" broadly: any arrangement, agreement, understanding, promise, undertaking, scheme, plan, or proposal — whether express or implied, formal or informal, or partly or wholly unenforceable. In the trust context, the scheme is usually the full factual matrix of the distribution arrangement — not just the resolution minute, but everything: the creation of the trust, the selection of beneficiaries, the pattern of distributions over time, the use of the funds after distribution, and any related arrangements with connected entities.</p>
+
+  <p>Courts have been willing to characterise the "scheme" at different levels of abstraction — from a single resolution to a multi-year distribution pattern. The level of abstraction affects the dominant purpose analysis. A scheme characterised at a high level of abstraction (the entire distribution history) is more likely to show a dominant purpose of obtaining a tax benefit than a scheme characterised narrowly (a single resolution made for a specific commercial reason).</p>
+
+  <p>The agent cannot determine the appropriate characterisation of the scheme. That is a legal judgement. The agent can document all the facts that are relevant to the characterisation and present them for human review.</p>
+
+  <pre><code>// Task-tool call — scheme documentation
+trust-orchestrator.delegate({
+  agent: "audit-trail-agent",
+  task: "build-scheme-factual-matrix",
+  params: {
+    trust: "Chen Investment Trust",
+    yearsToReview: ["2021-22", "2022-23", "2023-24", "2024-25", "2025-26"],
+    include: [
+      "distribution-resolutions",
+      "beneficiary-tax-profiles",
+      "funds-flow-records",
+      "related-entity-transactions",
+      "trust-deed-amendments"
+    ],
+    output: "workpapers/chen-piva-scheme-matrix-2526.json"
+  }
+})</code></pre>
+
+  <pre><code>// Workpaper excerpt — scheme matrix entry
+{
+  "workpaper_id": "CHEN-PIVA-01-2526",
+  "trust": "Chen Investment Trust",
+  "scheme_description": "Annual discretionary distributions to Nathan Chen (age 19, student, marginal rate ~16% + Medicare) consistently from 2021-22 onward. No documented commercial rationale on file. Robert Chen (trustee, marginal rate ~47%) has discretion. Funds returned to family home loan account in 3 of 5 years reviewed.",
+  "engine": "distribution-engine v2.4",
+  "as_at": "2026-06-24",
+  "noOverride": true,
+  "confidence": "RED",
+  "gate": "H1 — legal advice required before proceeding",
+  "cite": "ITAA 1936 ss177A–177G"
+}</code></pre>
+
+  <p>The scheme matrix is the foundation of the Part IVA analysis. Without it, neither the agent nor a legal adviser can assess the dominant purpose question properly. Building it early — before the current-year resolution is drafted — is the right sequence.</p>
+
+  <hr />
+
+  <h3 id="09.4">The Commissioner's power to cancel a tax benefit</h3>
+
+  <p>Where the three elements are met, s177F gives the Commissioner the power to cancel the tax benefit and include the cancelled amount in the taxpayer's assessable income, or to deny the deduction, exemption, or other tax benefit in whole or in part. The Commissioner also has the power under s177G to make a compensating adjustment in favour of another taxpayer where that is appropriate.</p>
+
+  <p>In the trust context, the typical application is: the Commissioner determines that the arrangement constituted a scheme with a dominant purpose of obtaining a tax benefit (the non-inclusion of income in the assessable income of the high-rate taxpayer). The Commissioner cancels that tax benefit and includes the cancelled amount in the assessable income of the person who obtained the benefit — typically the trustee or the high-rate beneficiary who, on the counterfactual analysis, would have been assessable.</p>
+
+  <p>The consequence is similar in severity to s100A, though the mechanism is different: a s 177F determination cancels the tax benefit — it does not of itself assess the income at the trustee rate. The Commissioner includes the cancelled amount in the assessable income of the person who obtained the benefit (s 177F(1)), with compensating adjustments available under s 177G. Where the counterfactual is that no beneficiary was presently entitled, the practical exposure benchmark is the s99A rate — 45% plus 2% Medicare levy, equalling 47% effective, as at June 2026 — verify before relying. Penalties and interest may also apply.</p>
+
+  <pre><code>// Engine call — s99A exposure quantification
+distribution-engine.computeS99AExposure({
+  trust: "Chen Investment Trust",
+  incomeYear: "2025-26",
+  cancelledBenefit: 180000,   // assumed — engine input
+  s99ARate: 0.47,             // 45% + 2% Medicare levy, as at June 2026
+  noOverride: true,
+  asAt: "2026-06-24",
+  verifyBeforeRelying: true
+})</code></pre>
+
+  <pre><code>// Engine output — s99A exposure (assumed-fact illustration)
+{
+  "trust": "Chen Investment Trust",
+  "incomeYear": "2025-26",
+  "cancelledBenefit": 180000,
+  "s99ATax": 84600,
+  "effectiveRate": "47%",
+  "note": "This figure assumes all cancelled amounts are assessed at the s99A trustee rate. Actual liability depends on the Commissioner's characterisation and the compensating adjustment under s177G. Verify against primary source before relying.",
+  "engine": "distribution-engine v2.4",
+  "as_at": "2026-06-24"
+}</code></pre>
+
+  <p>The engine owns this figure. The agent presents it as an exposure indicator, not a tax determination. The registered tax agent reviews it before it enters a client file.</p>
+
+  <div class="callout">
+    <p><strong>My take:</strong> I treat the Part IVA exposure computation as a worst-case floor — here is what it costs if the Commissioner succeeds. That number, presented clearly in the workpaper before the resolution is finalised, focuses everyone's attention on whether the arrangement is worth defending. Most clients, when they see the s99A exposure as a dollar figure, make better decisions than when they see it as an abstract legal risk.</p>
+  </div>
+
+  <hr />
+
+  <h3 id="09.5">Distinguishing Part IVA from s100A</h3>
+
+  <p>The two provisions often get conflated. They are different instruments with different elements, different consequences at the technical level, and different escalation paths in the agent stack. Understanding the distinction determines which agent carries the flag and which gate fires.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Dimension</th>
+        <th>Section 100A</th>
+        <th>Part IVA</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Statutory location</td>
+        <td>ITAA 1936 s100A</td>
+        <td>ITAA 1936 ss177A–177G</td>
+      </tr>
+      <tr>
+        <td>Key requirement</td>
+        <td>Reimbursement agreement — obligation or expectation that beneficiary provides a benefit to another</td>
+        <td>Scheme with a dominant purpose of obtaining a tax benefit</td>
+      </tr>
+      <tr>
+        <td>Exclusion</td>
+        <td>Ordinary family or commercial dealings (s100A(8))</td>
+        <td>No express exclusion — but commercial rationale is relevant to dominant purpose</td>
+      </tr>
+      <tr>
+        <td>Consequence</td>
+        <td>Beneficiary treated as NOT presently entitled — s99A applies</td>
+        <td>Commissioner cancels tax benefit — s177F; compensating adjustment under s177G</td>
+      </tr>
+      <tr>
+        <td>ATO guidance</td>
+        <td>PCG 2022/2 (green/amber/red zones); TA 2022/1</td>
+        <td>No equivalent PCG for trusts; general Taxpayer Alert history</td>
+      </tr>
+      <tr>
+        <td>Agent carrying the flag</td>
+        <td>s100a-agent (primary)</td>
+        <td>s100a-agent and trust-orchestrator (both carry indicators)</td>
+      </tr>
+      <tr>
+        <td>Gate</td>
+        <td>H1 — legal advice required before proceeding</td>
+        <td>H1 — legal advice required before proceeding</td>
+      </tr>
+      <tr>
+        <td>Can both apply?</td>
+        <td>Yes — s100A does not prevent Part IVA from also applying</td>
+        <td>Yes — Part IVA is a backstop, not a replacement</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>The key practical distinction is this: s100A requires a reimbursement agreement — there must be an obligation or expectation that the beneficiary provides a benefit back to someone else. Where that element is absent, s100A cannot apply. But Part IVA does not require that element. Where an arrangement produces a tax benefit through a scheme with a dominant purpose of obtaining it, Part IVA may apply regardless of whether a reimbursement agreement is present.</p>
+
+  <p>The Commissioner's practice, as I understand it from published guidance and audit activity, is typically to rely on s100A where its elements are cleanly met — because s100A is more targeted and the analysis is more straightforward. Part IVA is the backstop. But the Commissioner has applied both to the same arrangement. The agent stack must carry both flags independently.</p>
+
+  <pre><code>// Task-tool call — parallel s100A and Part IVA flag check
+trust-orchestrator.delegateParallel([
+  {
+    agent: "s100a-agent",
+    task: "run-s100a-analysis",
+    params: {
+      trust: "Chen Investment Trust",
+      incomeYear: "2025-26",
+      distributions: distributions.chen2526,
+      deedClause: "cl.4.2",
+      output: "workpapers/chen-s100a-2526.json"
+    }
+  },
+  {
+    agent: "s100a-agent",
+    task: "run-part-iva-prescreen",
+    params: {
+      trust: "Chen Investment Trust",
+      incomeYear: "2025-26",
+      schemeMatrix: "workpapers/chen-piva-scheme-matrix-2526.json",
+      s177DMatters: true,
+      output: "workpapers/chen-piva-prescreen-2526.json"
+    }
+  }
+])</code></pre>
+
+  <p>Running both analyses in parallel is the correct approach. The s100a-agent carries Part IVA indicator logic as a secondary function. The audit-trail-agent records both outputs in the workpaper file.</p>
+
+  <hr />
+
+  <h3 id="09.6">Agent-led Part IVA indicator flagging and H1 escalation</h3>
+
+  <p>The s100a-agent and the trust-orchestrator carry a Part IVA indicator checklist. The agent assesses each indicator, scores it AMBER or RED, and aggregates to an overall confidence tier. Any RED indicator triggers the H1 gate immediately. An AMBER aggregate also triggers H1. The agent never concludes that Part IVA applies or does not apply — that is the legal determination.</p>
+
+  <pre><code>// MCP invocation — Part IVA indicator checklist
+s100a-agent.runPartIVAIndicators({
+  trust: "Chen Investment Trust",
+  incomeYear: "2025-26",
+  indicators: [
+    "structured-distribution-pattern",
+    "income-splitting-low-rate-beneficiaries",
+    "no-commercial-rationale-documented",
+    "funds-recirculation-detected",
+    "resolution-timing-late",
+    "counterfactual-tax-saving-material"
+  ],
+  thresholds: {
+    red: 2,    // 2+ RED indicators → H1
+    amber: 4   // 4+ AMBER indicators → H1
+  }
+})</code></pre>
+
+  <pre><code>// Agent output — Part IVA flag summary (assumed-fact illustration)
+{
+  "trust": "Chen Investment Trust",
+  "incomeYear": "2025-26",
+  "part_iva_prescreen": {
+    "indicators_assessed": [
+      { "indicator": "structured-distribution-pattern", "score": "RED", "reason": "Five-year unbroken pattern of distributions to lowest-rate beneficiary only" },
+      { "indicator": "income-splitting-low-rate-beneficiaries", "score": "RED", "reason": "Nathan Chen (19, student) received 100% of trust income 4 of 5 years" },
+      { "indicator": "no-commercial-rationale-documented", "score": "AMBER", "reason": "No engagement, service agreement, or documented reason on file" },
+      { "indicator": "funds-recirculation-detected", "score": "RED", "reason": "Distributed funds returned to joint offset account in 3 of 5 years" },
+      { "indicator": "resolution-timing-late", "score": "AMBER", "reason": "Resolution executed 28 June each year — after income figures confirmed" },
+      { "indicator": "counterfactual-tax-saving-material", "score": "RED", "reason": "Engine-computed saving of $38,400+ per year on assumed facts" }
+    ],
+    "red_count": 4,
+    "amber_count": 2,
+    "aggregate_confidence": "RED",
+    "determination": "AGENT DOES NOT DETERMINE — indicators only",
+    "gate": "H1 — legal advice required before proceeding",
+    "agent": "s100a-agent v3.1",
+    "as_at": "2026-06-24",
+    "noOverride": true
+  }
+}</code></pre>
+
+  <p>The gate is non-negotiable. A RED Part IVA prescreen output halts the distribution workflow in the agent stack. The trust-orchestrator will not proceed to draft the distribution resolution until the H1 gate is cleared by the registered tax agent and legal advice has been obtained and recorded.</p>
+
+  <pre><code>// Gate enforcement — H1 block
+trust-orchestrator.checkGate({
+  gate: "H1",
+  reason: "Part IVA prescreen RED",
+  trust: "Chen Investment Trust",
+  incomeYear: "2025-26",
+  requiredAction: "Legal advice must be obtained and recorded in workpapers before distribution resolution proceeds",
+  haltsWorkflow: true,
+  timestamp: "2026-06-18T09:22:00+10:00"
+})</code></pre>
+
+  <hr />
+
+  <h3 id="09.7">Worked examples</h3>
+
+  <h4>Basic example — structured income splitting flagged at AMBER</h4>
+
+  <p><em>Assumed-fact illustration. All personas, figures, and facts are fictional. Nothing here is tax advice.</em></p>
+
+  <p>Robert Chen is the trustee and principal beneficiary of the Chen Investment Trust. The trust has three adult beneficiaries: Robert (marginal rate ~47% on assumed facts), his wife Chloe (marginal rate ~32% on assumed facts), and their adult daughter Priya (student, marginal rate ~0% on assumed facts). In 2025-26, the trust has net income of $120,000 (assumed). Robert instructs the agent to prepare the distribution resolution. The agent runs the Part IVA prescreen before drafting.</p>
+
+  <pre><code>// Slash command — pre-resolution prescreen
+/trust-orchestrator run-part-iva-prescreen \
+  --trust "Chen Investment Trust" \
+  --income-year "2025-26" \
+  --proposed-distributions '{
+    "Priya Chen": 100000,
+    "Chloe Chen": 20000,
+    "Robert Chen": 0
+  }' \
+  --prior-years-pattern "priya-all-income-2022-2025" \
+  --deed-clause "cl.4.2"</code></pre>
+
+  <p>The agent identifies two AMBER indicators: the proposed distribution directs 83% of net income to the lowest-rate beneficiary, and the prior-years pattern shows a consistent pattern of Priya receiving all or most of the income. No RED indicators fire — the funds-flow analysis shows distributions actually applied toward Priya's university fees and living costs, and there is documentation on file. The aggregate confidence is AMBER.</p>
+
+  <p>At AMBER, the trust-orchestrator does not halt the workflow but routes to H3: practitioner review before the draft resolution is finalised. The registered tax agent reviews the indicators, considers whether Part IVA risk is real on these specific facts, and makes a documented decision before signing off.</p>
+
+  <p><strong>What this illustrates:</strong> The AMBER tier does not mean the arrangement is acceptable — it means the agent has found indicators worth reviewing but not enough RED signals to require mandatory legal advice. The practitioner still carries the responsibility of assessing the risk. An AMBER result at H3 is not a clean bill of health.</p>
+
+  <hr />
+
+  <h4>Intermediate example — funds recirculation triggers RED</h4>
+
+  <p><em>Assumed-fact illustration. All personas, figures, and facts are fictional. Nothing here is tax advice.</em></p>
+
+  <p>Nathan Chen is a beneficiary of the Chen Investment Trust, aged 22, earning no other income. Over four years, the trust has distributed $80,000 per year (assumed) to Nathan. The audit-trail-agent, building the scheme matrix for the 2025-26 prescreen, identifies that in each of those four years, Nathan transferred approximately $70,000 back to his parents' joint offset account within 60 days of receiving the distribution. There is no documented loan agreement, service arrangement, or other explanation.</p>
+
+  <pre><code>// MCP invocation — funds-flow tracing
+audit-trail-agent.traceFundsFlow({
+  trust: "Chen Investment Trust",
+  beneficiary: "Nathan Chen",
+  yearsToReview: ["2021-22", "2022-23", "2023-24", "2024-25"],
+  bankStatements: "vault/chen-bank-statements/",
+  flagThreshold: 0.7,   // flag where >70% of distribution returns within 90 days
+  output: "workpapers/chen-funds-flow-2526.json"
+})</code></pre>
+
+  <pre><code>// Agent output — funds-flow flag
+{
+  "beneficiary": "Nathan Chen",
+  "years_reviewed": 4,
+  "distributions_received": 320000,
+  "funds_returned_within_60_days": 280000,
+  "return_ratio": 0.875,
+  "flag": "RED — recirculation ratio exceeds threshold",
+  "indicator": "funds-recirculation-detected",
+  "confidence": "RED",
+  "note": "Pattern consistent with arrangement where economic benefit retained by higher-rate taxpayer. Part IVA indicator. H1 gate required.",
+  "as_at": "2026-06-24"
+}</code></pre>
+
+  <p>The trust-orchestrator halts the distribution workflow. The H1 gate fires. The registered tax agent is notified that legal advice must be obtained before the 2025-26 resolution is drafted.</p>
+
+  <p><strong>What this illustrates:</strong> Funds recirculation is one of the strongest Part IVA indicators in the trust context — it goes directly to the "change in financial position" matter under s177D and raises the question of whether the low-rate beneficiary ever truly received the economic benefit. The agent cannot make the legal determination, but it can identify the pattern and stop the workflow before the resolution entrenches the arrangement for another year.</p>
+
+  <hr />
+
+  <h4>Intermediate example — Part IVA where s100A does not apply</h4>
+
+  <p><em>Assumed-fact illustration. All personas, figures, and facts are fictional. Nothing here is tax advice.</em></p>
+
+  <p>Priya is an adult beneficiary of the Chen Investment Trust. She is genuinely independent — she lives separately, uses the distributed funds for her own household expenses, and has no arrangement to return any funds to her parents. The s100a-agent assesses the arrangement and concludes that s100A does not apply on these assumed facts: there is no reimbursement agreement, no obligation or expectation that Priya provide a benefit to anyone else, and the arrangement falls within the ordinary family dealings exclusion under s100A(8).</p>
+
+  <p>However, the trust-orchestrator's Part IVA prescreen identifies three RED indicators: the distribution pattern across five years shows Priya receiving 100% of trust income in every year, the counterfactual tax saving is $42,000 per year (assumed, engine-computed), and there is no documented commercial reason for selecting Priya over Robert as the income beneficiary in a trust where Robert is both trustee and the family's primary income earner.</p>
+
+  <pre><code>// Task-tool call — Part IVA analysis where s100A clears
+trust-orchestrator.delegate({
+  agent: "s100a-agent",
+  task: "run-part-iva-prescreen",
+  params: {
+    trust: "Chen Investment Trust",
+    incomeYear: "2025-26",
+    s100AResult: "CLEAR — ordinary family dealings, no reimbursement agreement",
+    s100AResultDate: "2026-06-15",
+    partIVAContinueIndependent: true,
+    note: "s100A clearing does not affect Part IVA analysis — both assessed independently",
+    output: "workpapers/chen-piva-independent-2526.json"
+  }
+})</code></pre>
+
+  <p>The agent returns a RED Part IVA prescreen. The trust-orchestrator fires the H1 gate even though s100A is clear. The registered tax agent must obtain legal advice on the Part IVA exposure before proceeding.</p>
+
+  <p><strong>What this illustrates:</strong> The s100A clearance means nothing for Part IVA. The two provisions are assessed on different elements and independently of each other. An arrangement that passes the s100A(8) ordinary family dealings exclusion can still carry a dominant purpose of obtaining a tax benefit that engages Part IVA. Practitioners who treat s100A clearance as a general anti-avoidance clearance are carrying a risk they have not fully assessed.</p>
+
+  <hr />
+
+  <h4>Advanced example — full Part IVA escalation workflow with legal advice gate</h4>
+
+  <p><em>Assumed-fact illustration. All personas, figures, and facts are fictional. Nothing here is tax advice.</em></p>
+
+  <p>The Chen Investment Trust has been operating for seven years. Robert Chen is the trustee. The trust has three corporate beneficiaries — Chen Corporate Pty Ltd, Chen Holdings Pty Ltd, and ChenCo Services Pty Ltd — all controlled by Robert. Over seven years, the trust has distributed its entire annual income (averaging $200,000 per year, assumed) to whichever corporate beneficiary had the highest franking credit balance in that year, with the effect of minimising the overall tax payable across the group. No distributions have ever been made to individual beneficiaries. The trust deed (cl.4.2, assumed) gives the trustee discretion to distribute to any of the named beneficiaries including the corporate beneficiaries.</p>
+
+  <p>The trust-orchestrator runs the full annual workflow for 2025-26. The audit-trail-agent builds the seven-year scheme matrix. The s100a-agent runs both the s100A and Part IVA prescreens.</p>
+
+  <pre><code>// Task-tool call — full annual workflow with prescreens
+trust-orchestrator.runAnnualWorkflow({
+  trust: "Chen Investment Trust",
+  incomeYear: "2025-26",
+  stages: [
+    "build-scheme-matrix",
+    "run-s100a-prescreen",
+    "run-part-iva-prescreen",
+    "assess-div7a-exposure",
+    "prepare-distribution-draft"
+  ],
+  haltOnRedFlag: true,
+  deedClause: "cl.4.2",
+  output: {
+    workpaper: "workpapers/chen-annual-2526.json",
+    clientFile: "clients/chen-investment-trust/2526/"
+  }
+})</code></pre>
+
+  <pre><code>// Agent output — Part IVA prescreen RED (advanced scenario)
+{
+  "trust": "Chen Investment Trust",
+  "incomeYear": "2025-26",
+  "scheme_matrix_years": 7,
+  "part_iva_prescreen": {
+    "indicators": [
+      { "indicator": "structured-distribution-pattern", "score": "RED", "detail": "Seven-year pattern of distributing to corporate beneficiary with highest franking credit balance — no other commercial rationale identified" },
+      { "indicator": "income-splitting-low-rate-beneficiaries", "score": "RED", "detail": "Corporate beneficiaries taxed at 25% base rate; individual trustee marginal rate 47% on assumed facts" },
+      { "indicator": "no-commercial-rationale-documented", "score": "RED", "detail": "Selection of distribution recipient appears driven entirely by tax optimisation of franking credit balance" },
+      { "indicator": "counterfactual-tax-saving-material", "score": "RED", "detail": "Engine-computed saving of ~$44,000 per year on assumed inputs (verify)" },
+      { "indicator": "related-party-network", "score": "AMBER", "detail": "All beneficiaries controlled by same individual — arms-length pricing not applicable" }
+    ],
+    "red_count": 4,
+    "amber_count": 1,
+    "aggregate_confidence": "RED",
+    "determination": "AGENT DOES NOT DETERMINE — indicators only. Legal advice required.",
+    "gate": "H1 — legal advice required before proceeding",
+    "workflow_halted": true,
+    "halt_reason": "4 RED Part IVA indicators. Registered tax agent must record legal advice before distribution resolution proceeds.",
+    "agent": "s100a-agent v3.1",
+    "as_at": "2026-06-24",
+    "noOverride": true
+  }
+}</code></pre>
+
+  <p>The trust-orchestrator halts the workflow at the Part IVA prescreen stage. The distribution draft is not prepared. The registered tax agent is presented with the full scheme matrix, the indicator summary, the engine-computed counterfactual tax saving, and the mandatory H1 gate notice. The required action is: obtain written legal advice from a specialist tax lawyer on the Part IVA exposure before the 2025-26 resolution is made. The workpaper records the gate, the date, the registered agent's acknowledgement, and the reference to the legal advice obtained.</p>
+
+  <pre><code>// Workpaper entry — H1 gate record
+{
+  "workpaper_id": "CHEN-H1-PIVA-2526",
+  "gate": "H1",
+  "trigger": "Part IVA prescreen RED — 4 RED indicators",
+  "trust": "Chen Investment Trust",
+  "incomeYear": "2025-26",
+  "required_action": "Obtain written legal advice from specialist tax counsel before distribution resolution proceeds",
+  "registered_agent_acknowledgement": "PENDING",
+  "legal_advice_reference": null,
+  "legal_advice_date": null,
+  "resolution_may_proceed": false,
+  "recorded_by": "trust-orchestrator v2.1",
+  "as_at": "2026-06-24",
+  "noOverride": true
+}</code></pre>
+
+  <p><strong>What this illustrates:</strong> The advanced scenario shows the Part IVA workflow at its most consequential: a multi-year structured arrangement, a material counterfactual tax saving, and a distribution pattern with no documented rationale other than tax optimisation. The agent stack's value here is not in making the determination — it cannot do that — but in surfacing seven years of data, computing the exposure, and stopping the workflow before the arrangement is entrenched for another year without legal advice on the table.</p>
+
+  <hr />
+
+  <h3 id="09.8">The H1 gate — mandatory for any Part IVA risk</h3>
+
+  <p>The H1 gate for Part IVA is non-negotiable and non-delegable. Where the Part IVA prescreen returns RED at any indicator level, or AMBER at the aggregate level, the H1 gate fires. The registered tax agent is the gate. The agent stack cannot clear it.</p>
+
+  <p>H1 gate — legal advice required before proceeding.</p>
+
+  <p>The registered tax agent's responsibilities at the H1 gate for a Part IVA flag are:</p>
+
+  <ul>
+    <li>Review the scheme matrix and indicator summary produced by the agent.</li>
+    <li>Determine whether legal advice from a specialist tax lawyer is required before the distribution resolution is made.</li>
+    <li>If legal advice is required: engage counsel, obtain written advice, and record the advice reference in the workpaper before the workflow proceeds.</li>
+    <li>If the agent has determined (on the specific facts) that Part IVA risk is negligible: document the reasoning in writing, record the gate clearance, and take personal responsibility for the assessment.</li>
+    <li>Never proceed on the basis that the agent's AMBER score means the arrangement is acceptable. AMBER means review. Review means the registered agent's judgment, documented.</li>
+  </ul>
+
+  <pre><code>// H1 gate clearance — after legal advice obtained
+trust-orchestrator.clearGate({
+  gate: "H1",
+  trust: "Chen Investment Trust",
+  incomeYear: "2025-26",
+  trigger: "Part IVA prescreen RED",
+  clearanceType: "legal-advice-obtained",
+  legalAdviceReference: "Counsel Op LX-2026-089",
+  legalAdviceDate: "2026-06-20",
+  registeredAgent: "Robert Chen [RTA: 12345678]",
+  clearanceDate: "2026-06-21",
+  note: "Counsel opinion obtained. Distribution resolution to proceed on modified terms per counsel advice.",
+  noOverride: true
+})</code></pre>
+
+  <p>The workpaper records the gate clearance, the legal advice reference, the date, and the registered agent's identity. The audit-trail-agent writes the record. The trust-orchestrator then permits the distribution workflow to resume — on whatever terms the counsel advice has recommended.</p>
+
+  <div class="callout">
+    <p><strong>My take:</strong> The Part IVA H1 gate is the most important gate in the entire trust stack. s100A has PCG 2022/2 to guide the zone analysis. Part IVA has eight matters assessed objectively with no bright-line safe harbour. The agent flags the indicators. Legal counsel assesses the exposure. The registered agent decides whether to proceed and on what terms. That sequence is the whole point of the agentic stack — not to automate the judgement, but to make sure the right information reaches the right human at the right point.</p>
+  </div>
+
+  <hr />
+
+  <h3 id="09.9">What the agent can and cannot do on Part IVA</h3>
+
+  <p>The boundary between agent function and human function is clearest on Part IVA. The eight-matter dominant purpose test is not computable. It requires legal training, access to all the facts (many of which are not in the data the agent can see), knowledge of current ATO audit priorities, and judgment about how a court would weigh the competing considerations. That is not an agent function. It is a lawyer function.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Function</th>
+        <th>Agent</th>
+        <th>Registered tax agent</th>
+        <th>Tax lawyer</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Build the scheme matrix (multi-year distribution history, funds-flow, related entities)</td>
+        <td>Yes — audit-trail-agent</td>
+        <td>Review and verify</td>
+        <td>Input to advice</td>
+      </tr>
+      <tr>
+        <td>Score each s177D indicator AMBER/RED</td>
+        <td>Yes — s100a-agent</td>
+        <td>Review scoring</td>
+        <td>Input to advice</td>
+      </tr>
+      <tr>
+        <td>Compute the counterfactual tax saving</td>
+        <td>Yes — distribution-engine (deterministic)</td>
+        <td>Verify computation</td>
+        <td>Input to advice</td>
+      </tr>
+      <tr>
+        <td>Determine whether dominant purpose exists</td>
+        <td>Never</td>
+        <td>Never (requires legal advice)</td>
+        <td>Yes</td>
+      </tr>
+      <tr>
+        <td>Advise whether the arrangement should proceed</td>
+        <td>Never</td>
+        <td>With legal advice, makes the call</td>
+        <td>Provides the legal opinion</td>
+      </tr>
+      <tr>
+        <td>Record the H1 gate, clearance, and legal advice reference</td>
+        <td>Yes — audit-trail-agent</td>
+        <td>Signs off</td>
+        <td>Provides the opinion referenced</td>
+      </tr>
+      <tr>
+        <td>Halt the workflow pending gate clearance</td>
+        <td>Yes — trust-orchestrator</td>
+        <td>Clears the gate</td>
+        <td>Provides the opinion enabling clearance</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>The agent's determinism-first principle applies here as precisely as it does to streaming calculations: the engine owns the figures, the agent owns the flags, the human owns the determination. Part IVA is not an exception to that principle. It is its clearest expression.</p>
+
+  <pre><code>// Workpaper excerpt — Part IVA full audit trail
+{
+  "workpaper_id": "CHEN-PIVA-FULL-2526",
+  "trust": "Chen Investment Trust",
+  "incomeYear": "2025-26",
+  "sections": {
+    "scheme_matrix": "workpapers/chen-piva-scheme-matrix-2526.json",
+    "s177D_indicators": "workpapers/chen-piva-prescreen-2526.json",
+    "counterfactual_computation": "workpapers/chen-counterfactual-2526.json",
+    "s99A_exposure": "workpapers/chen-s99a-exposure-2526.json",
+    "h1_gate_record": "workpapers/chen-h1-piva-2526.json",
+    "legal_advice_reference": "Counsel Op LX-2026-089"
+  },
+  "determination_by_agent": "NONE — agent does not determine Part IVA applicability",
+  "determination_by_registered_agent": "PENDING legal advice",
+  "engine": "distribution-engine v2.4 / s100a-agent v3.1 / audit-trail-agent v2.0",
+  "as_at": "2026-06-24",
+  "noOverride": true,
+  "verifyBeforeRelying": true
+}</code></pre>
+
+  <div class="callout tip">
+    <p><strong>Next:</strong> Chapter 10 covers trust losses under Schedule 2F ITAA 1936 — the tests a non-fixed trust must pass to deduct prior-year losses, the Family Trust Election and its irrevocability, and how the trust-losses-agent tracks test status and FTE elections across the trust portfolio.</p>
+  </div>
+
+</section>

@@ -1,0 +1,627 @@
+<section class="content" id="chapter-10">
+  <h2 class="section-title"><span class="num">10</span> Trust Losses, Schedule 2F, and the Family Trust Election</h2>
+  <p class="section-en">The four tests, the FTE, irrevocability, and what the trust-losses-agent tracks</p>
+  <p class="section-intro">A discretionary trust that has accumulated prior-year losses sits on an asset that may or may not be usable. Whether those losses are deductible against current-year income is entirely conditional on the trust satisfying at least one of four statutory tests in Schedule 2F of the Income Tax Assessment Act 1936. Fail every test, and the loss is quarantined for another year. The Family Trust Election offers a route through that obstacle, but it carries a consequence that practitioners routinely underestimate: once made, the election cannot be revoked, and any distribution outside the family group triggers family trust distribution tax at the top marginal rate. This chapter walks through the Schedule 2F regime, each of the four tests, the mechanics and permanent consequences of the Family Trust Election, the nomination of the test individual, interposed entity elections, and the role of the <code>trust-losses-agent</code> in tracking compliance year by year. Every threshold in this chapter is stated as at June 2026 — verify against current ATO guidance before applying.</p>
+
+  <h3 id="10.1">Schedule 2F — the trust loss regime</h3>
+
+  <p>Schedule 2F was inserted into the ITAA 1936 to prevent trusts from being used as loss-trafficking vehicles. Before its enactment, a discretionary trust could accumulate losses and then alter the beneficial structure of distributions to put those losses to use in the hands of different beneficiaries in different years. The Schedule imposes a continuity-of-ownership framework that is conceptually similar to the regime that applies to companies under Subdivision 165-A of the ITAA 1997, but with significant differences reflecting the discretionary nature of most Australian family trusts.</p>
+
+  <p>The core deduction-denial rule is in Division 266 of Schedule 2F (tax losses; Division 267 applies the analogous regime to bad debts): a non-fixed trust cannot deduct a prior-year tax loss unless it passes at least one of the four tests in the relevant income year. The tests must be satisfied in every year in which the loss is sought to be deducted — not just in the year the loss was incurred. A trust that passed the relevant test last year must pass it again this year. There is no carryforward of a test-pass status.</p>
+
+  <p>The Schedule also contains specific rules for the income injection test (Division 270) and for trusts that have made a Family Trust Election (clause 272-80). The interaction between these provisions is the technical core of the regime.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Provision</th>
+        <th>Subject matter</th>
+        <th>Where in Schedule 2F</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Division 266</td>
+        <td>Core deduction denial — prior-year tax losses quarantined if no test passed (Division 267 covers bad debts)</td>
+        <td>Schedule 2F</td>
+      </tr>
+      <tr>
+        <td>Subdivisions 269-C to 269-E; Division 270</td>
+        <td>The four tests (50% stake, pattern of distributions, control, income injection)</td>
+        <td>Schedule 2F</td>
+      </tr>
+      <tr>
+        <td>Clauses 272-80 to 272-140</td>
+        <td>Family Trust Election — requirements, test individual, family group</td>
+        <td>Division 272</td>
+      </tr>
+      <tr>
+        <td>Clauses 272-70 to 272-75</td>
+        <td>Interposed entity elections</td>
+        <td>Division 272</td>
+      </tr>
+      <tr>
+        <td>Family Trust Distribution Tax (Primary Liability) Act 1998</td>
+        <td>Family trust distribution tax — rate (47%) and liability; machinery in Schedule 2F Divisions 271–272</td>
+        <td>Separate Act (outside Schedule 2F)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>The <code>trust-losses-agent</code> maintains a loss register for each trust in its scope. That register records: the year each loss was incurred, the amount, the test or tests the trust is relying on in each subsequent year, whether a Family Trust Election is in place, and the result of the agent's test-tracking check each income year. The agent does not compute tax losses — the <code>distribution-engine</code> does that by calculating net income under s95 and identifying when net income is negative. The agent reads the engine output and applies the Schedule 2F gate.</p>
+
+  <div class="callout">
+    <p><strong>Determinism-first:</strong> The quantum of a prior-year tax loss, the current-year net income, and the loss deduction amount are all computed by the <code>distribution-engine</code>. The <code>trust-losses-agent</code> applies the Schedule 2F gate — it reads the engine's figures and determines whether the deduction is permissible. If the gate opens, the engine applies the deduction. The agent does not originate any dollar figure.</p>
+  </div>
+
+  <h3 id="10.2">The four tests — which apply when</h3>
+
+  <p>The four tests in the Schedule 2F regime for non-fixed trusts are not equal in practical importance. Most discretionary trusts that have not made a Family Trust Election will attempt to pass either the pattern of distributions test or the control test. The 50% stake test is usually unavailable to discretionary trusts by design — a trust deed that preserves full distribution discretion cannot satisfy a test premised on fixed beneficial ownership. I set out each test here with the precision that Schedule 2F requires, then address which tests are realistically available to which trust structures.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Test</th>
+        <th>Short description</th>
+        <th>Typical availability</th>
+        <th>Clause</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>50% stake test</td>
+        <td>Individuals who held more than 50% of beneficial interests in both income and capital throughout the test period still hold those interests in the loss year</td>
+        <td>Fixed trusts, some hybrid trusts</td>
+        <td>Subdiv 269-C (fixed trusts: s 266-25, ss 266-40 to 266-45)</td>
+      </tr>
+      <tr>
+        <td>Pattern of distributions test</td>
+        <td>The same individuals (or their associates) received distributions in the same proportions across the test period</td>
+        <td>Discretionary trusts with consistent distribution history</td>
+        <td>Subdiv 269-D (bad-debt analogues ss 267-30/267-35)</td>
+      </tr>
+      <tr>
+        <td>Control test</td>
+        <td>The same individual or individuals controlled the trust throughout the test period</td>
+        <td>Discretionary trusts with a single controller</td>
+        <td>Subdiv 269-E</td>
+      </tr>
+      <tr>
+        <td>Income injection test</td>
+        <td>No income injection scheme has been entered into in relation to the trust</td>
+        <td>All trusts — operates as a negative requirement alongside the other tests</td>
+        <td>Division 270</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p><strong>The 50% stake test</strong> requires tracing beneficial ownership — who holds income entitlements and who holds capital entitlements — through the test period (generally from the beginning of the loss year to the end of the deduction year). For a discretionary trust with no fixed entitlements, no individual holds a defined interest in income or capital that can be measured in percentage terms. The test is therefore structurally unavailable unless the deed creates fixed income streaming rights or fixed capital entitlements for identifiable individuals.</p>
+
+  <p><strong>The pattern of distributions test</strong> asks whether the same individuals received distributions of income and capital, in substantially the same proportions, across each of the three income years immediately before the test year and across the test year itself. The operative comparison is whether the same individuals received <strong>more than 50%</strong> of the total income and capital distributions across the test years (the test does not apply for current-year losses). Practitioners relying on this test must document the distribution history with precision. Any year in which the trust made no distribution at all, or distributed to a class rather than identified individuals, creates a gap in the pattern that may be fatal to the test.</p>
+
+  <div class="callout tip">
+    <p><strong>My take:</strong> The pattern of distributions test is the right default test for most Australian family trusts that have not made a Family Trust Election. It is also the test most easily broken by a single year of non-standard distributions — a year in which distributions were made to adult children studying overseas, or to a corporate beneficiary for the first time, or to a testamentary trust following a death in the family. I advise clients to treat the Schedule 2F register as a living document updated every year, not a one-off analysis. The <code>trust-losses-agent</code> should flag any year where distribution proportions shift by more than 5% from the prior year average so the practitioner can assess the pattern test risk before it materialises.</p>
+  </div>
+
+  <p><strong>The control test</strong> asks whether the same individual or individuals exercised control of the trust throughout the test period. "Control" for this purpose means the ability to control the trustee's decisions about the distribution of income or capital. It captures a natural person who is the sole trustee, the appointor under a deed who has power to remove and replace the trustee, or a person whose directions the trustee is obliged to follow under the deed. If the same person has held control throughout, the test is passed — distribution history is irrelevant. The control test and the pattern test are independent alternatives: a trust only needs to pass one.</p>
+
+  <p><strong>The income injection test</strong> is not a positive test in the same sense as the others. It operates as a negative condition: if a scheme has been entered into to inject income into the trust to take advantage of its prior-year losses, the losses are quarantined regardless of which other test is passed. The test looks through artificial income arrangements that have the trust as a conduit for deductions against otherwise unrelated income. This test is relevant to all trusts, not just discretionary trusts, and it applies whether or not the trust has made a Family Trust Election.</p>
+
+  <p><strong>The 50% stake test for fixed trusts.</strong> Where all beneficial interests in the trust are fixed — each beneficiary holds a defined, non-discretionary entitlement to income and capital — the trust is tested under the fixed-trust rules (s 266-25; ss 266-40 to 266-45): the same individuals must have held more than 50% of the fixed entitlements to income and capital throughout the test period. A standard unit trust can satisfy this if units have not been redeemed or issued in a way that changes ownership proportions during the test period. A discretionary trust cannot use it unless it has been converted to a fixed trust by deed amendment, which itself raises significant stamp duty, CGT, and vesting issues that are outside the scope of this chapter.</p>
+
+  <div class="callout warning">
+    <p><strong>Practical gate — H3 practitioner review:</strong> Before the <code>trust-losses-agent</code> opens the loss deduction gate, it must confirm: (a) the quantum of the prior-year loss (from engine output), (b) the current-year net income (from engine output), (c) which of the four tests is being relied upon, (d) that the supporting facts for that test are present in the trust file, and (e) that no income injection scheme exists. If any of (a) through (e) is absent or unresolved, the gate stays closed and the agent raises a human-review task. The deduction is not applied until a practitioner confirms the gate can open.</p>
+  </div>
+
+  <h3 id="10.3">The Family Trust Election — requirements and irrevocability</h3>
+
+  <p>A trustee may make a Family Trust Election under Division 272 of Schedule 2F. Once made, the election does two things. First, it replaces the four-test regime with a single requirement: distributions must remain within the family group of the nominated test individual. Second, it simplifies the trust loss recoupment analysis — a trust that has made a valid FTE and is distributing only within the family group is treated as satisfying the trust loss tests. The price is permanent restriction on who can receive distributions.</p>
+
+  <p>The FTE is made by lodging the approved ATO form. The election specifies the income year from which it takes effect; an earlier year can be specified only if the family control test is met for the whole of that year (verify current rules — FTE settings are under Treasury review as at 2025-26). The practical implication is that if a trust wants to deduct losses starting in the 2026 income year using the FTE, the election must specify that year and the family control test must be satisfied from the start of it.</p>
+
+  <p><strong>The FTE cannot be revoked. This point admits no qualification.</strong> Once the election is in force, it is permanent. There is no provision in Schedule 2F that permits a trustee to withdraw or revoke an FTE. The ATO has no administrative discretion to accept a purported revocation. A trust that has made an FTE is irrevocably committed to distributing only within the family group of the test individual for the remainder of its existence, or it will face family trust distribution tax under the Family Trust Distribution Tax (Primary Liability) Act 1998, with machinery in Schedule 2F Divisions 271–272.</p>
+
+  <p>Family trust distribution tax is assessed at the top marginal rate plus Medicare levy (as at June 2026: 47% — verify against current rates before applying) on any distribution made to a person who is not a member of the family group of the test individual. It is a tax on the trustee, not on the recipient. The trustee cannot pass it on to the recipient by agreement. Once the distribution is made outside the family group, the tax liability crystalises and the assessment issues to the trustee.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>FTE consequence</th>
+        <th>Detail</th>
+        <th>Verify as at</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Irrevocability</td>
+        <td>Cannot be withdrawn, cancelled, or revoked by any mechanism</td>
+        <td>June 2026</td>
+      </tr>
+      <tr>
+        <td>Family trust distribution tax rate</td>
+        <td>Top marginal rate plus Medicare levy (47% as at June 2026)</td>
+        <td>June 2026</td>
+      </tr>
+      <tr>
+        <td>Taxpayer</td>
+        <td>Trustee — not the recipient of the out-of-group distribution</td>
+        <td>June 2026</td>
+      </tr>
+      <tr>
+        <td>Trigger</td>
+        <td>Any distribution (income or capital) to a person not in the family group of the test individual</td>
+        <td>June 2026</td>
+      </tr>
+      <tr>
+        <td>Family group — core definition</td>
+        <td>Test individual, spouse, parents, grandparents, siblings, children, grandchildren, and their spouses and lineal descendants</td>
+        <td>June 2026 — check cl.272-90 for full definition</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>The family group definition in clause 272-90 is not a simple nuclear-family concept. It extends upward (parents, grandparents) and downward (children, grandchildren and beyond) from the test individual, and it includes spouses at each generation. It also includes certain entities — companies and trusts — that are wholly owned or controlled by family members. But it has limits: step-children are included, but de facto partners (as distinct from spouses) may require careful analysis against the current definition. Practitioners should read clause 272-90 against the specific family structure before advising that a distribution is within the family group.</p>
+
+  <div class="callout tip">
+    <p><strong>My take:</strong> The FTE conversation is one of the most consequential conversations you will have with a trustee client, and it should never happen at year-end under deadline pressure. The irrevocability of the election, combined with the breadth of the family trust distribution tax exposure, means that the decision needs to be made with a full picture of the current and anticipated family structure. I have seen practitioners advise an FTE to unlock $80,000 of prior-year losses, only to find that a distribution to a charity — or to a son-in-law's company — three years later triggered family trust distribution tax on an amount far exceeding the loss benefit. The election is a one-way door. Treat it as such.</p>
+  </div>
+
+  <h3 id="10.4">The test individual — who to nominate</h3>
+
+  <p>The Family Trust Election requires the trustee to nominate a natural person as the test individual. The test individual is the anchor of the family group: the family trust distribution tax applies to any distribution outside the family group of that individual. The choice of test individual determines who is in and who is out for the entire future life of the trust.</p>
+
+  <p>The test individual must be a natural person — a company or another trust cannot be nominated. There is no requirement that the test individual be a beneficiary of the trust, or that they be living at the time the election is made. However, if the test individual is deceased at the time the election is made, the family group is fixed at the composition it had immediately before death. A deceased test individual's family group does not expand as descendants are born after the death.</p>
+
+  <p>The practical choice is typically the patriarch or matriarch of the family — the person whose family group is broadest and most likely to encompass all current and future intended beneficiaries. But this is not always obvious. Consider a family where the patriarch and matriarch have children from prior relationships: the patriarch's family group and the matriarch's family group may include different individuals. A distribution to a stepchild of the patriarch who is not a biological child of the matriarch would be within the patriarch's family group but outside the matriarch's.</p>
+
+  <div class="callout">
+    <p><strong>Nomination checklist — H3 practitioner-review gate:</strong> Before the <code>trust-losses-agent</code> records a pending FTE, it raises a practitioner-review task that includes: (a) the proposed test individual's name and relationship to the trust, (b) a draft family group map covering all current intended beneficiaries, (c) confirmation that every current and reasonably anticipated future beneficiary falls within the family group, and (d) a written acknowledgement from the trustee that the election cannot be revoked. The gate does not open — and the FTE form is not lodged — until the practitioner has signed off on all four items.</p>
+  </div>
+
+  <p>Once the test individual is nominated and the election is in force, the nomination cannot be changed either. The test individual and the family group are fixed from the effective date of the election. If the family structure changes — a divorce, a death, a family dispute that makes one branch of the family unsuitable as beneficiaries — the trust cannot modify the FTE to reflect the new reality. The trustee must either continue distributing within the original family group or pay family trust distribution tax on distributions outside it.</p>
+
+  <p>The <code>trust-losses-agent</code> stores the test individual's name and the family group composition as a permanent record in the trust file from the date the FTE takes effect. It cross-references every distribution resolution against that family group list before the distribution gate opens. Any proposed distribution to a person not on the list — or to an entity not wholly within the family group — triggers an alert for practitioner review before the resolution is executed.</p>
+
+  <h3 id="10.5">Interposed entity elections</h3>
+
+  <p>A company or trust that is interposed between the family trust and one or more family members may make an Interposed Entity Election (IEE) under clauses 272-70 to 272-75 of Schedule 2F. The IEE allows the interposed entity to be treated as a member of the family group for the purposes of the trust loss regime and, consequently, for the purposes of the family trust distribution tax. Without an IEE, a distribution from the family trust to a company that is controlled by family members but not itself a family trust may trigger family trust distribution tax even if the ultimate shareholders are all within the family group.</p>
+
+  <p>The IEE is structurally similar to the FTE: it requires a nominated test individual (who must be the same person as the test individual of the associated FTE), it takes effect from the income year specified, and it cannot be revoked. A company that has made an IEE is committed to being treated as a member of the family group for all trust-law purposes flowing from that treatment. If the company later ceases to be wholly owned by family members, it may no longer satisfy the conditions for the IEE, which creates a compliance risk that must be monitored.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Feature</th>
+        <th>FTE</th>
+        <th>IEE</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Who makes the election</td>
+        <td>Trustee of the family trust</td>
+        <td>The interposed entity (company, trust)</td>
+      </tr>
+      <tr>
+        <td>Who is the test individual</td>
+        <td>Nominated by the trustee</td>
+        <td>Must match the FTE test individual</td>
+      </tr>
+      <tr>
+        <td>Revocability</td>
+        <td>Cannot be revoked</td>
+        <td>Cannot be revoked</td>
+      </tr>
+      <tr>
+        <td>Effect</td>
+        <td>Trust treated as family trust — only family group distributions permitted</td>
+        <td>Entity treated as family group member — distributions to entity not taxed as out-of-group</td>
+      </tr>
+      <tr>
+        <td>Ongoing condition</td>
+        <td>All distributions must stay within family group</td>
+        <td>Entity must remain within family group ownership/control</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>The <code>trust-losses-agent</code> records each IEE in the same loss register as the associated FTE. When a distribution is proposed to an interposed entity, the agent checks: (a) whether the entity has a current IEE, (b) whether that IEE names the same test individual as the associated FTE, and (c) whether the entity's current ownership structure confirms it remains within the family group. If any check fails, the distribution gate stays closed.</p>
+
+  <pre><code>// trust-losses-agent — IEE validation check (before distribution to interposed entity)
+// Triggered by trust-orchestrator when proposed recipient has IEE on file
+
+const ieeCheck = await agent.check("iee-validity", {
+  entity: "Hartley Holdings Pty Ltd",
+  ieeRecord: trustFile.getIEE("Hartley Holdings Pty Ltd"),
+  associatedFTE: trustFile.get("family-trust-election"),
+  proposedDistribution: {
+    amount: engineOutput.distributionAmount  // engine figure — not agent-originated
+  }
+});
+
+// ieeCheck.ieeExists: boolean
+// ieeCheck.testIndividualMatches: boolean — IEE must name same individual as FTE
+// ieeCheck.ownershipWithinFamilyGroup: boolean — requires current ASIC/ownership record
+
+if (!ieeCheck.ieeExists || !ieeCheck.testIndividualMatches || !ieeCheck.ownershipWithinFamilyGroup) {
+  gate.hold("distribution-to-iee-entity", {
+    entity: "Hartley Holdings Pty Ltd",
+    reason: ieeCheck.failureReason
+  });
+  tasks.raise("practitioner-review", { urgency: "high", detail: ieeCheck });
+} else {
+  gate.open("distribution-to-iee-entity", {
+    entity: "Hartley Holdings Pty Ltd",
+    amount: engineOutput.distributionAmount
+  });
+}</code></pre>
+
+  <h3 id="10.6">trust-losses-agent — test tracking and FTE monitoring</h3>
+
+  <p>The <code>trust-losses-agent</code> is a monitoring and gating agent. It does not compute tax losses, does not prepare tax returns, and does not draft distribution resolutions. Its role is to maintain the Schedule 2F compliance record for each trust in its scope and to apply the appropriate gate at each point where a prior-year loss deduction or an FTE-constrained distribution is proposed.</p>
+
+  <p>The agent operates in two modes depending on whether the trust has made a Family Trust Election.</p>
+
+  <p><strong>Mode 1 — no FTE in place.</strong> The agent runs the four-test analysis each income year. It reads the distribution history from the trust's distribution ledger, reads the control record from the trust file, and calls the <code>distribution-engine</code> for the current-year net income figure. It then checks each of the four tests in sequence, starting with the tests most likely to be available for the specific trust structure. The output is a test-result record that either confirms the loss deduction gate is open or identifies which test failed and why.</p>
+
+  <pre><code>// trust-losses-agent — Mode 1 test evaluation (no FTE)
+// Engine output consumed — not originated by agent
+
+const lossAnalysis = await engine.call("compute-prior-year-loss", {
+  trustId: "hartley-family-trust",
+  incomeyear: 2026
+});
+
+// lossAnalysis.priorYearLoss: computed by engine from s95 net income
+// lossAnalysis.currentYearNetIncome: computed by engine
+
+const testResults = await agent.evaluate("schedule-2f-four-tests", {
+  trustId: "hartley-family-trust",
+  distributionHistory: trustFile.distributionLedger,
+  controlRecord: trustFile.controlRecord,
+  engineOutput: lossAnalysis
+});
+
+// Gate: open only if at least one test passes AND no income injection
+if (testResults.atLeastOneTestPassed && !testResults.incomeInjectionFlag) {
+  gate.open("loss-deduction", { amount: lossAnalysis.priorYearLoss });
+} else {
+  gate.hold("loss-deduction", { reason: testResults.failureSummary });
+  tasks.raise("practitioner-review", { priority: "high", detail: testResults });
+}</code></pre>
+
+  <p><strong>Mode 2 — FTE in place.</strong> The agent does not run the four-test analysis. Instead, it checks two things: (a) that the FTE is valid and the test individual is nominated, and (b) that every proposed distribution is within the family group. If both conditions are satisfied, the loss deduction gate opens without further four-test analysis. If a proposed distribution is outside the family group, the agent blocks the distribution and raises a practitioner alert — it does not apply family trust distribution tax automatically, because that would require the trustee to make the distribution first. The agent's role is prevention, not remediation.</p>
+
+  <pre><code>// trust-losses-agent — Mode 2 FTE monitoring
+// FTE record is a permanent trust-file entry, not recomputed each year
+
+const fteRecord = trustFile.get("family-trust-election");
+// fteRecord.testIndividual: "David Hartley"
+// fteRecord.familyGroup: [...list of natural persons and IEE entities...]
+// fteRecord.effectiveFrom: "2024-07-01"
+// fteRecord.irrevocable: true  // flag for audit purposes
+
+// Validate proposed distribution
+const proposedDistribution = {
+  recipient: "Hartley Holdings Pty Ltd (ACN 123 456 789)",
+  amount: engineOutput.distributionAmount  // figure from engine
+};
+
+const recipientCheck = await agent.check("family-group-membership", {
+  recipient: proposedDistribution.recipient,
+  fteRecord: fteRecord
+});
+
+if (!recipientCheck.isMember) {
+  gate.hold("distribution", {
+    reason: "recipient-not-in-family-group",
+    detail: recipientCheck
+  });
+  tasks.raise("practitioner-review", {
+    urgency: "critical",
+    warning: "family-trust-distribution-tax-risk",
+    rate: "47% as at June 2026 — verify current rate"
+  });
+}</code></pre>
+
+  <p>The agent also runs an annual FTE compliance check, separate from the distribution gate. This check reviews the full distribution ledger for the income year and confirms that every distribution made during the year was to a family group member or an IEE entity. Any distribution that cannot be confirmed as within the family group is flagged for practitioner review before the tax return is prepared. The check is run by the <code>audit-trail-agent</code> as part of the year-end close process and the results are stored in the trust's Schedule 2F compliance record.</p>
+
+  <pre><code>// audit-trail-agent — annual FTE compliance sweep
+// Called by trust-orchestrator as part of year-end close
+
+const yearEndCheck = await auditTrailAgent.run("fte-annual-sweep", {
+  trustId: "hartley-family-trust",
+  incomeYear: 2026,
+  distributionLedger: engine.getAnnualDistributions("hartley-family-trust", 2026),
+  fteRecord: trustFile.get("family-trust-election")
+});
+
+// yearEndCheck.allDistributionsInGroup: boolean
+// yearEndCheck.flaggedDistributions: [...any distribution not confirmed in-group...]
+
+if (!yearEndCheck.allDistributionsInGroup) {
+  tasks.raise("year-end-review", {
+    priority: "critical",
+    flaggedItems: yearEndCheck.flaggedDistributions,
+    exposure: "family-trust-distribution-tax at 47% as at June 2026 — verify"
+  });
+}
+
+// audit-trail-agent stores compliance record regardless of outcome
+auditTrail.record("fte-annual-sweep-2026", yearEndCheck);</code></pre>
+
+  <hr/>
+
+  <h3 id="10.7">Worked examples</h3>
+
+  <p class="section-intro">The following four examples are assumed-fact illustrations. They do not represent advice on any actual trust's affairs. All figures are computed by the <code>distribution-engine</code> — the agents read and apply the engine output but do not originate any dollar amount.</p>
+
+  <h4>Example 1 — Pattern of distributions test: Hartley Family Trust, no FTE</h4>
+
+  <p><strong>Assumed facts:</strong> The Hartley Family Trust has accumulated tax losses of $95,000 from the 2022 income year (as computed by the <code>distribution-engine</code>). The trust has not made a Family Trust Election. In each of the three prior income years (2023, 2024, 2025), distributions were made to David (50%), Mei (30%), and Angela (20%). In 2026, the trustee proposes the same split. Current-year net income computed by the engine is $140,000. James is the controller throughout as sole appointor under the deed.</p>
+
+  <pre><code>// trust-losses-agent — Mode 1 — pattern test evaluation
+// Engine figures consumed, not originated
+
+const engineOutput = {
+  priorYearLoss: 95000,       // computed by engine from 2022 s95 net income
+  currentYearNetIncome: 140000 // computed by engine for 2026
+};
+
+const distributionHistory = [
+  { year: 2023, recipients: [{ name: "David", pct: 50 }, { name: "Mei", pct: 30 }, { name: "Angela", pct: 20 }] },
+  { year: 2024, recipients: [{ name: "David", pct: 50 }, { name: "Mei", pct: 30 }, { name: "Angela", pct: 20 }] },
+  { year: 2025, recipients: [{ name: "David", pct: 50 }, { name: "Mei", pct: 30 }, { name: "Angela", pct: 20 }] },
+  { year: 2026, recipients: [{ name: "David", pct: 50 }, { name: "Mei", pct: 30 }, { name: "Angela", pct: 20 }] }
+];
+
+// Pattern test: same recipients, same proportions across four years
+const patternTestResult = agent.evaluate("pattern-test", { history: distributionHistory });
+// patternTestResult.passed: true
+// patternTestResult.varianceDetected: false
+
+// Income injection: no scheme flagged in trust file
+// Gate: open — loss deduction of $95,000 applied by engine
+gate.open("loss-deduction", { amount: engineOutput.priorYearLoss });</code></pre>
+
+  <p><strong>Gate fired:</strong> H3 — pattern of distributions test gate (Subdiv 269-D Schedule 2F). The agent confirmed consistent proportions across all four years, no variance detected, no income injection scheme in file.</p>
+
+  <p><strong>What this illustrates:</strong> Where distribution proportions are held constant across all test years, the pattern test is satisfied without controversy. The practitioner's role is to confirm the distribution history in the trust file before each year-end resolution, not to reanalyse from scratch — the agent maintains the running record.</p>
+
+  <hr/>
+
+  <h4>Example 2 — Pattern test disrupted: new corporate beneficiary</h4>
+
+  <p><strong>Assumed facts:</strong> Same Hartley Family Trust, same $95,000 prior-year loss. In 2025, the trustee distributed 40% to David, 25% to Mei, 15% to Angela, and 20% to Hartley Holdings Pty Ltd (a company controlled by David) for the first time. No FTE is in place. The engine confirms current-year net income of $75,000 for 2026.</p>
+
+  <pre><code>// trust-losses-agent — pattern test fails — new corporate beneficiary
+
+const distributionHistory = [
+  { year: 2023, recipients: [{ name: "David", pct: 50 }, { name: "Mei", pct: 30 }, { name: "Angela", pct: 20 }] },
+  { year: 2024, recipients: [{ name: "David", pct: 50 }, { name: "Mei", pct: 30 }, { name: "Angela", pct: 20 }] },
+  { year: 2025, recipients: [
+      { name: "David", pct: 40 },
+      { name: "Mei", pct: 25 },
+      { name: "Angela", pct: 15 },
+      { name: "Hartley Holdings Pty Ltd", pct: 20 }  // new recipient — corporate
+    ]
+  },
+  { year: 2026, recipients: [{ name: "David", pct: 50 }, { name: "Mei", pct: 30 }, { name: "Angela", pct: 20 }] }
+];
+
+// Pattern test: new corporate recipient in 2025 breaks the pattern
+const patternTestResult = agent.evaluate("pattern-test", { history: distributionHistory });
+// patternTestResult.passed: false
+// patternTestResult.failureReason: "new-recipient-introduced-2025"
+
+// Fallback: check control test — James is sole appointor throughout
+const controlTestResult = agent.evaluate("control-test", {
+  controlRecord: trustFile.controlRecord,
+  testPeriodStart: "2022-07-01",
+  testPeriodEnd: "2026-06-30"
+});
+// controlTestResult.passed: true — James as appointor throughout
+
+// Gate: open — loss deduction available via control test fallback
+gate.open("loss-deduction", { amount: 95000, testReliedUpon: "control-test" });</code></pre>
+
+  <p><strong>Gate fired:</strong> H3 — control test gate (Subdiv 269-E Schedule 2F). Pattern test failed due to the introduction of a new corporate recipient in 2025. Control test passed as fallback because James held the appointor power throughout the test period.</p>
+
+  <p><strong>What this illustrates:</strong> The four tests are independent alternatives. A failure of the pattern test does not quarantine the loss if another test is available. The agent's evaluation sequence should proceed through all applicable tests before raising a human-review task. Documenting the fallback test is as important as documenting the primary test — the audit-trail-agent records which test was relied upon in the compliance file.</p>
+
+  <hr/>
+
+  <h4>Example 3 — FTE in place: out-of-group distribution alert</h4>
+
+  <p><strong>Assumed facts:</strong> The Hartley Family Trust made a Family Trust Election effective 1 July 2024, nominating David as the test individual. David's family group includes his spouse Mei, their adult children, David's parents, and Hartley Holdings Pty Ltd (which has made an IEE). In 2026, Angela — who is David's sister-in-law (Mei's sister, not David's) — asks the trustee to distribute $30,000 to her. Angela is not David's sister and is not in his family group as defined by clause 272-90. The engine confirms the distributable amount is $30,000.</p>
+
+  <pre><code>// trust-losses-agent — Mode 2 — out-of-group distribution blocked
+
+const fteRecord = {
+  testIndividual: "David Hartley",
+  effectiveFrom: "2024-07-01",
+  irrevocable: true,
+  familyGroup: [
+    "David Hartley", "Mei Hartley", "David Hartley Jr", "Sophie Hartley",
+    "Edward Hartley (father)", "Margaret Hartley (mother)",
+    "Hartley Holdings Pty Ltd (IEE)"
+    // Angela Chen (Mei's sister, not David's) is NOT in family group
+  ]
+};
+
+const proposedDistribution = {
+  recipient: "Angela Chen",
+  amount: 30000  // amount from engine output
+};
+
+const memberCheck = agent.check("family-group-membership", {
+  recipient: "Angela Chen",
+  fteRecord: fteRecord
+});
+// memberCheck.isMember: false
+// memberCheck.reason: "recipient-is-spouse-of-person-not-in-group / not lineal of test-individual"
+
+// Gate: hold — distribution blocked
+gate.hold("distribution", {
+  reason: "recipient-not-in-family-group",
+  recipient: "Angela Chen",
+  exposure: "family-trust-distribution-tax risk: 47% of $30,000 = $14,100 — verify rate June 2026"
+});
+
+tasks.raise("practitioner-review", {
+  urgency: "critical",
+  message: "Proposed distribution to Angela Chen blocked — not within David Hartley family group under cl.272-90",
+  ftdtExposure: "verify current rate before any distribution proceeds"
+});</code></pre>
+
+  <p><strong>Gate fired:</strong> H3 — FTE family group membership gate (Division 272 Schedule 2F). The distribution was blocked before execution. Family trust distribution tax exposure flagged for practitioner review. No distribution was made and no tax liability crystalised.</p>
+
+  <p><strong>What this illustrates:</strong> The family group definition in clause 272-90 is more restrictive than a layperson's understanding of "family." A sister-in-law through the spouse's line may not be within the test individual's family group depending on the exact relationship. The agent applies the statutory definition, not a common-sense family concept. Practitioners must map the family group against clause 272-90 before any unusual distribution is proposed.</p>
+
+  <hr/>
+
+  <h4>Example 4 — IEE entity: annual ownership check</h4>
+
+  <p><strong>Assumed facts:</strong> Hartley Holdings Pty Ltd made an IEE effective 1 July 2024, nominating David as the test individual (matching the Hartley Family Trust FTE). In March 2026, David sells 40% of his shares in Hartley Holdings to an unrelated third party, James Lin (no relation to the Hartley family group). The <code>trust-orchestrator</code> triggers a year-end ownership review. The engine reports a proposed distribution of $50,000 to Hartley Holdings for the 2026 income year.</p>
+
+  <pre><code>// trust-losses-agent — IEE ownership verification — year-end check
+
+const ieeRecord = {
+  entity: "Hartley Holdings Pty Ltd",
+  testIndividual: "David Hartley",
+  effectiveFrom: "2024-07-01",
+  irrevocable: true
+};
+
+// Ownership structure as at year-end (from trust file / ASIC record)
+const currentOwnership = [
+  { shareholder: "David Hartley", pct: 60 },
+  { shareholder: "James Lin", pct: 40 }  // unrelated — acquired March 2026
+];
+
+const ownershipCheck = agent.check("iee-ownership-intact", {
+  entity: "Hartley Holdings Pty Ltd",
+  ownership: currentOwnership,
+  fteRecord: trustFile.get("family-trust-election")
+});
+// ownershipCheck.intactWithinFamilyGroup: false
+// ownershipCheck.reason: "40% held by James Lin — not in David Hartley family group"
+// ownershipCheck.riskLevel: "high"
+
+// Gate: hold — distribution to Hartley Holdings Pty Ltd blocked
+gate.hold("distribution", {
+  recipient: "Hartley Holdings Pty Ltd",
+  amount: 50000,  // engine figure
+  reason: "iee-ownership-condition-may-not-be-satisfied",
+  note: "practitioner must assess whether entity remains in family group given James Lin ownership"
+});
+
+tasks.raise("practitioner-review", {
+  urgency: "critical",
+  detail: ownershipCheck,
+  ftdtExposure: "if entity no longer within family group: 47% of $50,000 = $25,000 — verify rate"
+});</code></pre>
+
+  <p><strong>Gate fired:</strong> H3 — IEE ownership integrity gate (clauses 272-70 to 272-75 Schedule 2F). The distribution to Hartley Holdings was blocked pending practitioner review of whether the entity's partial sale to an unrelated party takes it outside the family group. The IEE itself cannot be revoked, but whether the entity continues to satisfy the conditions for treatment as a family group member is a question of current fact.</p>
+
+  <p><strong>What this illustrates:</strong> An IEE creates an ongoing compliance obligation. The entity's ownership must be reviewed each year — or whenever a share transfer occurs — to confirm the entity remains within the family group. The <code>trust-losses-agent</code> cannot resolve the legal question of whether partial out-of-group ownership disqualifies the IEE; it raises the issue and holds the distribution gate until a practitioner confirms the position.</p>
+
+  <hr/>
+
+  <h3 id="10.8">The trust-losses-agent: system record and audit trail</h3>
+
+  <p>The <code>trust-losses-agent</code> maintains a single structured record for each trust. That record is the Schedule 2F compliance file. It contains:</p>
+
+  <pre><code>// Schedule 2F compliance file structure — Hartley Family Trust
+{
+  "trustId": "hartley-family-trust",
+  "lossRegister": [
+    {
+      "incomeYear": 2022,
+      "taxLoss": 95000,             // engine output — s95 net income negative
+      "source": "distribution-engine/s95-ledger/2022",
+      "status": "carried-forward"
+    }
+  ],
+  "testHistory": [
+    {
+      "incomeYear": 2023,
+      "testsEvaluated": ["pattern-test"],
+      "testPassed": "pattern-test",
+      "lossDeducted": 0,            // no current-year income to offset — engine output
+      "gateResult": "open-no-deduction-available"
+    },
+    {
+      "incomeYear": 2026,
+      "testsEvaluated": ["pattern-test", "control-test"],
+      "testPassed": "control-test", // pattern failed due to 2025 corporate distribution
+      "lossDeducted": 95000,        // engine applies deduction
+      "gateResult": "open"
+    }
+  ],
+  "familyTrustElection": {
+    "inPlace": true,
+    "testIndividual": "David Hartley",
+    "effectiveFrom": "2024-07-01",
+    "irrevocable": true,
+    "familyGroupVersion": "2024-07-01"  // last updated when family group map was verified
+  },
+  "ieeRecords": [
+    {
+      "entity": "Hartley Holdings Pty Ltd",
+      "testIndividual": "David Hartley",
+      "effectiveFrom": "2024-07-01",
+      "irrevocable": true,
+      "lastOwnershipCheck": "2026-06-20",
+      "ownershipStatus": "under-review"
+    }
+  ],
+  "auditTrail": "audit-trail-agent/fte-annual-sweep-2026"
+}</code></pre>
+
+  <p>The <code>audit-trail-agent</code> reads this file at year-end and produces a compliance attestation that records what was checked, what the gate result was, what the agent relied on, and what was referred to the practitioner. The attestation is stored separately from the file so that the compliance record cannot be overwritten by a subsequent year's analysis without the prior year's attestation being preserved.</p>
+
+  <p>The <code>trust-orchestrator</code> is responsible for sequencing the agents. It calls the <code>distribution-engine</code> first to produce all net income and loss figures. It then calls the <code>trust-losses-agent</code> to run the Schedule 2F gate. It then calls the distribution engine again to apply the loss deduction — only after the gate has opened. The orchestrator does not run these steps in parallel because the gate result must be known before the engine applies the deduction. The sequencing is enforced by the orchestrator, not by the individual agents.</p>
+
+  <pre><code>// trust-orchestrator — Schedule 2F sequencing
+
+// Step 1: engine computes all figures
+const engineOutput = await engine.call("compute-annual-figures", {
+  trustId: "hartley-family-trust",
+  incomeYear: 2026
+});
+
+// Step 2: agent evaluates gate — must complete before Step 3
+const gateResult = await trustLossesAgent.run("schedule-2f-gate", {
+  trustId: "hartley-family-trust",
+  engineOutput: engineOutput
+});
+
+// Step 3: engine applies deduction only if gate is open
+if (gateResult.open) {
+  const finalNetIncome = await engine.call("apply-loss-deduction", {
+    trustId: "hartley-family-trust",
+    incomeYear: 2026,
+    deductionAmount: gateResult.approvedDeduction  // sourced from engine Step 1 output
+  });
+}
+
+// Step 4: audit trail records the sequence
+await auditTrailAgent.record("schedule-2f-workflow-2026", {
+  engineStep1: engineOutput.reference,
+  gateStep2: gateResult.reference,
+  engineStep3: finalNetIncome.reference
+});</code></pre>
+
+  <div class="callout tip">
+    <p><strong>My take:</strong> The three-agent sequencing model here — engine, gate, engine — is more deliberate than it looks. The temptation in system design is to merge the loss computation and the loss gate into a single step. I recommend against it. Keeping them separate means the gate logic can be audited, tested, and modified independently of the computation logic. If the ATO changes its administrative position on the pattern test or the family group definition, you update the gate agent without touching the engine. That separation is what makes an agentic trust practice auditable by a regulator who has never seen the system before.</p>
+  </div>
+
+  <div class="callout tip">
+    <p><strong>My take:</strong> Practitioners who advise on FTEs should have a standard pre-election checklist that is distinct from the Schedule 2F analysis. The loss benefit is the presenting issue — it is rarely the most important consideration. The more important considerations are: who will join or leave the family in the next 10 to 20 years, whether the trust may wish to distribute to charitable entities or unrelated parties, whether any arm's length commercial dealings are contemplated that might require distributions to non-family entities, and whether any beneficiary's changed circumstances (de facto relationship, offshore residency, insolvency) might create a distribution that is within the family group on paper but commercially problematic. I use the phrase "one-way door" with clients because it is accurate and because it forces the conversation that the election requires.</p>
+  </div>
+
+  <div class="callout">
+    <p><strong>Next:</strong> Chapter 11 covers unit trusts — fixed entitlements and how they change the Division 6 analysis, the proportionate vs streaming choice in a unitised structure, and how the distribution-engine handles unitholder allocations, CGT discount flow-through, and MIT/AMIT detection.</p>
+  </div>
+</section>

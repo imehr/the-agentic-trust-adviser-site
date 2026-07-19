@@ -1,0 +1,596 @@
+<section class="content" id="chapter-13">
+  <h2 class="section-title"><span class="num">13</span> The Annual Trust Tax Return — Lodgement and Agent Obligations</h2>
+  <p class="section-en">Return structure, due dates, net income reconciliation, and the H1 gate at lodgement</p>
+  <p class="section-intro">The trust tax return is where every prior-year decision — distribution resolutions, streaming elections, Div 7A arrangements, franking credit allocations — crystallises into a lodged document that the ATO can assess. For registered tax agents advising trustees, the return is not a formality that follows the real work. It is a final verification layer, and it carries its own compliance obligations that are distinct from the trustee's obligations. The H1 gate at lodgement is non-delegable: only a registered tax agent can lodge the trust tax return. No agent, no automated system, and no trustee acting without agent engagement can discharge that obligation. This chapter covers what goes into the return, how the <code>trust-return-agent</code> assembles it, how the <code>distribution-engine</code> produces the net income reconciliation, and what the registered tax agent must verify before the return exits the practice.</p>
+
+  <h3 id="13.1">Return structure — what goes where</h3>
+
+  <p>The trust tax return (TRT) is filed annually for each income year ending 30 June. The trustee is responsible for ensuring the return is lodged — but that responsibility is discharged by engaging a registered tax agent who lodges through the practitioner lodgement service. The return is not a single label. It is a structured document with sections that map to the specific tax positions taken during the year.</p>
+
+  <p>The key labels in the current TRT form (as at June 2026 — verify current form labels with the ATO before relying on these identifiers) are:</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Label</th>
+        <th>Description</th>
+        <th>Source in agentic workflow</th>
+        <th>Gate</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>B1</td>
+        <td>Net income of the trust estate (s95 computation)</td>
+        <td>distribution-engine (s95-ledger)</td>
+        <td>H1 — agent verification</td>
+      </tr>
+      <tr>
+        <td>D</td>
+        <td>Beneficiary statements — share of net income per beneficiary</td>
+        <td>distribution-engine (s97-calc)</td>
+        <td>H1 — agent verification</td>
+      </tr>
+      <tr>
+        <td>Streaming</td>
+        <td>CGT discount amounts and franking credit streaming election details</td>
+        <td>streaming-agent (election-log)</td>
+        <td>H3 then H1</td>
+      </tr>
+      <tr>
+        <td>Div 7A</td>
+        <td>UPE held by corporate beneficiary, loan agreement status, minimum yearly repayment</td>
+        <td>div7a-agent (compliance-log)</td>
+        <td>H3 then H1</td>
+      </tr>
+      <tr>
+        <td>Franking</td>
+        <td>Franking credits received and allocated per beneficiary</td>
+        <td>distribution-engine (franking-ledger)</td>
+        <td>H1 — agent verification</td>
+      </tr>
+      <tr>
+        <td>CGT</td>
+        <td>Capital gains, CGT discount applied, capital loss offsets</td>
+        <td>distribution-engine (cgt-ledger)</td>
+        <td>H1 — agent verification</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>The <code>trust-return-agent</code> does not compute any of these figures. It assembles them from the outputs of the engines and prior agents, maps them to the correct return labels, and produces a draft return for H3 (senior practitioner) review and then H1 (registered tax agent) lodgement. Any figure that cannot be traced to a prior engine output causes the agent to raise an unresolved-item flag. Unresolved items block the draft from advancing to the H1 gate.</p>
+
+  <pre><code>/run trust-return-agent \
+  --trust "Singh Discretionary Trust" \
+  --year "2025-26" \
+  --task "assemble-return-draft" \
+  --source-outputs "distribution-engine,streaming-agent,div7a-agent" \
+  --as-at "2026-06-24"</code></pre>
+
+  <p>The agent's assembly log records each label, its source output reference, and whether the figure was confirmed or flagged. The registered tax agent reviews this log at the H1 gate — not just the return labels themselves.</p>
+
+  <div class="callout">
+    <p><strong>Foundational rule:</strong> Every figure in the trust tax return must trace to a deterministic engine output or to a practitioner-supplied fact with a recorded source. The <code>trust-return-agent</code> produces the mapping; it does not produce the figures. If the trace is broken, the item is unresolved and the return cannot advance to lodgement.</p>
+  </div>
+
+  <h3 id="13.2">Net income reconciliation — trust vs accounting income</h3>
+
+  <p>Label B1 in the trust tax return is the net income of the trust estate computed under s95 of the ITAA 1936. The principle established in FCT v Bamford [2010] HCA 10 — that net income is a tax concept distinct from trust income — means that the B1 figure will almost always differ from the accounting profit shown in the trust's financial statements. The registered tax agent must understand and be able to explain every reconciling item.</p>
+
+  <p>The <code>distribution-engine</code> runs the net income reconciliation as a standard output step. The reconciliation takes the accounting profit as its starting point and applies the statutory adjustments that produce the s95 net income figure. The reconciliation is not optional and is not a workpaper that can be skipped when the trust has "simple" income. Every trust has at least one reconciling item: the character of capital gains under the CGT provisions differs from how most accounting systems treat asset disposals.</p>
+
+  <p>Common reconciling items (as at June 2026 — verify current law with the ATO and relevant legislation before relying on these categories):</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Reconciling item</th>
+        <th>Direction</th>
+        <th>Reason</th>
+        <th>Engine treatment</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Tax depreciation vs accounting depreciation</td>
+        <td>Net income may be higher or lower</td>
+        <td>UCA effective life differs from AASB rates; immediate write-off under s328-180 or Div 40</td>
+        <td>cgt-ledger / deduction-calc</td>
+      </tr>
+      <tr>
+        <td>Capital gains — discount applied</td>
+        <td>Net income lower than accounting gain</td>
+        <td>CGT discount (50% for individuals/trusts with 12-month hold) reduces only the taxable gain, not the accounting gain</td>
+        <td>cgt-ledger</td>
+      </tr>
+      <tr>
+        <td>Non-deductible expenses</td>
+        <td>Net income higher</td>
+        <td>Entertainment, certain penalties, private-purpose expenses — deducted in accounts but denied under ITAA 1997 s8-1 or specific provisions</td>
+        <td>deduction-calc</td>
+      </tr>
+      <tr>
+        <td>Timing differences — accruals vs tax recognition</td>
+        <td>Either direction</td>
+        <td>Income derived vs income received; prepaid expenses (Div 243); long-term contracts</td>
+        <td>s95-ledger (timing-flags)</td>
+      </tr>
+      <tr>
+        <td>Franking credits grossed up</td>
+        <td>Net income higher</td>
+        <td>s97(1) includes the grossed-up dividend in net income; the franking credit is then a tax offset</td>
+        <td>franking-ledger</td>
+      </tr>
+      <tr>
+        <td>Non-assessable non-exempt income</td>
+        <td>Net income lower</td>
+        <td>Certain government grants, NANE income under specific provisions</td>
+        <td>s95-ledger (NANE-flag)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>The engine outputs the reconciliation in a standard format that the <code>trust-return-agent</code> maps directly to the B1 supporting workpaper. The registered tax agent's role at H1 is to review the reconciliation, confirm that every reconciling item has a statutory basis cited, and sign off that the B1 figure is correct before lodgement.</p>
+
+  <pre><code>ENGINE OUTPUT — DISTRIBUTION-ENGINE v2.4
+Year: 2025-26
+Trust: Singh Discretionary Trust
+As at: 2026-06-24 (verify rates and law against ATO)
+Task: net-income-reconciliation
+noOverride: true
+
+Accounting profit (P&amp;L per financial statements):   $312,400.00
+Add: non-deductible entertainment expenses:           $4,200.00
+Add: franking credits grossed-up (s97(1)):           $18,000.00
+Less: CGT discount applied (50%, 12-month hold):    -$45,000.00
+Less: timing — prepaid insurance (Div 243):          -$3,600.00
+Less: UCA deduction in excess of accounting dep.:    -$8,750.00
+
+Net income (s95 — Label B1):                        $277,250.00
+
+Reconciling items: 5
+Unresolved flags: 0
+Source trace: COMPLETE
+Figure source: distribution-engine — do not override</code></pre>
+
+  <div class="callout tip">
+    <p><strong>My take:</strong> The reconciliation step is where I see the most errors in trust returns prepared without agentic discipline. Practices that build the distribution resolution in June and then prepare the return in October often find that the net income computed in October does not match the figure used in the resolution. The engine prevents this by running the reconciliation from the same data used for the resolution. If you change any assumption between the resolution date and lodgement — revised depreciation, a discovered non-deductible expense, a late-arriving franking statement — the engine must be re-run and the reconciliation re-approved. The registered tax agent confirms the B1 figure at H1. That confirmation must be based on the most current engine run, not the run from June.</p>
+  </div>
+
+  <hr>
+
+  <h4>Worked example 1 — Robert, net income reconciliation (assumed-fact illustration)</h4>
+
+  <p>Assumed facts: The Singh Discretionary Trust holds a share portfolio and a commercial property. For the year ended 30 June 2026, the trust's financial statements show accounting profit of $312,400. The trust sold shares held for 18 months, producing an accounting gain of $90,000. The trustee received fully franked dividends totalling $42,000, fully franked at the 30% corporate rate (carrying $18,000 of franking credits). The trust paid $4,200 of entertainment expenses that are non-deductible under s32-5 of the ITAA 1997. The trust claimed a UCA deduction of $8,750 on plant and equipment; the accounting depreciation was nil (the asset was written off to nil in a prior year under accounting rules but had residual tax value). Priya, the registered tax agent, instructs the engine to run the reconciliation before any return labels are populated.</p>
+
+  <pre><code>/run distribution-engine \
+  --trust "Singh Discretionary Trust" \
+  --year "2025-26" \
+  --task "net-income-reconciliation" \
+  --accounting-profit "312400" \
+  --cgt-gross-gain "90000" \
+  --cgt-hold-period "18-months" \
+  --cgt-discount-rate "0.50" \
+  --franking-credits "18000" \
+  --non-deductible-entertainment "4200" \
+  --uca-deduction-excess-over-accounting "8750" \
+  --prepaid-insurance-div243 "3600" \
+  --as-at "2026-06-24"</code></pre>
+
+  <p>Engine output: net income of $277,250 (Label B1). The CGT discount reduces the $90,000 gross capital gain to $45,000 in net income. Franking credits of $18,000 are grossed up into net income. Non-deductible entertainment of $4,200 is added back. UCA excess of $8,750 and prepaid insurance timing of $3,600 are deducted.</p>
+
+  <p><strong>What this illustrates:</strong> The engine traces every reconciling item to a statutory basis before populating B1. Robert (as a beneficiary) will be assessed on his share of $277,250, not on his share of the accounting profit of $312,400. The H1 gate fires when Priya reviews and confirms the reconciliation workpaper before lodgement.</p>
+
+  <h3 id="13.3">Beneficiary schedules and streaming disclosures</h3>
+
+  <p>Every beneficiary who is presently entitled to a share of the trust's net income must appear on a beneficiary statement attached to the return (Label D). The beneficiary statement records the beneficiary's share of net income, their share of each tax-preferred amount (capital gains, franking credits, tax-free amounts), and the amounts that flow through to their individual or entity return.</p>
+
+  <p>Where a streaming election is in place — a specific entitlement resolution allocating a particular character of income to a particular beneficiary — the return must disclose the streamed amounts. The streaming rules in Subdivisions 115-C and 207-B of the ITAA 1997 allow trustees to specifically allocate the CGT discount benefit and franking credits to nominated beneficiaries. A valid streaming election requires the beneficiary to be "specifically entitled" to the capital gain or franked distribution: a resolution or schedule that names the beneficiary, identifies the amount or share of the specific income type, cites the deed's streaming power, and is made by 30 June (Subdiv 115-C and Subdiv 207-B ITAA 1997; TR 2022/4 for the anti-avoidance overlay). A general resolution does not create a specific entitlement.</p>
+
+  <p>The <code>streaming-agent</code> maintains an election log that records, for each income year, which beneficiaries hold specific entitlements and to what amounts. The <code>trust-return-agent</code> reads this log and maps the amounts to the streaming disclosure section of the return. The registered tax agent confirms at H1 that the streaming disclosures are consistent with the resolutions in the deed file.</p>
+
+  <pre><code>STREAMING-AGENT ELECTION LOG
+Trust: Singh Discretionary Trust
+Year: 2025-26
+As at: 2026-06-24
+
+CGT streaming election:
+  Specific entitlement resolution date: 2026-06-28
+  Beneficiary: James Singh
+  CGT discount gross amount (before discount): $90,000.00
+  CGT discount amount (50%): $45,000.00
+  Discounted gain attributed to James Singh: $45,000.00
+  Authority: Subdiv 115-C ITAA 1997 — specific entitlement confirmed in resolution
+  Resolution reference: SDT-2026-RES-003
+  Deed authority: clause 12(c) (specific income streaming)
+  Status: CONFIRMED — no override permitted
+
+Franking credit streaming election:
+  Specific entitlement resolution date: 2026-06-28
+  Beneficiary: Mei Singh
+  Franking credits allocated: $18,000.00
+  Grossed-up dividend attributed to Mei Singh: $60,000.00
+  Authority: Subdiv 207-B ITAA 1997 — specific entitlement confirmed in resolution
+  Resolution reference: SDT-2026-RES-004
+  Status: CONFIRMED — no override permitted</code></pre>
+
+  <p>The beneficiary schedule for the return flows directly from the engine's s97 calculation and the streaming-agent's election log. The <code>trust-return-agent</code> assembles the following per-beneficiary summary for Label D:</p>
+
+  <pre><code>LABEL D — BENEFICIARY SCHEDULE SUMMARY
+Trust: Singh Discretionary Trust
+Year: 2025-26
+Net income (B1): $277,250.00
+
+Beneficiary: Robert Singh
+  Share of net income (s97): $80,000.00
+  Capital gains (non-discount): $0.00
+  Franking credits: $0.00
+  Tax-free amounts: $0.00
+
+Beneficiary: Priya Singh (as trustee for Priya Singh Super Fund)
+  Share of net income (s97): $70,000.00
+  Franking credits: $0.00
+
+Beneficiary: James Singh
+  Share of net income (s97): $72,250.00
+  Capital gains (CGT discount — Subdiv 115-C specific entitlement): $45,000.00
+  Gross CGT amount (pre-discount): $90,000.00
+
+Beneficiary: Mei Singh
+  Share of net income (s97): $55,000.00
+  Franking credits (Subdiv 207-B specific entitlement): $18,000.00
+  Grossed-up dividend: $60,000.00
+
+Total allocated: $277,250.00
+Unallocated (s99A risk): $0.00
+Status: FULLY DISTRIBUTED</code></pre>
+
+  <div class="callout warning">
+    <p><strong>Specific entitlement compliance check:</strong> A streaming election that does not satisfy the specific entitlement requirement (Subdiv 115-C and Subdiv 207-B ITAA 1997) will fail to stream the tax-preferred amount. The consequence is that the tax-preferred amount is treated as distributed proportionately to all presently entitled beneficiaries, not to the nominated beneficiary. The streaming-agent flags any resolution that uses general language ("as the trustee sees fit") rather than a specific entitlement resolution citing the amount, the beneficiary, and the relevant provision. Verify every streaming election against the specific entitlement requirements before the return discloses it.</p>
+  </div>
+
+  <hr>
+
+  <h4>Worked example 2 — James and Mei, streaming disclosure (assumed-fact illustration)</h4>
+
+  <p>Assumed facts: The Singh Discretionary Trust has a CGT discount amount of $45,000 and franking credits of $18,000 for 2025-26. The trustee resolved on 28 June 2026 to stream the CGT discount amount specifically to James Singh and the franking credits specifically to Mei Singh. The resolutions each name the beneficiary, cite the exact dollar amount, and cite the relevant subdivision (Subdiv 115-C and Subdiv 207-B respectively). James files an individual return. Mei is an adult resident individual.</p>
+
+  <pre><code>/run trust-return-agent \
+  --trust "Singh Discretionary Trust" \
+  --year "2025-26" \
+  --task "streaming-disclosure-map" \
+  --streaming-log "streaming-agent-election-log-2026.json" \
+  --label "D" \
+  --as-at "2026-06-24"</code></pre>
+
+  <p>The trust-return-agent reads the streaming-agent election log, confirms that both resolutions cite specific amounts and specific beneficiaries (specific-entitlement compliance), and maps the amounts to the Label D streaming columns. James's individual return will show the discounted capital gain of $45,000 and can apply the CGT discount against his own tax position. Mei's individual return will show the $18,000 franking credit as a refundable tax offset (subject to the holding period rules — verify).</p>
+
+  <p><strong>What this illustrates:</strong> Streaming disclosures in the return are not a separate exercise from the June distribution resolutions — they are a mapping of the same data. The engine produces the character-split; the streaming-agent records the election; the trust-return-agent maps both to the return labels. The H3 gate (senior practitioner review) confirms the mapping is consistent with the deeds on file before H1 (registered tax agent lodgement) fires.</p>
+
+  <h3 id="13.4">Div 7A disclosures in the return</h3>
+
+  <p>Where a corporate beneficiary holds an unpaid present entitlement (UPE) from the trust — that is, the corporate beneficiary is presently entitled to income that has not been paid out — Division 7A of the ITAA 1936 may apply. The ATO's longstanding position (TR 2010/3 and PS LA 2010/4, updated by TD 2022/11) treated a UPE as financial accommodation triggering Div 7A unless it was put on a compliant written loan agreement with minimum yearly repayments. Post-Bendel [2026] HCA 18 that position is withdrawn and under review — a UPE is not, without more, a s 109D(3) loan; current practice is to maintain complying-loan discipline pending new ATO guidance (see Chapter 06, §06.1a — as at June 2026, verify current ATO guidance).</p>
+
+  <p>The trust tax return requires disclosure of Div 7A arrangements. The <code>div7a-agent</code> maintains a compliance log that tracks, for each corporate beneficiary and each income year:</p>
+
+  <ul>
+    <li>The UPE amount arising in the current year.</li>
+    <li>The written loan agreement reference and execution date.</li>
+    <li>The minimum yearly repayment (MYR) required for the current year (as at June 2026 — verify benchmark interest rate and MYR calculation with ATO).</li>
+    <li>The actual repayment made and the date of payment.</li>
+    <li>Whether the MYR was satisfied by 30 June of the income year (s 109E).</li>
+  </ul>
+
+  <pre><code>DIV7A-AGENT COMPLIANCE LOG
+Trust: Singh Discretionary Trust
+Year: 2025-26
+As at: 2026-06-24
+
+Corporate beneficiary: Singh Holdings Pty Ltd (ACN 123 456 789)
+UPE arising in 2025-26: $0.00
+  (No new distribution to corporate beneficiary in 2025-26)
+
+Existing loan (prior year UPE — Loan Ref: SDT-DIV7A-2024-01):
+  Original UPE date: 2024-07-15
+  Loan agreement executed: 2024-08-10 (within required period — verify)
+  Loan term: 7 years (Division 7A compliant — verify current benchmark)
+  Benchmark interest rate: [verify current ATO rate as at 2026]
+  MYR for 2025-26: $18,432.00 (engine-computed — verify against ATO calculator)
+  Actual repayment made: $18,432.00 on 2026-05-15
+  MYR status: SATISFIED
+  Return disclosure required: YES — Loan Ref SDT-DIV7A-2024-01
+  Flag: None
+  Figure source: div7a-agent — do not override</code></pre>
+
+  <p>The trust-return-agent reads the div7a-agent compliance log and maps the Div 7A disclosures to the relevant return labels. Where the MYR is not satisfied before the required date, the div7a-agent raises a compliance failure flag that blocks the return from advancing to the H1 gate until the practitioner records the remediation outcome.</p>
+
+  <div class="callout tip">
+    <p><strong>My take:</strong> Div 7A compliance for trust UPEs is an area where the difference between a compliant and a non-compliant arrangement can be invisible in the return if the loan agreement was never executed. I have seen returns lodged with Div 7A disclosures that cited loan agreements that did not exist in the client file. The div7a-agent's compliance log prevents this by requiring the loan agreement reference and execution date as mandatory fields. If the field is blank, the agent raises an unresolved flag. Unresolved Div 7A flags do not clear automatically — the practitioner must review and record the outcome. This is intentional. The ATO's Div 7A position can result in an unfranked deemed dividend to the shareholder of the corporate beneficiary — an outcome that is difficult to explain to a client after the fact.</p>
+  </div>
+
+  <h3 id="13.5">Due dates — lodgement program</h3>
+
+  <p>The due date for lodgement of the trust tax return depends on whether the trust has engaged a registered tax agent. The general rule (as at June 2026 — verify current lodgement program with the ATO or Tax Practitioners Board before relying on any due date) is:</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Lodgement situation</th>
+        <th>General due date (as at June 2026 — verify)</th>
+        <th>Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Trust without a registered tax agent</td>
+        <td>31 October following the end of the income year</td>
+        <td>Self-lodgement. Rare for trusts of any complexity. H1 gate cannot be satisfied without a registered agent.</td>
+      </tr>
+      <tr>
+        <td>Trust with a registered tax agent — standard lodgement program</td>
+        <td>Later date under the lodgement program (typically 15 May or 5 June of the following year — verify current program with ATO)</td>
+        <td>The practitioner lodgement program grants registered agents extended dates. Confirm the applicable date for the specific trust category each year. Dates can vary by entity type, new clients, and prior year compliance status.</td>
+      </tr>
+      <tr>
+        <td>Trust flagged as "new to tax agent" — first year</td>
+        <td>31 October (verify — new client status may affect program date)</td>
+        <td>A trust engaging a tax agent for the first time does not automatically receive the extended date for the first year. Verify with the ATO lodgement program.</td>
+      </tr>
+      <tr>
+        <td>Trusts in default — prior year returns outstanding</td>
+        <td>31 October (or earlier if directed by ATO)</td>
+        <td>Non-compliance in prior years can remove access to extended lodgement dates. The trust-orchestrator flags this risk if prior-year lodgement data is absent.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout warning">
+    <p><strong>Verify every year:</strong> The ATO lodgement program is published annually and the specific dates for each entity category change from year to year. Never rely on the prior year's lodgement date without confirming the current year program. Penalties for late lodgement apply regardless of whether the delay results from relying on an outdated program date. The <code>trust-orchestrator</code> prompts the registered agent to confirm the applicable due date for each trust at the start of the return preparation workflow — this is not automated, it requires practitioner input.</p>
+  </div>
+
+  <p>The <code>trust-return-agent</code> records the confirmed due date as a mandatory field in the return preparation workflow. The field cannot be left blank. If the practitioner has not confirmed the due date, the agent flags the workflow as incomplete and the H1 gate does not open.</p>
+
+  <pre><code>/run trust-orchestrator \
+  --trust "Singh Discretionary Trust" \
+  --year "2025-26" \
+  --task "confirm-lodgement-due-date" \
+  --agent-status "registered" \
+  --prior-year-compliance "compliant" \
+  --client-type "existing" \
+  --as-at "2026-06-24"</code></pre>
+
+  <pre><code>TRUST-ORCHESTRATOR — LODGEMENT DATE CONFIRMATION
+Trust: Singh Discretionary Trust
+Year: 2025-26
+Registered tax agent: YES
+Prior year compliance status: COMPLIANT
+Client type: EXISTING (not new to agent)
+
+Applicable lodgement program date: [REQUIRES PRACTITIONER CONFIRMATION]
+General rule (31 October) applies if program date not confirmed.
+Action required: Confirm current ATO lodgement program date for trusts
+                 in this category before returning this output to the
+                 return preparation workflow.
+
+Source: ATO lodgement program (verify annually — do not rely on prior year)
+H1 gate: BLOCKED until due date confirmed by registered tax agent</code></pre>
+
+  <hr>
+
+  <h4>Worked example 3 — Singh Discretionary Trust, due date confirmation (assumed-fact illustration)</h4>
+
+  <p>Assumed facts: The Singh Discretionary Trust is an existing client of Priya, a registered tax agent. The trust is compliant in all prior years. Priya confirms the current ATO lodgement program for 2025-26 by accessing the ATO's website on 24 June 2026 and determines that trusts in the trust's category (net income above a threshold — verify current categories) have a lodgement due date of 15 May 2027 under the practitioner lodgement program. Priya records this date in the trust-orchestrator workflow.</p>
+
+  <pre><code>/run trust-orchestrator \
+  --trust "Singh Discretionary Trust" \
+  --year "2025-26" \
+  --task "record-lodgement-date" \
+  --due-date "2027-05-15" \
+  --source "ATO lodgement program 2025-26 — verified 2026-06-24 by Priya Singh" \
+  --verified-by "Priya Singh (registered tax agent — TPB no. 123456)"</code></pre>
+
+  <pre><code>TRUST-ORCHESTRATOR — LODGEMENT DATE RECORDED
+Trust: Singh Discretionary Trust
+Year: 2025-26
+Due date: 2027-05-15
+Source: ATO lodgement program 2025-26 — verified 2026-06-24
+Verified by: Priya Singh (registered tax agent — TPB no. 123456)
+Status: CONFIRMED
+H1 gate: OPEN (due date confirmed — other preconditions still required)</code></pre>
+
+  <p><strong>What this illustrates:</strong> The lodgement due date is a practitioner input, not a system default. The engine does not guess the program date and the agent does not populate it automatically. Priya's verification of the ATO program and her TPB number are recorded in the workflow — this is the audit trail that the ATO can request if there is a late lodgement dispute. The H1 gate moves from blocked to open on this item, but all other preconditions (reconciliation, streaming, Div 7A, beneficiary schedules) must also clear before lodgement can proceed.</p>
+
+  <h3 id="13.6">H1 gate — registered tax agent lodgement</h3>
+
+  <p>The H1 gate is the most consequential gate in the trust return workflow. Only a registered tax agent can lodge the trust tax return with the ATO through the practitioner lodgement service. This is not a preference or a best-practice recommendation. It is the mandatory gate that applies to every trust tax return, regardless of the trust's complexity, size, or the sophistication of the agentic workflow that assembled the draft.</p>
+
+  <p>The registered tax agent's obligations at the H1 gate go beyond pressing a submit button. Before lodgement, the registered tax agent must:</p>
+
+  <ol>
+    <li>Review the assembled return draft produced by the <code>trust-return-agent</code> and confirm that every label is supported by a traceable engine output or practitioner-supplied fact.</li>
+    <li>Verify the net income reconciliation (B1) against the trust's financial statements and confirm that every reconciling item has a statutory basis.</li>
+    <li>Confirm that the beneficiary schedule (Label D) is consistent with the distribution resolutions held in the deed file and that every presently entitled beneficiary appears with the correct share.</li>
+    <li>Confirm that streaming disclosures satisfy the specific entitlement requirement (Subdiv 115-C / Subdiv 207-B ITAA 1997) for each streamed amount.</li>
+    <li>Confirm that Div 7A disclosures are complete and that all MYRs have been satisfied where required.</li>
+    <li>Confirm the lodgement due date is within the current ATO lodgement program and that lodgement will occur on or before that date.</li>
+    <li>Lodge the return through the practitioner lodgement service using their registered agent credentials.</li>
+  </ol>
+
+  <p>None of these steps can be delegated to an agent. The <code>trust-return-agent</code> supports the registered tax agent by preparing and assembling the return, by running the checklist against the assembled data, and by flagging any unresolved items. But the agent's preparation role is not a substitute for the registered tax agent's review and sign-off role. An H1 gate flag from the agent is a prompt to review — it is not a clearance.</p>
+
+  <pre><code>TRUST-RETURN-AGENT — H1 GATE CHECKLIST
+Trust: Singh Discretionary Trust
+Year: 2025-26
+As at: 2026-06-24
+Registered tax agent: Priya Singh (TPB no. 123456)
+
+CHECKLIST ITEMS:
+
+[1] Net income reconciliation (B1): COMPLETE
+    Engine run: distribution-engine v2.4 — 2026-06-24
+    Reconciling items: 5 — all traced to statutory basis
+    B1 figure: $277,250.00
+    Awaiting: H1 practitioner sign-off
+
+[2] Beneficiary schedule (Label D): COMPLETE
+    Beneficiaries: 4 (Robert, Priya Super Fund, James, Mei)
+    Total allocated: $277,250.00
+    Unallocated: $0.00
+    Awaiting: H1 practitioner sign-off
+
+[3] Streaming disclosures: COMPLETE
+    CGT (James): $45,000.00 — specific-entitlement-compliant resolution confirmed
+    Franking (Mei): $18,000.00 — specific-entitlement-compliant resolution confirmed
+    Awaiting: H1 practitioner sign-off
+
+[4] Div 7A disclosures: COMPLETE
+    Loan Ref SDT-DIV7A-2024-01: MYR satisfied 2026-05-15
+    Awaiting: H1 practitioner sign-off
+
+[5] Lodgement due date: CONFIRMED
+    Due date: 2027-05-15 (ATO program — verified 2026-06-24)
+    Awaiting: H1 practitioner sign-off
+
+OVERALL STATUS: READY FOR H1 REVIEW
+H1 gate: BLOCKED — awaiting registered tax agent review and lodgement
+IMPORTANT: No agent can lodge this return. Lodgement requires
+           registered tax agent credentials via practitioner lodgement service.
+Figure source: trust-return-agent assembly — all figures traced to engine outputs</code></pre>
+
+  <div class="callout tip">
+    <p><strong>My take:</strong> The H1 gate is non-negotiable and it is not an administrative formality. Every time I review a trust return assembled by an automated or agentic workflow, I am exercising professional judgment — not rubber-stamping an output. The agent's job is to reduce the time I spend locating information and tracing figures. My job is to understand what those figures mean, whether they are defensible, and whether the return accurately represents the trust's tax position for the year. If I cannot explain every reconciling item in the net income reconciliation, every streaming election, and every Div 7A disclosure in plain language, the return is not ready to lodge. The agent cannot make that judgment and should not be asked to.</p>
+  </div>
+
+  <hr>
+
+  <h4>Worked example 4 — Priya, H1 gate lodgement (assumed-fact illustration)</h4>
+
+  <p>Assumed facts: Priya is a registered tax agent (TPB registration current as at June 2026). She has reviewed the full H1 gate checklist for the Singh Discretionary Trust for 2025-26. She has verified the B1 reconciliation against the financial statements, confirmed the four beneficiary statements against the distribution resolutions dated 28 June 2026, checked the two streaming election resolutions against the specific entitlement requirements, and confirmed the Div 7A MYR was paid on 15 May 2026. The lodgement due date of 15 May 2027 is confirmed against the current ATO lodgement program. She records her sign-off in the trust-orchestrator workflow before accessing the practitioner lodgement service.</p>
+
+  <pre><code>/run trust-orchestrator \
+  --trust "Singh Discretionary Trust" \
+  --year "2025-26" \
+  --task "h1-gate-sign-off" \
+  --agent "Priya Singh" \
+  --tpb-number "123456" \
+  --checklist-items "b1-verified,label-d-verified,streaming-verified,div7a-verified,due-date-confirmed" \
+  --sign-off-date "2026-10-20" \
+  --notes "All checklist items reviewed and confirmed. B1 $277,250 verified against financial statements. Streaming elections specific-entitlement-compliant. Div7A MYR satisfied. Lodging via PLS."</code></pre>
+
+  <pre><code>TRUST-ORCHESTRATOR — H1 GATE SIGN-OFF RECORDED
+Trust: Singh Discretionary Trust
+Year: 2025-26
+Registered tax agent: Priya Singh (TPB no. 123456)
+Sign-off date: 2026-10-20
+Checklist items confirmed: 5/5
+Notes: All checklist items reviewed and confirmed. B1 $277,250 verified
+       against financial statements. Streaming elections specific-entitlement-compliant.
+       Div7A MYR satisfied. Lodging via PLS.
+
+H1 gate: CLEARED — registered tax agent sign-off recorded
+Status: READY FOR LODGEMENT via practitioner lodgement service
+
+MANDATORY: Lodgement must be performed by registered tax agent
+           using PLS credentials. This workflow does not lodge.
+           No agent has lodgement authority.
+Audit log: h1-sign-off-SDT-2025-26-2026-10-20.json</code></pre>
+
+  <p>Priya then accesses the ATO's practitioner lodgement service independently of the agentic workflow, uses her registered agent credentials, and lodges the return. The lodgement confirmation from the ATO is recorded in the trust file.</p>
+
+  <p><strong>What this illustrates:</strong> The H1 gate sign-off is a recorded practitioner act — not an automated clearance. The trust-orchestrator records Priya's identity, TPB number, date, and checklist confirmation before the workflow advances to lodgement-ready status. The actual lodgement happens outside the agentic workflow, through the ATO's practitioner lodgement service, using Priya's registered agent credentials. The workflow cannot lodge and does not attempt to. That separation of preparation from lodgement authority is the architecture of the H1 gate.</p>
+
+  <h3 id="13.7">Trust-return-agent workflow — end-to-end</h3>
+
+  <p>The end-to-end workflow for the annual trust tax return combines three agents and one engine. Understanding the sequence clarifies where each gate fires and why.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Step</th>
+        <th>Actor</th>
+        <th>Task</th>
+        <th>Gate</th>
+        <th>Output</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>1</td>
+        <td>distribution-engine</td>
+        <td>Run s95 net income reconciliation; produce B1 figure and character-split</td>
+        <td>None (deterministic computation)</td>
+        <td>Net income reconciliation workpaper</td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td>streaming-agent</td>
+        <td>Confirm election log for streaming amounts; verify specific-entitlement compliance for each election</td>
+        <td>H3 (senior practitioner confirms election validity)</td>
+        <td>Streaming election log — confirmed</td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td>div7a-agent</td>
+        <td>Confirm MYR satisfied; record loan agreement references; flag any compliance failures</td>
+        <td>H3 (senior practitioner reviews Div 7A compliance)</td>
+        <td>Div 7A compliance log — confirmed or flagged</td>
+      </tr>
+      <tr>
+        <td>4</td>
+        <td>trust-return-agent</td>
+        <td>Assemble return draft from engine and agent outputs; map figures to return labels; run H1 gate checklist</td>
+        <td>None (assembly only)</td>
+        <td>Draft return + H1 gate checklist</td>
+      </tr>
+      <tr>
+        <td>5</td>
+        <td>Registered tax agent (H1)</td>
+        <td>Review draft return; verify reconciliation; confirm beneficiary schedule; confirm streaming; confirm Div 7A; sign off; lodge via PLS</td>
+        <td>H1 — mandatory, non-delegable</td>
+        <td>Lodged return; ATO confirmation</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>The trust-orchestrator coordinates steps 1 through 4 and blocks step 5 until the H1 gate checklist is fully cleared. The orchestrator does not advance the workflow past the H1 gate under any circumstances. There is no bypass, no override, and no exception for trusts with simple returns. The gate is structural — it is built into the orchestrator's decision logic, not a discretionary check.</p>
+
+  <pre><code>/run trust-orchestrator \
+  --trust "Singh Discretionary Trust" \
+  --year "2025-26" \
+  --task "full-return-workflow" \
+  --mode "sequential" \
+  --steps "distribution-engine,streaming-agent,div7a-agent,trust-return-agent" \
+  --h1-gate "mandatory" \
+  --as-at "2026-06-24"</code></pre>
+
+  <pre><code>TRUST-ORCHESTRATOR — WORKFLOW STATUS
+Trust: Singh Discretionary Trust
+Year: 2025-26
+Mode: sequential
+
+Step 1 — distribution-engine: COMPLETE (2026-06-24)
+Step 2 — streaming-agent: COMPLETE (H3 cleared 2026-07-02)
+Step 3 — div7a-agent: COMPLETE (H3 cleared 2026-07-02)
+Step 4 — trust-return-agent: COMPLETE (draft assembled 2026-07-05)
+
+Step 5 — H1 gate: BLOCKED
+  Status: Awaiting registered tax agent review and sign-off
+  Unresolved items: 0
+  H1 gate authority: registered tax agent only
+  Instructions: Review H1 gate checklist in trust-return-agent output.
+                Record sign-off using /run trust-orchestrator --task h1-gate-sign-off.
+                Lodge independently via ATO practitioner lodgement service.
+
+No further automation is available beyond this point.
+Lodgement is a registered tax agent act.</code></pre>
+
+  <div class="callout">
+    <p><strong>Architecture note:</strong> The message "No further automation is available beyond this point" is not a limitation of the software. It is a design choice. The H1 gate exists because registered tax agent lodgement carries legal consequence — it is the agent's professional representation to the ATO that the return is correct. An agentic workflow that could lodge without that representation would be substituting computation for professional accountability. That substitution is not available, not planned, and not desirable. The registered tax agent's credentials are the final gate, and they belong to the practitioner, not to the system.</p>
+  </div>
+
+  <div class="callout warning">
+    <p><strong>Law status (as at June 2026):</strong> The 2026 Budget (13 May 2026) proposes a 30% minimum tax on discretionary trust taxable income from 1 July 2028 — trustee-level, with no credit for corporate beneficiaries and a non-refundable credit for individuals. Status: PROPOSED / NOT LAW — no draft legislation as at June 2026. For the 2025-26 and 2026-27 return years nothing in this chapter changes: every label and figure is current law. From the 2027-28 planning cycle onward, confirm the proposal's status before finalising any corporate-beneficiary distribution strategy. See platform case <code>bucket-company-unwind-2026-budget</code> and knowledge module <code>rules/tax/proposed-trust-minimum-tax.md</code>.</p>
+  </div>
+
+  <div class="callout tip"><p><strong>Next:</strong> Chapter 14 closes the book — the annual trust compliance checklist (every gate, every deadline, every verification anchor in one place), the fourteen-prompt library for the agent stack, and the series close with pointers to the companion volumes.</p></div>
+</section>

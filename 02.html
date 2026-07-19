@@ -1,0 +1,618 @@
+<section class="content" id="chapter-02">
+  <h2 class="section-title"><span class="num">02</span> The Trust Orchestrator and Specialist Fan-Out</h2>
+  <p class="section-en">Routing from trust-orchestrator to distribution-resolution, streaming, Div 7A, s100A, and trust-return agents</p>
+  <p class="section-intro">The trust-orchestrator is the traffic controller of the agentic trust stack. It ingests four documents, parses the trust's material parameters, assigns a confidence tier to each pending question, and dispatches work to the specialist agents that own it. The orchestrator does not compute figures and does not resolve discretions. It routes, tracks, and aggregates. This chapter dissects how that routing works — the fan-out pattern, the deed-clause-as-parameter rule, the provenance envelope every agent must attach to every output, and the noOverride invariant that keeps the engine's figures inviolable throughout the stack.</p>
+
+  <h3 id="02.1">trust-orchestrator — inputs and routing</h3>
+
+  <p>The orchestrator's first action is always document ingestion. Before any specialist agent is dispatched, the orchestrator must hold four artefacts in memory for the current engagement:</p>
+
+  <ul>
+    <li><strong>trust-deed.pdf</strong> — the founding document, the source of all discretionary powers, streaming authority, resolution requirements, and beneficiary class definitions.</li>
+    <li><strong>prior-year-return.json</strong> — the lodged income tax return for the preceding income year, supplying prior-year net income, carried-forward losses, UPE balances, and the last streaming election made.</li>
+    <li><strong>beneficiary-list.json</strong> — the current beneficiary register: name, entity type, residency status, tax file number status, and any annotations from prior years (e.g. s100A flag from previous engagement).</li>
+    <li><strong>income-type-schedule.json</strong> — the current-year income breakdown by type: ordinary income, capital gains (discounted and non-discounted), franked dividends (with franking credit amounts), foreign income, and other assessable amounts.</li>
+  </ul>
+
+  <p>The orchestrator parses each document in sequence. Deed parsing is the most consequential step: the orchestrator extracts the trustee's discretionary distribution power (and its clause number), the streaming power (if any), the resolution deadline, and the signing requirement. These become named parameters used in every downstream agent call.</p>
+
+  <p>The slash command that starts the engagement takes all four inputs:</p>
+
+  <pre><code>/run trust-orchestrator \
+  --deed "chen-investment-trust-deed.pdf" \
+  --prior-year-return "chen-2024-25-return.json" \
+  --beneficiary-list "chen-beneficiaries.json" \
+  --income-type-schedule "chen-2025-26-income-schedule.json" \
+  --year 2025-26 \
+  --trust-name "Chen Investment Trust"</code></pre>
+
+  <p>The orchestrator's parse output is a routing manifest: a structured document recording what it found in each input and which specialist agents it will activate. You review this manifest before any agent runs. That review is an H3 gate — the first human checkpoint in the engagement.</p>
+
+  <pre><code># trust-orchestrator routing manifest — Chen Investment Trust 2025-26
+# generated: 2026-06-24 | as-at: June 2026
+
+deed:
+  trustee_discretion_clause: "5.1"
+  streaming_power_clause: "7.3"
+  resolution_deadline: "30 June each income year"
+  signing_requirement: "all trustees — clause 12.1"
+  streaming_power_confirmed: true
+
+beneficiaries:
+  - name: "Marcus Chen"
+    type: individual
+    resident: true
+    tfn_status: quoted
+  - name: "Angela Chen"
+    type: individual
+    resident: true
+    tfn_status: quoted
+  - name: "Priya Holdings Pty Ltd"
+    type: company
+    resident: true
+    tfn_status: quoted
+    prior_year_upe_flag: true
+  - name: "Robert Chen"
+    type: individual
+    resident: false
+    tfn_status: quoted
+
+income_types_detected:
+  - ordinary_income: true
+  - discounted_capital_gain: true
+  - franked_dividends: true
+  - foreign_income: false
+
+agents_to_activate:
+  - distribution-resolution-agent
+  - streaming-agent
+  - div7a-agent       # Priya Holdings UPE flag
+  - s100a-agent       # prior-year annotation requires re-screen
+  - trust-return-agent
+
+# H3 GATE — practitioner review required before dispatch</code></pre>
+
+  <p>The non-resident beneficiary — Robert Chen — activates a routing flag immediately. The orchestrator notes that s98 ITAA 1936 applies to Robert's share and that the distribution-engine will use non-resident rates, not marginal rates. That flag travels through the provenance envelope into the trust-return-agent's workpaper.</p>
+
+  <h3 id="02.2">Specialist fan-out — the full agent map</h3>
+
+  <p>Once you clear the H3 gate on the routing manifest, the orchestrator dispatches work in parallel where the agents are independent, and sequentially where one agent's output is a prerequisite for the next. The fan-out is not arbitrary — it follows the logical dependency order of trust compliance work.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Agent</th>
+        <th>Trigger condition</th>
+        <th>Depends on</th>
+        <th>Produces</th>
+        <th>Gate on output</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>distribution-resolution-agent</td>
+        <td>Always — every engagement</td>
+        <td>deed, beneficiary-list, income-type-schedule</td>
+        <td>Distribution draft, present-entitlement analysis, engine inputs</td>
+        <td>H3</td>
+      </tr>
+      <tr>
+        <td>streaming-agent</td>
+        <td>Discounted CGT or franked dividends detected in income-type-schedule</td>
+        <td>distribution-resolution-agent output, deed streaming clause</td>
+        <td>Streaming election draft, cost-base reduction inputs, integrity pre-screen</td>
+        <td>H3</td>
+      </tr>
+      <tr>
+        <td>div7a-agent</td>
+        <td>Corporate beneficiary in beneficiary-list with prior-year UPE flag, or new corporate distribution</td>
+        <td>prior-year-return, distribution-resolution-agent output</td>
+        <td>UPE register, benchmark rate check, complying loan status, deemed dividend risk flag</td>
+        <td>H3 (AMBER), H1 (RED)</td>
+      </tr>
+      <tr>
+        <td>s100a-agent</td>
+        <td>Prior-year s100A annotation on any beneficiary, or orchestrator heuristic flags arrangement</td>
+        <td>distribution-resolution-agent output, beneficiary-list</td>
+        <td>PCG 2022/2 zone classification, risk narrative, escalation instruction</td>
+        <td>H3 (AMBER), H1 (RED)</td>
+      </tr>
+      <tr>
+        <td>trust-losses-agent</td>
+        <td>Prior-year losses detected in prior-year-return, or income injection pattern detected</td>
+        <td>prior-year-return, income-type-schedule</td>
+        <td>Schedule 2F test status, FTE election status, deductible loss amount</td>
+        <td>H3</td>
+      </tr>
+      <tr>
+        <td>trust-return-agent</td>
+        <td>Always — runs last, after all specialist agents complete</td>
+        <td>All specialist agent outputs, engine outputs</td>
+        <td>Assembled trust return draft, beneficiary schedules, franking credit allocation, Div 7A disclosures</td>
+        <td>H1 (lodgement sign-off)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>The task-tool call syntax for dispatching the distribution-resolution-agent looks like this:</p>
+
+  <pre><code># trust-orchestrator dispatching distribution-resolution-agent
+Task(
+  agent = "distribution-resolution-agent",
+  inputs = {
+    deed_clause_discretion: "5.1",
+    deed_clause_streaming: "7.3",
+    beneficiary_list: beneficiary_list_parsed,
+    income_type_schedule: income_type_schedule_parsed,
+    year: "2025-26",
+    trust_name: "Chen Investment Trust"
+  },
+  await_output = true,
+  gate_on_output = "H3"
+)</code></pre>
+
+  <p>The streaming-agent is dispatched only after the distribution-resolution-agent returns a complete draft, because the streaming election must align with the distribution share each beneficiary receives. Dispatching streaming-agent before distribution-resolution-agent output is settled is a sequencing error — the orchestrator prevents it by design.</p>
+
+  <pre><code># trust-orchestrator dispatching streaming-agent (after distribution-resolution-agent completes)
+Task(
+  agent = "streaming-agent",
+  inputs = {
+    deed_clause_streaming: "7.3",
+    distribution_draft: distribution_agent_output.draft,
+    income_type_schedule: income_type_schedule_parsed,
+    discounted_cgt_detected: true,
+    franked_dividends_detected: true,
+    year: "2025-26"
+  },
+  await_output = true,
+  gate_on_output = "H3"
+)</code></pre>
+
+  <p>The div7a-agent and s100a-agent run in parallel with each other once the distribution draft is available, because their analyses are independent. The trust-return-agent runs last and is blocked until all other agents have returned their outputs.</p>
+
+  <h3 id="02.3">The deed-clause-as-parameter rule</h3>
+
+  <p>Every agent call that depends on a power granted by the trust deed must include the clause number of that power as a named parameter. This is not a documentation convention — it is an integrity rule. Without the clause reference, the output cannot be verified against the deed, the workpaper cannot be audited, and the agent's output is not reviewable by a practitioner or a court.</p>
+
+  <div class="callout tip">
+    <p><strong>My take:</strong> The deed-clause-as-parameter rule is the single most important discipline in the agentic trust stack. I have seen practitioners accept agent output without verifying that the deed actually grants the power the agent assumed. If the deed does not contain clause 7.3, the streaming election the streaming-agent drafts is built on a false premise. The clause number in the parameter forces you to open the deed and verify. That is the point.</p>
+  </div>
+
+  <p>The rule applies across all specialist agents:</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Agent</th>
+        <th>Deed power required</th>
+        <th>Parameter name</th>
+        <th>What happens if clause is absent</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>distribution-resolution-agent</td>
+        <td>Trustee's discretionary distribution power</td>
+        <td><code>deed_clause_discretion</code></td>
+        <td>Agent pauses at H3 — deed review required before proceeding</td>
+      </tr>
+      <tr>
+        <td>streaming-agent</td>
+        <td>Streaming power (CGT and/or franking credit)</td>
+        <td><code>deed_clause_streaming</code></td>
+        <td>Agent defaults to proportionate method — no streaming election drafted</td>
+      </tr>
+      <tr>
+        <td>distribution-resolution-agent</td>
+        <td>Resolution signing requirement</td>
+        <td><code>deed_clause_signing</code></td>
+        <td>Agent flags signing uncertainty — H3 gate before resolution is finalised</td>
+      </tr>
+      <tr>
+        <td>trust-losses-agent</td>
+        <td>Income injection restrictions (if any in deed)</td>
+        <td><code>deed_clause_income_injection</code></td>
+        <td>Agent uses Schedule 2F defaults — flags if deed restriction detected</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>When the orchestrator cannot extract a clause number — because the deed is unclear, the clause is missing, or the deed is an old-form instrument that predates modern streaming powers — it inserts a <code>deed_clause_unknown</code> flag and immediately triggers an H3 gate. The agent stack pauses. You review the deed and supply the correct clause number before any downstream agent runs.</p>
+
+  <pre><code># trust-orchestrator — deed-clause-unknown flag
+deed_parse_result:
+  trustee_discretion_clause: "5.1"       # confirmed
+  streaming_power_clause: UNKNOWN         # clause not located in deed
+  resolution_deadline: "30 June each income year"
+
+routing_action:
+  streaming-agent: BLOCKED
+  reason: "deed_clause_streaming is UNKNOWN — H3 gate required"
+  instruction: "Practitioner must locate streaming power in deed or confirm absent"
+
+# H3 GATE FIRES — stack pauses at this point</code></pre>
+
+  <p>The practical consequence of a missing streaming clause is that the streaming-agent falls back to the proportionate method. For a trust with significant discounted capital gains, this is a material decision with real tax consequences — not a technicality. The H3 gate exists precisely to surface that decision before the agent defaults silently.</p>
+
+  <h3 id="02.4">Provenance envelope — citations and as-at dates</h3>
+
+  <p>Every output produced by a specialist agent is wrapped in a provenance envelope. The envelope is not optional and is not cosmetic. It is the machine-readable audit trail that makes agent output reviewable, challengeable, and reproducible.</p>
+
+  <p>A provenance envelope has six mandatory fields:</p>
+
+  <pre><code># provenance envelope — standard shape
+provenance:
+  figure: [the computed value]
+  source_engine: [name of the deterministic engine that produced it]
+  engine_version: [version string]
+  citation: [primary law, ATO instrument, or case authority]
+  as_at: "June 2026"
+  no_override: true</code></pre>
+
+  <p>A complete workpaper excerpt from the distribution-resolution-agent, wrapping the net income figure produced by the distribution-engine, looks like this:</p>
+
+  <pre><code># workpaper excerpt — Chen Investment Trust 2025-26
+# item: net income — s97 ITAA 1936
+
+item: "net_income_2025_26"
+figure: 284_350.00
+currency: AUD
+source_engine: "distribution-engine v2.4.1"
+engine_version: "2.4.1"
+citation: "s97 ITAA 1936; FCT v Bamford [2010] HCA 10"
+as_at: "June 2026"
+no_override: true
+note: "verify against primary source before relying — 284,350 is the s95 net income figure before character adjustments; the income-type schedule totals 306,350"</code></pre>
+
+  <p>The <code>no_override: true</code> flag is the noOverride invariant made explicit. No agent in the stack — not the distribution-resolution-agent, not the trust-return-agent, not a human operating the system — can write a different figure into a field carrying this flag without triggering an integrity alert. The engine owns the figure.</p>
+
+  <p>The <code>as_at</code> field is anchored to the publication month of this book: June 2026. Every rate, threshold, and legislative reference in the provenance envelope is stated as at that date. Before you rely on any figure, verify the source has not changed. Tax rates change. Thresholds change. ATO guidance is updated. The as-at anchor is your prompt to check — not your assurance that nothing has moved.</p>
+
+  <div class="callout tip">
+    <p><strong>My take:</strong> Practitioners sometimes treat the provenance envelope as boilerplate. It is not. When an arrangement is reviewed by the ATO, the question will be: on what authority did the trustee act, and what figure was relied upon? The provenance envelope is your answer to that question in machine-readable form. A workpaper without a provenance envelope is a workpaper that cannot be audited. Require it from every agent output, without exception.</p>
+  </div>
+
+  <h3 id="02.5">RED/AMBER/GREEN routing</h3>
+
+  <p>The orchestrator assigns a confidence tier to each output before routing it to the next step. The tier is set by the specialist agent that produced the output, based on the completeness and certainty of its analysis. The orchestrator uses the tier to determine the gate that fires.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Tier</th>
+        <th>Meaning</th>
+        <th>Gate fired</th>
+        <th>Routing action</th>
+        <th>Example condition</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>GREEN</td>
+        <td>Agent is confident the analysis is complete and correct on the facts presented</td>
+        <td>H3</td>
+        <td>Practitioner reviews output, proceeds to next step on approval</td>
+        <td>Straightforward distribution, resident individual beneficiaries, no prior-year flags</td>
+      </tr>
+      <tr>
+        <td>AMBER</td>
+        <td>Agent has identified a question, gap, or low-confidence factor that requires practitioner judgement</td>
+        <td>H3 (minimum)</td>
+        <td>Practitioner reviews, resolves the flagged question, and re-runs or approves with annotation</td>
+        <td>Deed clause ambiguous — streaming power present but scope unclear — Div 7A UPE within benchmark tolerance</td>
+      </tr>
+      <tr>
+        <td>RED</td>
+        <td>Agent has identified a material risk requiring legal advice or non-delegable sign-off before proceeding</td>
+        <td>H1</td>
+        <td>Stack pauses — registered tax agent reviews — legal advice obtained before proceeding</td>
+        <td>s100A PCG 2022/2 red zone — Part IVA indicator — non-resident beneficiary edge case — s99A liability risk</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>GREEN does not mean the output is correct. It means the agent is confident within the scope of its analysis. A GREEN output from the distribution-resolution-agent still requires H3 practitioner review before the resolution is signed. GREEN is the starting confidence level for a routine case — not a clearance to proceed without review.</p>
+
+  <p>The MCP invocation that records a confidence tier in the orchestrator's tracking layer looks like this:</p>
+
+  <pre><code># MCP invocation — s100a-agent reporting RED tier to orchestrator
+mcp_call(
+  bridge = "trust-orchestrator-bridge",
+  method = "report_confidence",
+  params = {
+    agent: "s100a-agent",
+    tier: "RED",
+    reason: "PCG 2022/2 red zone — circular distribution pattern detected",
+    gate_required: "H1",
+    instruction: "Legal advice required before proceeding — do not finalise distribution"
+  }
+)</code></pre>
+
+  <p>When a RED is reported, the orchestrator suspends all downstream agents that depend on the flagged output. The trust-return-agent, for example, cannot assemble the return while a s100A RED is unresolved — because the affected beneficiary's present entitlement is in question, and the s99A liability at 45% plus 2% Medicare levy (47% effective as at June 2026, verify) may apply instead.</p>
+
+  <h3 id="02.6">The noOverride invariant</h3>
+
+  <p>The noOverride invariant is a design constraint, not a user-configurable setting. It states: no agent call may write a different value to a field produced by the distribution-engine. The engine owns every regulated figure — net income, each beneficiary's share of net income, cost-base reduction amounts, Div 7A minimum yearly repayments, the s99A liability. The agent's role is to classify, route, draft, and document. It does not re-derive, re-estimate, or override.</p>
+
+  <p>The invariant has teeth in two directions. First, the orchestrator's integrity layer checks every agent output for any field that carries <code>no_override: true</code> and raises an integrity alert if the value in the agent's output differs from the engine's figure. Second, the workpaper schema rejects writes to a <code>no_override: true</code> field from any source other than the engine that produced it.</p>
+
+  <div class="callout warning">
+    <p><strong>My take:</strong> The temptation to override an engine figure arises when a practitioner believes the figure is wrong. The correct response to a suspected engine error is not to edit the output — it is to check the engine's inputs, correct them if necessary, and re-run. If the engine figure is still wrong after input correction, that is a system error that must be escalated, documented, and resolved before the return is lodged. A practitioner who manually edits an engine figure in a workpaper has broken the audit trail and assumed personal liability for the figure's accuracy.</p>
+  </div>
+
+  <p>The invariant also applies to figures derived from engine outputs. If the engine computes Marcus's share of net income as $84,350, and the s100a-agent then performs an analysis that produces a modified present entitlement figure, that modified figure is itself an engine output — produced by re-running the engine with the s100A adjustment as an input — and carries its own provenance envelope with <code>no_override: true</code>.</p>
+
+  <pre><code># engine call — distribution-engine computing Marcus Chen's s97 share
+engine_call(
+  engine = "distribution-engine",
+  method = "compute_beneficiary_share",
+  inputs = {
+    beneficiary: "Marcus Chen",
+    net_income: 284_350.00,
+    distribution_share: "0.2967",   # from distribution resolution
+    deed_clause_discretion: "5.1",
+    residency: "resident",
+    year: "2025-26"
+  }
+)
+
+# engine output
+{
+  beneficiary: "Marcus Chen",
+  s97_assessable_amount: 84_350.00,
+  source_engine: "distribution-engine v2.4.1",
+  citation: "s97 ITAA 1936",
+  as_at: "June 2026",
+  no_override: true
+}</code></pre>
+
+  <hr/>
+
+  <h3 id="02.7">Worked examples</h3>
+
+  <p class="example-label"><strong>Assumed-fact illustration 1 — Routing manifest with streaming flag</strong></p>
+
+  <p>Priya is the practice manager reviewing the orchestrator output for the Chen Investment Trust for 2025-26. The income-type-schedule shows $180,000 of discounted capital gains from the sale of shares held longer than twelve months. The orchestrator detects this and activates the streaming-agent.</p>
+
+  <pre><code>/run trust-orchestrator \
+  --deed "chen-investment-trust-deed.pdf" \
+  --prior-year-return "chen-2024-25-return.json" \
+  --beneficiary-list "chen-beneficiaries.json" \
+  --income-type-schedule "chen-2025-26-income-schedule.json" \
+  --year 2025-26
+
+# orchestrator routing manifest output
+income_types_detected:
+  discounted_capital_gain: 180_000.00  # triggers streaming-agent activation
+  ordinary_income: 104_350.00
+  franked_dividends: 22_000.00
+
+agents_activated:
+  - distribution-resolution-agent
+  - streaming-agent          # activated by discounted_cgt_detected
+  - div7a-agent              # Priya Holdings prior-year UPE flag
+  - s100a-agent
+  - trust-return-agent
+
+deed_parse:
+  streaming_power_clause: "7.3"   # confirmed in deed</code></pre>
+
+  <p>Priya reviews the manifest and confirms the streaming clause is present in the deed at clause 7.3. She clears the H3 gate and the orchestrator dispatches the distribution-resolution-agent and streaming-agent.</p>
+
+  <p><strong>What this illustrates:</strong> The orchestrator activates the streaming-agent only when income types that can be streamed are present in the schedule — it does not run streaming analysis on every engagement. The deed streaming clause must be confirmed before the streaming-agent is dispatched, and that confirmation is a practitioner judgment at H3, not an automated step.</p>
+
+  <hr/>
+
+  <p class="example-label"><strong>Assumed-fact illustration 2 — deed-clause-as-parameter in a distribution-resolution-agent call</strong></p>
+
+  <p>Marcus is a senior accountant. He is reviewing the distribution-resolution-agent's output for Angela Chen, who is to receive 35% of trust income for 2025-26. The distribution-resolution-agent's invocation includes the deed clause number for the trustee's discretionary power:</p>
+
+  <pre><code># Task-tool call — trust-orchestrator dispatching distribution-resolution-agent for Angela Chen
+Task(
+  agent = "distribution-resolution-agent",
+  inputs = {
+    beneficiary: "Angela Chen",
+    deed_clause_discretion: "5.1",
+    deed_clause_signing: "12.1",
+    distribution_share: "0.35",
+    income_type_schedule: {
+      ordinary_income: 104_350.00,
+      discounted_capital_gain: 180_000.00,
+      franked_dividends: 22_000.00
+    },
+    year: "2025-26",
+    trust_name: "Chen Investment Trust"
+  }
+)
+
+# distribution-resolution-agent output (pre-engine-call draft)
+{
+  beneficiary: "Angela Chen",
+  deed_authority: "clause 5.1 — trustee's discretionary power confirmed",
+  resolution_required: true,
+  resolution_signing: "all trustees — clause 12.1",
+  distribution_share_nominated: "0.35",
+  note: "engine call required to compute s97 assessable amount — figures not yet settled"
+}</code></pre>
+
+  <p>Marcus reviews the output and notes that the deed authority is correctly cited. The distribution-resolution-agent has not produced a dollar figure — it has staged the inputs for the engine call. Marcus clears H3. The engine call then runs:</p>
+
+  <pre><code># engine call — computing Angela Chen's s97 share
+engine_call(
+  engine = "distribution-engine",
+  method = "compute_beneficiary_share",
+  inputs = {
+    beneficiary: "Angela Chen",
+    net_income: 284_350.00,
+    distribution_share: "0.35",
+    deed_clause_discretion: "5.1",
+    year: "2025-26"
+  }
+)
+
+# engine output
+{
+  beneficiary: "Angela Chen",
+  s97_assessable_amount: 99_522.50,
+  source_engine: "distribution-engine v2.4.1",
+  citation: "s97 ITAA 1936",
+  as_at: "June 2026",
+  no_override: true
+}</code></pre>
+
+  <p>H3 gate: Marcus reviews the engine output before proceeding to the streaming-agent for Angela's capital gain allocation.</p>
+
+  <p><strong>What this illustrates:</strong> The distribution-resolution-agent stages the inputs and cites the deed clause but does not compute the dollar figure — that is the engine's role. The H3 gate fires after the engine output, not after the agent draft, because the engine output is the figure that travels into the workpaper and the return. The engine owns the figure.</p>
+
+  <hr/>
+
+  <p class="example-label"><strong>Assumed-fact illustration 3 — RED routing on Div 7A UPE</strong></p>
+
+  <p>Angela and Priya (as practice manager) are reviewing the div7a-agent output for Priya Holdings Pty Ltd, which holds an unpaid present entitlement from the 2024-25 year. The div7a-agent detects that no written loan agreement exists and that the company's lodgement date for 2024-25 has passed.</p>
+
+  <pre><code># Task-tool call — trust-orchestrator dispatching div7a-agent
+Task(
+  agent = "div7a-agent",
+  inputs = {
+    corporate_beneficiary: "Priya Holdings Pty Ltd",
+    prior_year_upe_amount: 48_000.00,
+    prior_year_return_lodged: "2024-25",
+    company_lodgement_date: "2025-10-31",
+    written_agreement_in_place: false,
+    deed_clause_discretion: "5.1",
+    year: "2025-26"
+  }
+)
+
+# div7a-agent output
+{
+  corporate_beneficiary: "Priya Holdings Pty Ltd",
+  upe_amount: 48_000.00,
+  written_agreement: false,
+  company_lodgement_date_passed: true,
+  analysis: "UPE unresolved — post-Bendel [2026] HCA 18 position uncertain; conservative treatment is a complying loan; ATO guidance pending (TD 2022/11 withdrawal announced); Subdiv EA / s 100A exposure unchanged",
+  benchmark_rate_note: "verify current benchmark rate against ATO — changes annually",
+  confidence_tier: "RED",
+  gate: "H1",
+  instruction: "Registered tax agent review required — post-Bendel Div 7A exposure on $48,000 UPE uncertain; conservative complying-loan treatment pending ATO guidance"
+}</code></pre>
+
+  <pre><code># MCP invocation — div7a-agent reporting RED to orchestrator
+mcp_call(
+  bridge = "trust-orchestrator-bridge",
+  method = "report_confidence",
+  params = {
+    agent: "div7a-agent",
+    tier: "RED",
+    reason: "UPE unresolved — no complying loan agreement; post-Bendel deemed-dividend position uncertain; ATO guidance pending (TD 2022/11 withdrawal announced)",
+    gate_required: "H1",
+    downstream_blocked: ["trust-return-agent"]
+  }
+)</code></pre>
+
+  <p>H1 gate: Priya reviews the flag and escalates to the registered tax agent. The trust-return-agent is blocked until the Div 7A exposure is resolved. No figure for the deemed dividend has been produced by the agent — the div7a-agent flags the risk and routes. If the deemed dividend is confirmed, the engine call will produce the assessable amount with a provenance envelope carrying <code>no_override: true</code>.</p>
+
+  <p><strong>What this illustrates:</strong> The div7a-agent does not compute the deemed dividend amount — it identifies the risk and routes to H1. The engine computes the figure only after the registered tax agent has reviewed the position and directed that the deemed dividend treatment be applied. The gate sequence is: agent flags (RED), H1 fires, registered tax agent reviews, engine runs on instruction. The agent never originates the figure. Note the law-status caveat: post-Bendel [2026] HCA 18, a UPE is not, without more, a s 109D(3) loan — whether any deemed dividend arises from this UPE is uncertain pending ATO guidance (see Chapter 06); the conservative position is to put a complying loan in place. The RED flag and H1 gate stand regardless.</p>
+
+  <hr/>
+
+  <p class="example-label"><strong>Assumed-fact illustration 4 — provenance envelope on s100A AMBER</strong></p>
+
+  <p>Robert is the registered tax agent. The s100a-agent has analysed the arrangement under which Angela Chen, as a beneficiary of the Chen Investment Trust, has historically used her trust distributions to fund expenses of a related family entity. The s100a-agent classifies this as AMBER under PCG 2022/2 — not a clear ordinary family dealing, but not a red zone arrangement on the facts presented.</p>
+
+  <pre><code># Task-tool call — s100a-agent screening Angela Chen's arrangement
+Task(
+  agent = "s100a-agent",
+  inputs = {
+    beneficiary: "Angela Chen",
+    arrangement_description: "beneficiary's trust distributions used to fund expenses of related family entity (Chen Family Services Pty Ltd) — no formal reimbursement agreement documented",
+    pcg_2022_2_applied: true,
+    deed_clause_discretion: "5.1",
+    year: "2025-26",
+    case_authority: "FCT v Guardian AIT Pty Ltd ATF Australian Investment Trust [2023] FCAFC 3; B&F Investments Pty Ltd v FCT [2023] FCAFC 89; TR 2022/4; PCG 2022/2"
+  }
+)
+
+# s100a-agent output
+{
+  beneficiary: "Angela Chen",
+  arrangement_summary: "distributions funding related entity expenses — no formal agreement documented",
+  pcg_2022_2_zone: "AMBER",
+  elements_analysis: {
+    reimbursement_agreement: "possible — informal arrangement present",
+    purpose_to_reduce_tax: "inconclusive on facts presented",
+    obligation_or_expectation: "possible — pattern of funding detected"
+  },
+  ordinary_family_dealing_exclusion: "arguable — requires practitioner assessment",
+  confidence_tier: "AMBER",
+  gate: "H3",
+  instruction: "Practitioner review required — arrange documentation review before finalising distribution",
+  authority: "s100A ITAA 1936; TR 2022/4; PCG 2022/2; Guardian AIT [2023] FCAFC 3; B&F Investments (BBlood) [2023] FCAFC 89",
+  as_at: "June 2026",
+  no_override: true,
+  note: "If facts develop to RED zone on further review, H1 gate fires — legal advice required"
+}</code></pre>
+
+  <p>H3 gate: Robert reviews the s100a-agent output. He does not accept the AMBER classification as a clearance — he reviews the underlying facts, obtains documentation of the arrangement, and makes a professional judgement. If his review confirms the AMBER assessment, he annotates the workpaper and proceeds. If the facts are worse than the agent assessed, he escalates to H1 and obtains legal advice before proceeding.</p>
+
+  <p><strong>What this illustrates:</strong> An AMBER classification from the s100a-agent is a flag for practitioner review, not a finding of safety. The provenance envelope carries <code>no_override: true</code> on the zone classification — meaning the agent's classification cannot be altered without re-running the analysis on updated facts. The H3 gate is mandatory; the registered tax agent's review is not optional. If the s99A rate (45% plus 2% Medicare levy, 47% effective as at June 2026, verify) would apply to Angela's share on a s100A finding, the dollar consequence is material and the gate is the practitioner's opportunity to prevent it.</p>
+
+  <hr/>
+
+  <h3 id="02.8">The orchestrator as traffic controller — not decision-maker</h3>
+
+  <p>A recurring confusion in practice is treating the trust-orchestrator as a decision engine. It is not. The orchestrator reads inputs, applies routing rules, dispatches agents, and aggregates outputs. It never exercises the trustee's discretion. It never decides which beneficiary should receive a distribution. It never determines whether an arrangement falls within the ordinary family dealings exclusion. Those are human decisions — some at H3 (practitioner review) and some at H1 (registered tax agent non-delegable sign-off).</p>
+
+  <p>The distinction matters because the trustee's discretion is a legal power. Under FCT v Bamford [2010] HCA 10, the way the trustee exercises that discretion — and the trust deed's definition of income — shapes the tax outcome. An agent that purported to exercise that discretion on behalf of the trustee would be producing a legally invalid output. The orchestrator routes to the engine for figures and to the practitioner for discretionary decisions. That boundary is fixed.</p>
+
+  <p>The trust-return-agent is the only agent that depends on all other agents completing successfully. It assembles the trust's income tax return from the validated outputs of every specialist agent, reconciles net income against accounting income (applying the Bamford principle that trust income under the deed and net income under the tax law are distinct concepts), and produces the beneficiary schedule. It then presents the assembled return to the registered tax agent for H1 sign-off. The trust-return-agent does not lodge — only the registered tax agent does.</p>
+
+  <pre><code># Task-tool call — trust-orchestrator dispatching trust-return-agent (final step)
+Task(
+  agent = "trust-return-agent",
+  inputs = {
+    distribution_agent_output: distribution_output,
+    streaming_agent_output: streaming_output,
+    div7a_agent_output: div7a_output,
+    s100a_agent_output: s100a_output,
+    engine_outputs: all_engine_outputs,
+    year: "2025-26",
+    trust_name: "Chen Investment Trust",
+    gate_on_output: "H1"
+  },
+  prerequisite_agents_complete: [
+    "distribution-resolution-agent",
+    "streaming-agent",
+    "div7a-agent",
+    "s100a-agent"
+  ]
+)</code></pre>
+
+  <p>The H1 gate on the trust-return-agent output is non-delegable. The registered tax agent reviews the assembled return, verifies the net income reconciliation, checks every provenance envelope, and signs off before lodgement. No agent automates lodgement. The stack stops at H1 and waits for the registered tax agent's instruction.</p>
+
+  <div class="callout tip">
+    <p><strong>My take:</strong> The orchestrator's power is in its completeness check. Before the Chen Investment Trust engagement can proceed to the trust-return-agent, the orchestrator confirms that every activated specialist agent has returned an output, every RED has been resolved by a registered tax agent, and every provenance envelope is present. A return assembled without a complete provenance chain is a return you cannot defend. The orchestrator enforces that chain — but only if you let it run fully before you proceed to lodgement.</p>
+  </div>
+
+  <h3 id="02.9">Putting it together — the orchestrator flow for a single engagement</h3>
+
+  <p>The sequence for the Chen Investment Trust 2025-26 engagement, from first invocation to trust-return-agent output, follows this order:</p>
+
+  <ol>
+    <li>Practitioner runs <code>/run trust-orchestrator</code> with four input documents.</li>
+    <li>Orchestrator parses documents, extracts deed parameters, produces routing manifest.</li>
+    <li>H3 gate — practitioner reviews routing manifest, confirms deed clauses, clears dispatch.</li>
+    <li>Orchestrator dispatches distribution-resolution-agent (awaits output, H3 on result).</li>
+    <li>Orchestrator dispatches streaming-agent (after distribution-resolution-agent, awaits output, H3 on result).</li>
+    <li>Orchestrator dispatches div7a-agent and s100a-agent in parallel (each H3 minimum — RED triggers H1).</li>
+    <li>Orchestrator dispatches trust-losses-agent if prior losses detected (H3 on result).</li>
+    <li>All specialist agent outputs reviewed by practitioner at appropriate gate.</li>
+    <li>All REDs resolved by registered tax agent before trust-return-agent is dispatched.</li>
+    <li>Orchestrator dispatches trust-return-agent (H1 gate on result).</li>
+    <li>Registered tax agent reviews assembled return and lodges.</li>
+  </ol>
+
+  <p>Each step produces a provenance envelope. Each envelope carries <code>no_override: true</code> on every engine-produced figure. The deed clause number travels as a parameter through every agent call that depends on a deed power. The confidence tier travels through every handoff. The gate fires at every transition. That is the orchestrator in operation.</p>
+
+  <div class="callout tip"><p><strong>Next:</strong> Chapter 03 covers distribution resolutions in full — the 30 June deadline, the present-entitlement-by-year-end requirement (s 97 ITAA 1936) and the ATO's no-backdating guidance, the formal requirements for a valid resolution, and how the distribution-resolution-agent drafts and the registered tax agent gates before the trustee signs.</p></div>
+</section>

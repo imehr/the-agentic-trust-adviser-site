@@ -1,0 +1,554 @@
+<section class="content" id="chapter-05">
+  <h2 class="section-title"><span class="num">05</span> Franked Dividend Streaming — Subdiv 207-B and Integrity Rules</h2>
+  <p class="section-en">Streaming franking credits to corporate beneficiaries, integrity rules, and the streaming-agent's integrity check</p>
+  <p class="section-intro">Franked dividends received by a trust carry franking credits. Under the default proportionate method, those credits flow to every beneficiary in proportion to their share of trust income. That default is often the wrong answer. A corporate beneficiary can use franking credits to offset company tax at 25% or 30% — making the credit genuinely valuable in a way it may not be to an individual beneficiary on the top marginal rate. Subdiv 207-B of the ITAA 1997 allows a trustee to stream franked dividends with their attached credits to specific beneficiaries. But the streaming power comes with integrity rules that the ATO watches closely. Stream credits to a corporate beneficiary in a way that unfairly advantages that entity — specifically, where the company receives the credits without bearing the underlying tax cost — and the credits may be denied. The streaming-agent runs the integrity check. The distribution-engine computes the credit amounts. The engine owns the figure. The agent never does.</p>
+
+  <h3 id="05.1">Subdiv 207-B — franked dividend streaming</h3>
+
+  <p>Subdiv 207-B operates within the Div 6E framework introduced in 2011. The framework handles the interaction between trust streaming elections and the Division 6 assessment rules. Before Div 6E, trust streaming sat uneasily with the proportionate approach endorsed in FCT v Bamford [2010] HCA 10. The Div 6E regime resolved that tension by creating a notional income concept: where a streaming election is made for a franked dividend, the beneficiary who receives the streamed credit is assessed on a notional amount that mirrors the dividend plus the attached franking credit.</p>
+
+  <p>The practical result: the streaming beneficiary includes the grossed-up dividend in their assessable income and is entitled to a tax offset equal to the franking credit. For a corporate beneficiary on the 25% rate (as at June 2026 — verify the rate applicable to the specific company before relying), this is highly efficient. The offset reduces the company's tax payable dollar-for-dollar. For an individual beneficiary on the top marginal rate (45% + 2% Medicare levy = 47%), the offset reduces a much larger liability but still represents real value.</p>
+
+  <div class="callout warning">
+    <p><strong>Law status (as at June 2026):</strong> The 2026 Budget (13 May 2026) proposes a 30% minimum tax on discretionary trust taxable income from 1 July 2028 — trustee-level, with no credit for corporate beneficiaries and a non-refundable credit for individuals. Status: PROPOSED / NOT LAW — no draft legislation as at June 2026. If enacted as announced, the bucket-company credit-streaming strategy in this chapter is fundamentally repriced (effective rate on corporate distributions ≈ 55%). Nothing in this chapter's figures changes — they are current law. See platform case <code>bucket-company-unwind-2026-budget</code>, agent <code>budget-impact-modeller</code>, and knowledge module <code>rules/tax/proposed-trust-minimum-tax.md</code>.</p>
+  </div>
+
+  <p>The proportionate method applies by default. Where no streaming election is made, franking credits attach to all beneficiaries in proportion to their shares of trust income. That is the safe baseline — though I avoid calling it "safe" in any absolute sense. It is simply the default. The integrity rules discussed in section 05.3 apply to the streaming election, not to the proportionate method. Choosing the proportionate method therefore avoids Subdiv 207-B integrity exposure, at the cost of the optimisation opportunity.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Method</th>
+        <th>Franking credit allocation</th>
+        <th>Integrity rules apply?</th>
+        <th>Deed authority required?</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Proportionate (default)</td>
+        <td>All beneficiaries in proportion to income share</td>
+        <td>No</td>
+        <td>No (default position)</td>
+      </tr>
+      <tr>
+        <td>Streaming election (Subdiv 207-B)</td>
+        <td>Specific beneficiary receives dividend and credits</td>
+        <td>Yes — Subdiv 207-B integrity rules</td>
+        <td>Yes — deed must authorise streaming</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>The distinction between trust income and net income established in FCT v Bamford [2010] HCA 10 matters here. The streaming election allocates the franked dividend as a component of trust income. But the beneficiary is assessed on their share of net income — which includes the grossed-up amount. The distribution-engine handles this calculation for each streamed beneficiary. You do not compute the grossed-up assessable amount in the resolution document itself. That figure appears in the workpaper produced by the engine after the election is made and reviewed.</p>
+
+  <h3 id="05.2">The streaming election for franking credits</h3>
+
+  <p>The streaming election must be made in writing. It is a specific resolution or schedule that identifies: the franked dividend, the attached franking credit amount, and the beneficiary to whom both are streamed. The election must be made before the end of the income year — by 30 June. Some deeds specify an earlier deadline. Read the deed before the streaming-agent drafts the schedule.</p>
+
+  <p>The TRUST-DEED-GOVERNS rule is absolute here. The deed must confer a streaming power — a clause authorising the trustee to stream specific classes of income to specific beneficiaries. Without that clause, the election is invalid. The streaming-agent checks for the deed power before drafting anything.</p>
+
+  <div class="callout warning">
+    <p><strong>Warning:</strong> A streaming election made without deed authority is void. The proportionate method then applies by default. If that election was made in reliance on a streaming power that does not exist in the deed, the franking credits are reallocated across all beneficiaries proportionately. The corporate beneficiary's tax position changes materially — and the error is not rectifiable after 30 June. Read the deed clause before the streaming-agent produces the schedule.</p>
+  </div>
+
+  <p>The streaming-agent accepts the deed clause number as a required parameter. If that parameter is absent or flagged as unverified, the agent pauses at H3 and requests a deed review before proceeding. This is not optional. The noOverride invariant prevents the practitioner from bypassing the pause.</p>
+
+  <pre><code>  /stream-franked-dividend
+    trust: "okafor-unit-trust"
+    income_year: "2025-26"
+    franked_dividend_amount: 140000
+    franking_credit_amount: 60000
+    streaming_beneficiary: "Okafor Holdings Pty Ltd"
+    deed_streaming_clause: "clause_8.3"
+    run_integrity_check: true</code></pre>
+
+  <p>The engine call that follows this slash command computes the grossed-up assessable amount, the notional income amount under Div 6E, and the practice-ratio screen (a heuristic — see §05.3). Those figures appear in the workpaper. They do not appear in the streaming schedule itself — the schedule names the beneficiary, the dividend, and the credit amount only.</p>
+
+  <pre><code>  distribution-engine.compute_franking_stream({
+    franked_dividend: 140000,
+    franking_credit: 60000,
+    company_tax_rate: 0.30,
+    beneficiary_type: "company",
+    grossup_method: "div6e_notional",
+    as_at: "2026-06-24"
+  })
+
+  // returns:
+  // grossed_up_assessable: 200000
+  // notional_income_adjustment: 60000
+  // franking_offset_available: 60000
+  // engine_version: "4.1.2"
+  // noOverride: true</code></pre>
+
+  <p>The engine returns the figures. The streaming-agent attaches those figures to the workpaper envelope with the citation, the as-at date, and the noOverride flag. The practitioner reviews at H3. The trustee then executes the streaming schedule as a separate document, signed in accordance with the deed.</p>
+
+  <h3 id="05.3">Integrity rules — the real overlays</h3>
+
+  <p>Subdiv 207-B contains no ratio test. Franking credits attach to the franked dividend and cannot be streamed separately from it: s 207-35 grosses up the beneficiary's share, s 207-37 defines the attributable franked distribution, and s 207-45 grants the tax offset. A corporate beneficiary can only receive the credits attached to dividends it is specifically entitled to. That is the statutory constraint — credits follow the dividend.</p>
+
+  <p>The integrity exposure lives in the overlays around Subdiv 207-B, not inside it. Where a streaming arrangement gives a corporate beneficiary a franking credit benefit disproportionate to the economic reality of the trust's income allocation, these are the provisions that bite:</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Integrity overlay</th>
+        <th>What it targets</th>
+        <th>Consequence</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Subdiv 204-D ITAA 1997 (ss 204-26 to 204-55)</td>
+        <td>Streaming of imputation benefits by a corporate tax entity to favoured members</td>
+        <td>Franking debit or denial of the imputation benefit — H1 review</td>
+      </tr>
+      <tr>
+        <td>s 177EA ITAA 1936</td>
+        <td>Part IVA franking-credit schemes — a purpose of obtaining imputation benefits</td>
+        <td>Commissioner may deny the benefit — H1 gate, legal advice required</td>
+      </tr>
+      <tr>
+        <td>Holding-period / qualified-person rules</td>
+        <td>Whether the beneficiary held the relevant interest at risk for the required period</td>
+        <td>Tax offset denied — engine checks holding data</td>
+      </tr>
+      <tr>
+        <td>s 100A / Part IVA</td>
+        <td>Economic benefit flowing to someone other than the presently entitled beneficiary</td>
+        <td>Present entitlement voided; credit allocation unwinds — H1 gate</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>The prudent workflow adds a practice-conservative heuristic on top: compare the proportion of franking credits proposed for corporate beneficiaries against their proportion of trust income. There is no such ratio in the legislation — it is a screening device and carries no statutory citation. Where the credit share is materially disproportionate to the income share, the arrangement is exactly the pattern the overlays target, and the agent escalates to H1 for a Part IVA / s 100A / Subdiv 204-D review before the election is finalised. The screen is deterministic; the legal assessment is not. The streaming-agent never computes the screen itself — it reads the engine output, checks the flag, and either proceeds or escalates.</p>
+
+  <div class="callout">
+    <p><strong>My take:</strong> The credit-proportion screen is the clearest example in this book of why the DETERMINISM-FIRST rule matters. Before the agentic stack, practitioners ran this kind of cross-check by hand — or did not run it at all. I have seen streaming schedules executed without any overlay screening. When the ATO reviewed those returns, the credit denial was a surprise to everyone. The engine running the screen before the election is finalised is the discipline the practice needed.</p>
+  </div>
+
+  <h3 id="05.4">Corporate beneficiary UPE arrangements</h3>
+
+  <p>The intersection of franked dividend streaming and corporate beneficiary UPE arrangements creates compounded risk. A corporate beneficiary that holds an unpaid present entitlement — where the trust income has been resolved in its favour but not paid — faces potential exposure under two separate regimes at once: Subdiv 207-B integrity rules and s100A ITAA 1936.</p>
+
+  <p>The s100A risk for corporate beneficiary UPE arrangements was tested in BBlood Enterprises v FCT [2022] FCA 1112 (s 100A applied; upheld on appeal in B&F Investments Pty Ltd v FCT [2023] FCAFC 89) and in FCT v Guardian AIT Pty Ltd ATF Australian Investment Trust [2023] FCAFC 3 (s 100A did not apply — ordinary commercial dealings on the facts). Where a corporate beneficiary is made presently entitled to trust income but the underlying benefit flows to another party — typically the individual shareholders of the corporate beneficiary — the arrangement may constitute a reimbursement agreement within s100A. The consequence where s 100A applies: the corporate beneficiary is treated as not presently entitled; the trustee is assessed under s 99A at 45% + 2% Medicare levy = 47% effective (as at June 2026).</p>
+
+  <p>Where the corporate beneficiary in that scenario also received streamed franking credits, the position deteriorates further. If the corporate beneficiary is found to lack present entitlement under s100A, the question arises whether it was a valid streaming beneficiary at all. The credits it received may be disallowed, and the grossed-up assessable amount attributed to it under Div 6E unwinds. The trust's assessable income must be recomputed.</p>
+
+  <p>This is not a theoretical risk. The streaming-agent is configured to detect corporate beneficiary UPE flags and escalate. Where a UPE exists for the streaming beneficiary, the agent does not proceed to the streaming schedule without H3 review. Where the UPE has no written loan agreement in place — Div 7A risk — the agent escalates to H1.</p>
+
+  <pre><code>  // streaming-agent internal UPE check
+  // triggered when streaming_beneficiary is a company
+
+  trust-orchestrator.task({
+    agent: "streaming-agent",
+    sub_check: "upe_status",
+    beneficiary: "Okafor Holdings Pty Ltd",
+    income_year: "2025-26",
+    check_div7a_agreement: true,
+    check_s100a_flag: true
+  })
+
+  // agent reads from trust state, does not originate figures
+  // escalation logic:
+  //   UPE exists, no written agreement → H1 gate (Div 7A)
+  //   UPE exists, written agreement, s100A amber/red → H3 gate + flag
+  //   UPE exists, written agreement, s100A green → proceed with H3 review</code></pre>
+
+  <div class="callout warning">
+    <p><strong>Warning:</strong> Do not stream franking credits to a corporate beneficiary that holds a UPE unless the Div 7A position is confirmed and the s100A exposure has been assessed. The streaming election amplifies the consequence of a subsequent s100A finding: not only does the trustee face s99A assessment on the income, but the credit allocation may also unwind. These are not independent risks. Review both before executing the streaming schedule.</p>
+  </div>
+
+  <h3 id="05.5">streaming-agent — integrity check workflow</h3>
+
+  <p>The streaming-agent runs in three phases for a franked dividend streaming election: deed validation, integrity check, and schedule production. The agent does not proceed from one phase to the next without a clean result or a human gate.</p>
+
+  <p>Phase 1 — deed validation. The agent reads the deed streaming clause number passed as a parameter. It checks that the clause: confers power to stream specific income classes, identifies the trustee's authority to allocate credits, and does not contain conditions that would void the election (e.g., a requirement for unanimous beneficiary consent that has not been obtained). Where any condition is unverified, the agent pauses at H3.</p>
+
+  <p>Phase 2 — integrity screen. The distribution-engine runs the credit-proportion screen (the practice heuristic from §05.3 — no statutory ratio). The agent reads the result. If the credit share is materially disproportionate to the income share, the agent flags it, computes the proportionate share that would not trip the screen, and presents this to the practitioner at H3. The practitioner either adjusts the streaming amount or escalates to H1 for a Subdiv 204-D / s 177EA / s 100A review before proceeding.</p>
+
+  <p>Phase 3 — schedule production. Where both phases pass, the agent produces the streaming schedule as a draft document. The schedule is not signed by the trustee. It is reviewed by the practitioner at H3 and then presented to the trustee for execution. The executed schedule is the legal instrument. The draft is a workpaper.</p>
+
+  <pre><code>  // Phase 2: credit-proportion screen (practice heuristic — no statutory ratio test in Subdiv 207-B)
+
+  distribution-engine.credit_proportion_screen({
+    trust_income_total: 500000,
+    trust_income_corporate_beneficiaries: 200000,
+    franking_credits_total: 60000,
+    franking_credits_streamed_to_corporate: 60000,
+    as_at: "2026-06-24"
+  })
+
+  // returns:
+  // income_proportion_corporate: 0.40   // 200000 / 500000
+  // credit_proportion_corporate: 1.00   // 60000 / 60000
+  // proportion_screen_ratio: 2.50       // 1.00 / 0.40 — heuristic only
+  // proportionate_credit_share: 24000   // 60000 * 0.40
+  // screen_flag: "DISPROPORTIONATE"
+  // recommended_action: "reduce_stream_or_escalate_H1_overlay_review (Subdiv 204-D / s 177EA / s 100A)"
+  // noOverride: true</code></pre>
+
+  <p>The engine owns this figure. The screen ratio of 2.50 means the proposed streaming arrangement allocates 2.5 times more franking credits to the corporate beneficiaries than their income proportion would support. That does not automatically deny anything — there is no ratio test in the legislation — but a credit share this disproportionate is the pattern Subdiv 204-D and s 177EA target, and credit denial under those provisions is a real risk. The prudent options: stream only the proportionate share ($24,000), or escalate to H1 for an overlay review before proceeding.</p>
+
+  <pre><code>  // workpaper envelope — integrity screen result
+
+  {
+    "workpaper_id": "WP-2026-OKF-05-INTEGRITY",
+    "trust": "Okafor Unit Trust",
+    "income_year": "2025-26",
+    "figure": {
+      "proportion_screen_ratio": 2.50,
+      "proportionate_credit_share": 24000,
+      "credits_above_proportionate_share": 36000
+    },
+    "engine": "distribution-engine v4.1.2",
+    "citation": "practice heuristic — no statutory ratio; statutory overlays: Subdiv 204-D ITAA 1997; s 177EA ITAA 1936; holding-period rules",
+    "as_at": "2026-06-24",
+    "noOverride": true,
+    "gate": "H3 — practitioner review required before schedule production"
+  }</code></pre>
+
+  <p>The practitioner reviews this output at H3. The decision is theirs: reduce the streamed credit amount to $24,000 (and allow the remaining $36,000 to flow proportionately), revert entirely to the proportionate method, or escalate to H1 for an overlay review with a documented rationale. All three are valid choices. Neither is inherently better. The choice depends on the trust's income structure, the corporate beneficiary's tax position, and the trustee's risk appetite.</p>
+
+  <div class="callout">
+    <p><strong>My take:</strong> In my experience, this cross-check is the single most frequently skipped step in franked dividend streaming. Practitioners focus on the credit amount and the beneficiary's company tax rate. They do not check the income proportion. The agent running this screen automatically — before the schedule is drafted — is the operational improvement that surfaces the overlay risk before the ATO does. A credit denial under Subdiv 204-D or s 177EA is not recoverable after the election is made and the year has closed.</p>
+  </div>
+
+  <h3 id="05.6">Interaction with Subdiv 115-C streaming</h3>
+
+  <p>A trust that received both capital gains and franked dividends in the same year may need to make streaming elections under both Subdiv 115-C (CGT concessions) and Subdiv 207-B (franking credits). Those elections must be consistent with each other. An inconsistency — streaming CGT concessions to one beneficiary while streaming the full franking credits to a different beneficiary in a way that attracts the integrity overlays — creates a compounded problem.</p>
+
+  <p>The trust-orchestrator coordinates the two streaming elections. It passes both to the streaming-agent and requires the agent to run consistency checks across the elections before either schedule is finalised. The distribution-engine computes the figures for both streams in a single run, which ensures consistency at the arithmetic level. The agent then checks that the streaming schedule for each election refers to the same deed clause and that the combined elections do not produce anomalous income allocations under Div 6E.</p>
+
+  <pre><code>  trust-orchestrator.task({
+    agent: "streaming-agent",
+    elections: [
+      {
+        type: "subdiv_115c",
+        asset: "land_parcel_sydney_cbd",
+        gain: 400000,
+        discount_amount: 200000,
+        beneficiary: "Marcus Chen",
+        deed_clause: "clause_8.2"
+      },
+      {
+        type: "subdiv_207b",
+        franked_dividend: 140000,
+        franking_credit: 60000,
+        beneficiary: "Okafor Holdings Pty Ltd",
+        deed_clause: "clause_8.3"
+      }
+    ],
+    run_consistency_check: true,
+    run_credit_proportion_screen: true,
+    income_year: "2025-26"
+  })</code></pre>
+
+  <p>The consistency check confirms that the two elections do not assign income to the same beneficiary under conflicting methods — and that the combined allocations do not exceed total trust income. Where the total of streamed amounts plus proportionate amounts exceeds the distributable income, the engine flags the over-allocation and the agent pauses at H3.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Election type</th>
+        <th>Governing subdivision</th>
+        <th>Engine check</th>
+        <th>Integrity rules?</th>
+        <th>Consistency check required?</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>CGT concession streaming</td>
+        <td>Subdiv 115-C</td>
+        <td>Character-flow calculation (s 115-215(3))</td>
+        <td>No specific integrity rule</td>
+        <td>Yes — if made alongside 207-B</td>
+      </tr>
+      <tr>
+        <td>Franked dividend streaming</td>
+        <td>Subdiv 207-B</td>
+        <td>Credits-follow-dividend check + proportion screen</td>
+        <td>Yes — Subdiv 204-D / s 177EA / Part IVA overlays</td>
+        <td>Yes — if made alongside 115-C</td>
+      </tr>
+      <tr>
+        <td>Neither election made</td>
+        <td>Proportionate method</td>
+        <td>Proportionate allocation only</td>
+        <td>N/A</td>
+        <td>N/A</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>The streaming-agent produces a combined streaming schedule where both elections are made. The schedule is a single document referencing both deed clauses and both engine-computed figures. The practitioner reviews the combined schedule at H3. Only one review gate fires — but it covers both elections.</p>
+
+  <hr />
+
+  <h3 id="05.7">Worked examples</h3>
+
+  <p class="example-flag"><em>All worked examples are assumed-fact illustrations only. Nothing in these examples is tax advice for any specific situation.</em></p>
+
+  <h4>Example 1 — Marcus: clean streaming election, integrity check passes</h4>
+
+  <p>Marcus is the tax agent for the Okafor Unit Trust. The trust received $140,000 in franked dividends with $60,000 in attached franking credits during the 2025-26 income year. The trust has two beneficiaries: Marcus's client Robert, an individual on the top marginal rate, and Okafor Holdings Pty Ltd, a corporate beneficiary. The trust deed contains a streaming power at clause 8.3.</p>
+
+  <p>The trust income is $500,000. Okafor Holdings Pty Ltd is entitled to $280,000 (56%) of trust income under the distribution resolution. Robert receives the remaining $220,000 (44%). Marcus wants to stream the full $60,000 of franking credits to Okafor Holdings Pty Ltd.</p>
+
+  <p>Marcus runs the streaming election workflow:</p>
+
+  <pre><code>  /stream-franked-dividend
+    trust: "okafor-unit-trust"
+    income_year: "2025-26"
+    franked_dividend_amount: 140000
+    franking_credit_amount: 60000
+    streaming_beneficiary: "Okafor Holdings Pty Ltd"
+    deed_streaming_clause: "clause_8.3"
+    run_integrity_check: true</code></pre>
+
+  <p>The distribution-engine runs the credit-proportion screen (the §05.3 heuristic — no statutory ratio test):</p>
+
+  <pre><code>  distribution-engine.credit_proportion_screen({
+    trust_income_total: 500000,
+    trust_income_corporate_beneficiaries: 280000,
+    franking_credits_total: 60000,
+    franking_credits_streamed_to_corporate: 60000,
+    as_at: "2026-06-24"
+  })
+
+  // returns:
+  // income_proportion_corporate: 0.56
+  // credit_proportion_corporate: 1.00
+  // proportion_screen_ratio: 1.79            // heuristic only
+  // proportionate_credit_share: 33600        // 60000 * 0.56
+  // screen_flag: "DISPROPORTIONATE"
+  // recommended_action: "reduce_stream_to_33600_or_escalate_H1_overlay_review"
+  // noOverride: true</code></pre>
+
+  <p>The screen ratio is 1.79 — materially disproportionate. There is no statutory "maximum", but the proportionate share ($33,600) is the level that does not present the pattern the integrity overlays target. Marcus adjusts the streaming election prudently: $33,600 of credits streamed to Okafor Holdings Pty Ltd, the remaining $26,400 allocated proportionately. The engine confirms the adjusted screen ratio at 1.00 — exactly at the income proportion. The agent proceeds to draft the streaming schedule. Marcus reviews at H3. The trustee executes the schedule.</p>
+
+  <p><strong>Gate: H3</strong> — practitioner review of engine output and adjusted streaming schedule before trustee execution.</p>
+
+  <p><strong>What this illustrates:</strong> The screen is not a formality. Streaming the full $60,000 to the corporate beneficiary would have produced a credit share nearly double the income share — precisely the pattern Subdiv 204-D and s 177EA are aimed at, and a credit denial under those provisions is not recoverable after the year closes. The engine surfacing the disproportion — and the defensible proportionate share of $33,600 — before the schedule is drafted is the determinism-first principle at work. The practitioner's H3 review is the gate that confirms the engine's output before the trustee signs.</p>
+
+  <hr />
+
+  <h4>Example 2 — Priya: deed without streaming power, agent pauses</h4>
+
+  <p>Priya is the registered tax agent for a discretionary family trust. The trust received $80,000 in franked dividends with $34,286 in attached franking credits during 2025-26 — fully franked at the 30% corporate rate. Priya's client, the trustee, wants to stream the franking credits to a corporate beneficiary — a private company that is a beneficiary under the deed.</p>
+
+  <p>Priya runs the streaming election workflow and passes a deed clause number as a parameter. The streaming-agent checks the deed.</p>
+
+  <pre><code>  /stream-franked-dividend
+    trust: "priya-client-family-trust"
+    income_year: "2025-26"
+    franked_dividend_amount: 80000
+    franking_credit_amount: 34286
+    streaming_beneficiary: "Priya Client Holdings Pty Ltd"
+    deed_streaming_clause: "clause_6.1"
+    run_integrity_check: true</code></pre>
+
+  <pre><code>  // streaming-agent deed validation result:
+  {
+    "deed_check": "FAIL",
+    "clause_found": "clause_6.1",
+    "clause_content_summary": "General power of appointment — no specific income streaming authority",
+    "streaming_power_present": false,
+    "agent_action": "PAUSE",
+    "gate": "H3 — deed review required before streaming election can proceed",
+    "message": "Clause 6.1 confers a general appointment power only. No specific streaming authority for income classes or franking credits. Streaming election cannot proceed without deed amendment or H3 confirmation of alternative deed authority.",
+    "noOverride": true
+  }</code></pre>
+
+  <p>The agent pauses. It does not draft a streaming schedule. Priya reviews the deed. The deed does not in fact contain a streaming power. The trustee would need to either obtain a deed amendment (a legal matter — H1 gate and legal advice) or proceed with the proportionate method for the current year.</p>
+
+  <p><strong>Gate: H3</strong> — agent pause on deed validation failure. Legal advice required for deed amendment — H1 gate escalation if proceeding.</p>
+
+  <p><strong>What this illustrates:</strong> The TRUST-DEED-GOVERNS rule is not advisory. The streaming-agent will not draft a schedule without confirmed deed authority. A general power of appointment does not substitute for a specific streaming power. Priya's client wanted to stream credits this year. The deed did not permit it. The agent's pause before any document was produced prevented an invalid election that would have exposed the trust to an integrity challenge with no valid underlying authority.</p>
+
+  <hr />
+
+  <h4>Example 3 — Robert and Sarah: corporate beneficiary UPE with s100A overlap</h4>
+
+  <p>Robert is a senior trust tax accountant. His client is the Okafor Unit Trust, which has resolved $120,000 of trust income in favour of Okafor Holdings Pty Ltd — a corporate beneficiary that has not been paid. The UPE has existed for 18 months. There is no written loan agreement in place. The trust also received $42,000 in franked dividends with $18,000 in franking credits, and the trustee wants to stream those credits to Okafor Holdings Pty Ltd.</p>
+
+  <p>Sarah, Robert's colleague, raises the s100A concern: the shareholders of Okafor Holdings Pty Ltd are the same individuals who control the trust. The UPE arrangement, in her view, has characteristics consistent with the BBlood Enterprises v FCT [2022] FCA 1112 fact pattern (upheld: B&F Investments v FCT [2023] FCAFC 89).</p>
+
+  <p>Robert runs the full streaming-agent workflow with the UPE check enabled:</p>
+
+  <pre><code>  trust-orchestrator.task({
+    agent: "streaming-agent",
+    trust: "okafor-unit-trust",
+    income_year: "2025-26",
+    sub_check: "upe_status",
+    beneficiary: "Okafor Holdings Pty Ltd",
+    check_div7a_agreement: true,
+    check_s100a_flag: true,
+    franked_dividend_amount: 42000,
+    franking_credit_amount: 18000,
+    deed_streaming_clause: "clause_8.3"
+  })</code></pre>
+
+  <pre><code>  // streaming-agent UPE check result:
+  {
+    "upe_exists": true,
+    "upe_amount": 120000,
+    "upe_age_months": 18,
+    "div7a_written_agreement": false,
+    "div7a_flag": "H1 — ESCALATE (post-Bendel [2026] HCA 18: UPE not automatically a s 109D(3) loan — conservative complying-loan treatment pending ATO guidance)",
+    "s100a_indicators": [
+      "Shareholders of corporate beneficiary control the trust",
+      "UPE unpaid for 18 months with no written agreement",
+      "Consistent with the BBlood [2022] FCA 1112 / [2023] FCAFC 89 fact pattern"
+    ],
+    "s100a_zone": "RED",
+    "streaming_election_status": "BLOCKED",
+    "agent_action": "ESCALATE",
+    "gate": "H1 — s100A RED zone requires legal advice before any streaming election proceeds; Div 7A post-Bendel position uncertain — conservative complying-loan treatment",
+    "noOverride": true
+  }</code></pre>
+
+  <p>The streaming election is blocked. The agent does not produce a schedule. Robert must address the Div 7A position — noting that post-Bendel [2026] HCA 18 the UPE is not, without more, a s 109D(3) loan, so the deemed-dividend exposure is now uncertain; the conservative treatment is a complying loan pending ATO guidance (see Chapter 06) — and seek legal advice on the s100A exposure, which stands on its own regardless of the Div 7A position. Attempting to stream franking credits to a corporate beneficiary whose present entitlement may be voided under s100A would produce a compounded unwind on audit.</p>
+
+  <p><strong>Gate: H1</strong> — s100A RED zone (stands on its own) plus unresolved Div 7A UPE position (post-Bendel uncertain). Legal advice required before proceeding.</p>
+
+  <p><strong>What this illustrates:</strong> Franked dividend streaming to a corporate beneficiary does not exist in isolation. The streaming-agent checking the UPE status, the Div 7A position, and the s100A indicators before drafting anything is the correct sequence. In this example, the streaming election would have amplified the exposure: stream credits to a beneficiary that is subsequently found to lack present entitlement, and the credit allocation unwinds — adding a credit denial to an already serious s100A and Div 7A problem.</p>
+
+  <hr />
+
+  <h4>Example 4 — Marcus and Priya: dual streaming election — Subdiv 115-C and Subdiv 207-B</h4>
+
+  <p>Marcus is back, this time working on a trust that received both a capital gain and a franked dividend in 2025-26. The Okafor Unit Trust sold a commercial property during the year, generating a capital gain of $600,000. The trust also received $140,000 in franked dividends with $60,000 in franking credits. Total trust income for the year is $800,000.</p>
+
+  <p>Marcus's clients: Priya, an individual beneficiary entitled to $320,000 (40%) of trust income, and Okafor Holdings Pty Ltd, entitled to $480,000 (60%). The trustee wants to stream the CGT concession discount to Priya (who can use the 50% CGT discount as an individual) and stream the franking credits to Okafor Holdings Pty Ltd (which can use the corporate offset efficiently).</p>
+
+  <p>Marcus runs the dual streaming workflow through the trust-orchestrator:</p>
+
+  <pre><code>  trust-orchestrator.task({
+    agent: "streaming-agent",
+    trust: "okafor-unit-trust",
+    income_year: "2025-26",
+    elections: [
+      {
+        type: "subdiv_115c",
+        asset: "commercial_property_parcel",
+        gain: 600000,
+        discount_amount: 300000,
+        beneficiary: "Priya Sharma",
+        deed_clause: "clause_8.2"
+      },
+      {
+        type: "subdiv_207b",
+        franked_dividend: 140000,
+        franking_credit: 60000,
+        beneficiary: "Okafor Holdings Pty Ltd",
+        deed_clause: "clause_8.3"
+      }
+    ],
+    run_consistency_check: true,
+    run_credit_proportion_screen: true,
+    income_year: "2025-26"
+  })</code></pre>
+
+  <pre><code>  // distribution-engine dual streaming computation:
+
+  distribution-engine.compute_dual_stream({
+    trust_income_total: 800000,
+    beneficiary_allocations: {
+      "Priya Sharma": 320000,
+      "Okafor Holdings Pty Ltd": 480000
+    },
+    subdiv_115c: {
+      gain: 600000,
+      discount_amount: 300000,
+      beneficiary: "Priya Sharma"
+    },
+    subdiv_207b: {
+      franked_dividend: 140000,
+      franking_credit: 60000,
+      proposed_corporate_stream: 60000
+    },
+    as_at: "2026-06-24"
+  })
+
+  // returns:
+  // 115c_priya_s115_215_3_extra_gain: 600000   // re-grossed; own 50% discount → assessable 300000
+  // 115c_cost_base_reduction_priya: NIL        // discount component excluded from CGT event E4
+  // 207b_income_proportion_corporate: 0.60
+  // 207b_credit_proportion_corporate: 1.00
+  // 207b_proportion_screen_ratio: 1.67         // heuristic only — no statutory ratio
+  // 207b_proportionate_credit_share: 36000
+  // 207b_screen_flag: "DISPROPORTIONATE"
+  // consistency_check: "PASS — no income over-allocation"
+  // recommended_adjustment: "reduce_207b_stream_to_36000_or_escalate_H1_overlay_review"
+  // noOverride: true</code></pre>
+
+  <p>The CGT streaming to Priya passes — the deed clause is present, the discount allocation is within her income proportion, and the s 115-215(3) character flow producing her $300,000 assessable amount is computed by the engine. The franking credit streaming to Okafor Holdings Pty Ltd trips the proportion screen: a 60% income share against a 100% credit share is the pattern the integrity overlays target. Marcus adjusts the 207-B election prudently to the proportionate share of $36,000 and allows the remaining $24,000 to flow proportionately.</p>
+
+  <p>The streaming-agent produces a combined streaming schedule referencing both deed clauses. Marcus reviews at H3. The schedule is presented to the trustee for execution as two separate resolutions — one per streaming election — both signed before 30 June.</p>
+
+  <p><strong>Gate: H3</strong> — practitioner review of both engine outputs and the combined streaming schedule before trustee execution.</p>
+
+  <p><strong>What this illustrates:</strong> The dual streaming scenario is where coordination between the two elections matters most. The trust-orchestrator passing both elections to the streaming-agent in a single call ensures the engine runs consistency checks across the combined allocation. Without that coordination, it would be possible to stream the CGT concession and the franking credits in a way that is internally consistent for each election but inconsistent when combined — over-allocating income to one beneficiary or exceeding the total available credits.</p>
+
+  <hr />
+
+  <h3 id="05.8">Rates, thresholds, and verification anchors (as at June 2026)</h3>
+
+  <p>Every figure in this chapter is anchored to June 2026. Verify before relying on any rate or threshold. Tax law changes. Company tax rates, Medicare levy rates, and trust assessment rates all require annual verification from primary sources before use in a client matter.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Item</th>
+        <th>Value as at June 2026</th>
+        <th>Verify at</th>
+        <th>Anchor</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Base rate entity company tax rate</td>
+        <td>25% (verify — turnover threshold applies)</td>
+        <td>ATO — company tax rates</td>
+        <td>June 2026</td>
+      </tr>
+      <tr>
+        <td>Standard company tax rate</td>
+        <td>30% (verify)</td>
+        <td>ATO — company tax rates</td>
+        <td>June 2026</td>
+      </tr>
+      <tr>
+        <td>Top individual marginal rate</td>
+        <td>45% + 2% Medicare levy (verify)</td>
+        <td>ATO — individual tax rates</td>
+        <td>June 2026</td>
+      </tr>
+      <tr>
+        <td>s99A trustee rate</td>
+        <td>45% + 2% Medicare levy = 47% effective (verify)</td>
+        <td>ITAA 1936 s99A; ATO</td>
+        <td>June 2026</td>
+      </tr>
+      <tr>
+        <td>CGT discount — individual</td>
+        <td>50% (verify)</td>
+        <td>ITAA 1997 s115-100</td>
+        <td>June 2026</td>
+      </tr>
+      <tr>
+        <td>Streaming election deadline</td>
+        <td>30 June of income year (check deed — earlier deadlines exist)</td>
+        <td>Trust deed; ITAA 1997</td>
+        <td>June 2026</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <p><strong>My take:</strong> The franked dividend streaming rules reward careful preparation and punish last-minute elections. Most of the integrity rule failures I have seen resulted from a trustee resolving income late in June, then attempting to add a streaming schedule at the same time. The deed check, the UPE check, and the integrity ratio calculation all need to happen before the distribution resolution is executed — not after. The streaming-agent runs all three checks in sequence. Front-loading this to May gives the practitioner time to adjust the structure before the 30 June deadline bites.</p>
+  </div>
+
+  <div class="callout tip"><p><strong>Next:</strong> Chapter 06 covers Division 7A in the trust context — when a corporate beneficiary's unpaid present entitlement becomes a Div 7A loan, the benchmark interest rate, the safe-harbour written agreement, and the div7a-agent's UPE tracking workflow.</p></div>
+</section>

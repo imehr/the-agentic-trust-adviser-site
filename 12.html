@@ -1,0 +1,610 @@
+<section class="content" id="chapter-12">
+  <h2 class="section-title"><span class="num">12</span> Testamentary Trusts — Minor Beneficiaries at Adult Tax Rates</h2>
+  <p class="section-en">Division 6AA exception, the adult-rate concession, what qualifies, and the estate-planning context</p>
+  <p class="section-intro">Division 6AA of the Income Tax Assessment Act 1936 imposes penalty tax rates on passive income received by minors from most trusts. The tax policy intent is to prevent income splitting — a parent cannot simply route dividend and interest income through a discretionary trust to a child and claim the low-income tax offset. The exception that matters most in estate-planning practice is the testamentary trust: a trust arising from the will or intestacy of a deceased person. Minor beneficiaries of a testamentary trust are taxed at adult marginal rates, not the Division 6AA penalty rates. At adult rates, each minor can receive up to $18,200 tax-free as at June 2026, using the tax-free threshold. That concession, multiplied across several grandchildren, is the primary tax driver behind testamentary trust estate planning. This chapter covers how the concession works, what the distribution-engine must do to apply it correctly, and where practitioner judgment — not agent inference — is required.</p>
+
+  <h3 id="12.1">Division 6AA — penalty rates for minors on passive income</h3>
+
+  <p>Division 6AA of the ITAA 1936 applies to "unearned income" of minors — individuals who have not turned 18 before the end of the income year. Unearned income includes trust distributions, dividends, interest, rent, and similar passive receipts. It expressly excludes employment income, business income where the minor is genuinely engaged, and certain other categories.</p>
+
+  <p>The penalty rate structure as at June 2026 is set out below. The critical feature is that tax applies at the top marginal rate from the first dollar above a very low threshold:</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Taxable income (minor, unearned)</th>
+        <th>Tax rate (Div 6AA, as at June 2026)</th>
+        <th>Effective marginal rate</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>$0 – $416</td>
+        <td>Nil</td>
+        <td>0%</td>
+      </tr>
+      <tr>
+        <td>$417 – $1,307</td>
+        <td>66% of the amount over $416</td>
+        <td>66%</td>
+      </tr>
+      <tr>
+        <td>Above $1,307</td>
+        <td>45% of the whole amount + 2% Medicare levy where payable (47% effective)</td>
+        <td>47% effective</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>The practical effect: a minor receiving $10,000 of trust income subject to Division 6AA pays approximately $4,700 in tax, with no benefit from the tax-free threshold. The same minor receiving $10,000 from a qualifying testamentary trust pays nil — because the $18,200 tax-free threshold applies and the adult rate on $10,000 with no other income is zero.</p>
+
+  <p>The low-income tax offset (LITO) does not rescue a minor from Division 6AA. The penalty rate override applies before LITO calculations. Agents that apply LITO against a Div 6AA liability are computing incorrectly. The distribution-engine enforces this: LITO is only applied to testamentary trust distributions where the adult-rate path is confirmed.</p>
+
+  <div class="callout warning">
+    <p><strong>Common error:</strong> Some practitioners assume that a minor with a TFN quoted and no other income simply uses the tax-free threshold. Division 6AA removes that assumption for passive income. The threshold only applies at adult marginal rates — and the only way a minor reaches adult marginal rates is via the testamentary trust exception or genuinely earned income. If neither applies, Division 6AA bites from $417.</p>
+  </div>
+
+  <p>The Division 6AA penalty is not a withholding tax or a trustee liability. It is assessed to the minor directly in their individual income tax return. The trustee has no legal obligation to withhold or pre-pay. The practical consequence for estate planning is stark: a discretionary family trust funded with investments during the deceased's lifetime cannot shelter grandchildren's distributions from Division 6AA, regardless of how the distributions are described.</p>
+
+  <h3 id="12.2">The testamentary trust exception</h3>
+
+  <p>The exception is in section 102AG of the ITAA 1936. It provides that "eligible income" of a minor does not include income from a testamentary trust. Where the exception applies, the minor's income from the testamentary trust is assessed under the ordinary individual marginal rate schedule — adult rates — as if the minor were an adult taxpayer with that income as their sole income.</p>
+
+  <p>Section 102AG defines the testamentary trust exception by reference to the trust's origin, not its assets, structure, or the identity of the trustee. The question the distribution-engine must answer for every minor beneficiary of a trust is: does this trust arise from the estate of a deceased person under a will or intestacy? If yes, the exception applies. If no, Division 6AA applies.</p>
+
+  <p>That question is classification work. The trust-orchestrator performs it at the start of every engagement involving a trust with minor beneficiaries. The classification is recorded in the trust type parameter and passed to the distribution-engine before any rate calculation runs. The engine does not perform the classification itself — it consumes a confirmed trust type. If the trust type is unconfirmed or ambiguous, the engine halts and routes to H3 for practitioner review.</p>
+
+  <pre><code># trust-orchestrator — trust type classification
+# Wallace Family Trust — engagement: 2025-26 | as-at: June 2026
+
+trust_type_assessment:
+  trust_name: "Wallace Family Trust"
+  deed_reference: "Deed of Trust dated 14 March 2019"
+  deed_clause_origin: "clause 2.1 — 'This Trust arises from the estate of
+    Harold James Wallace deceased, pursuant to his Last Will and Testament
+    dated 3 September 2017, Probate granted 14 March 2019.'"
+  origin_basis: "will_of_deceased"
+  intestacy_basis: false
+  testamentary_trust_confirmed: true
+  classification_gate: "H3 — practitioner must confirm before engine proceeds"
+  classification_status: "PENDING_H3_APPROVAL"</code></pre>
+
+  <p>The practitioner reviews the deed origin clause and confirms the classification. Once confirmed, the engine is unlocked for rate computation on minor beneficiaries.</p>
+
+  <div class="callout tip">
+    <p><strong>My take:</strong> The trust-orchestrator classification step is not formality. I have seen engagements where a "testamentary trust" was actually a separate inter vivos trust established by the adult children after probate, funded with the estate assets after they were distributed outright. That trust does not qualify — the estate was distributed first and then a new trust was created. The origin clause in the deed is the evidence. If the deed says "this trust arises from" the will or estate, you have reasonable basis to confirm the testamentary origin. If the deed is dated years after death and is silent on its origin, you have a qualification problem. Read the deed.</p>
+  </div>
+
+  <h3 id="12.3">What qualifies as a testamentary trust</h3>
+
+  <p>A testamentary trust qualifies under s102AG if it arises from the estate of a deceased person via:</p>
+
+  <ol>
+    <li>The will of the deceased — the trust is established in the will itself or the will directs the executor to establish a trust from estate assets. The key is that the trust authority derives from the will.</li>
+    <li>The laws of intestacy — where there is no valid will, the estate is distributed under intestacy legislation. A trust established under the administration of an intestate estate can qualify if it arises from that administration, not from a separate agreement among family members post-administration.</li>
+  </ol>
+
+  <p>What does not qualify:</p>
+
+  <ul>
+    <li>An inter vivos trust established by the deceased during their lifetime, even if assets from the estate are later transferred into it.</li>
+    <li>A family trust established by the adult children after probate is completed, funded with assets they received as beneficiaries of the estate.</li>
+    <li>A testamentary trust that was wound up and its assets rolled into a family discretionary trust — from the date of rollover, the receiving trust does not qualify for the testamentary trust exception.</li>
+    <li>A superannuation death benefit trust or a life insurance trust — these have their own legislative regimes and do not arise from the will in the relevant sense.</li>
+  </ul>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Trust type</th>
+        <th>Origin</th>
+        <th>Minor — tax rate (as at June 2026)</th>
+        <th>Qualifies for s102AG exception?</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Testamentary trust (will-based)</td>
+        <td>Deceased's will / estate</td>
+        <td>Adult marginal rates (up to $18,200 tax-free)</td>
+        <td>Yes</td>
+      </tr>
+      <tr>
+        <td>Testamentary trust (intestacy)</td>
+        <td>Intestate estate administration</td>
+        <td>Adult marginal rates (up to $18,200 tax-free)</td>
+        <td>Yes — confirm intestacy basis on intake</td>
+      </tr>
+      <tr>
+        <td>Inter vivos discretionary trust</td>
+        <td>Deed established during life of settlor</td>
+        <td>Div 6AA penalty rates from $417</td>
+        <td>No</td>
+      </tr>
+      <tr>
+        <td>Unit trust (unlisted)</td>
+        <td>Trust deed — not estate-derived</td>
+        <td>Div 6AA penalty rates from $417</td>
+        <td>No</td>
+      </tr>
+      <tr>
+        <td>Testamentary trust wound up, assets rolled to family trust</td>
+        <td>Post-rollover — family trust origin</td>
+        <td>Div 6AA penalty rates from $417</td>
+        <td>No — exception lost on rollover</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout warning">
+    <p><strong>Rollover trap:</strong> Advise clients clearly that winding up a testamentary trust and rolling assets into an existing inter vivos family trust permanently destroys the Division 6AA exception for those assets and the income they generate. There is no grandfather period and no partial retention of the concession. Once the assets leave the testamentary trust structure, the exception is gone for those assets. The distribution-engine flags any trust-type change in the prior year that would trigger this consequence.</p>
+  </div>
+
+  <p>The trust-orchestrator records the trust type confirmation in the provenance envelope of every calculation it generates. That envelope travels with every output — to the distribution resolution, to the workpaper, and to the audit trail. If a subsequent reviewer questions whether the exception was properly applied, the provenance envelope shows the deed clause, the practitioner who confirmed it, and the date of confirmation.</p>
+
+  <pre><code># trust-orchestrator provenance envelope — Wallace Family Trust 2025-26
+# as-at: June 2026
+
+provenance:
+  trust_name: "Wallace Family Trust"
+  trust_type: "testamentary"
+  s102AG_exception_applies: true
+  deed_origin_clause: "clause 2.1"
+  h3_confirmed_by: "Sarah Nguyen, CTA"
+  h3_confirmed_at: "2026-06-18T10:22:00+10:00"
+  noOverride: true
+  audit_trail_agent: "attached — see audit-trail-agent/2025-26/wallace-family-trust"</code></pre>
+
+  <h3 id="12.4">The adult-rate concession — up to $18,200 tax-free per minor</h3>
+
+  <p>Where the testamentary trust exception applies, the minor is treated as an adult taxpayer for the purpose of computing tax on the distribution. That means:</p>
+
+  <ul>
+    <li>The tax-free threshold of $18,200 applies (as at June 2026).</li>
+    <li>The low-income tax offset (LITO) applies — up to $700 as at June 2026, which in practice extends the effective tax-free threshold to approximately $22,575 ($18,200 + $700 ÷ 16%) where that is the minor's only income.</li>
+    <li>Adult marginal rates apply above the threshold: 16% from $18,201, 30% from $45,001, 37% from $135,001, and 45% from $190,001 (as at June 2026, excluding the 2% Medicare levy).</li>
+  </ul>
+
+  <p>If the minor has no other income and receives $18,200 from the testamentary trust, the tax position is:</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Income item</th>
+        <th>Amount</th>
+        <th>Rate path</th>
+        <th>Tax payable (as at June 2026)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Testamentary trust distribution</td>
+        <td>$18,200</td>
+        <td>Adult marginal (s102AG exception)</td>
+        <td>$0 — within tax-free threshold</td>
+      </tr>
+      <tr>
+        <td>Medicare levy</td>
+        <td>—</td>
+        <td>Exempt — below Medicare levy low-income threshold</td>
+        <td>$0</td>
+      </tr>
+      <tr>
+        <td>LITO</td>
+        <td>—</td>
+        <td>Applied against gross tax</td>
+        <td>N/A — no gross tax to offset</td>
+      </tr>
+      <tr>
+        <td><strong>Total tax</strong></td>
+        <td>—</td>
+        <td>—</td>
+        <td><strong>$0</strong></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>The contrast with Division 6AA for the same $18,200 is stark. Under Div 6AA, tax on $18,200 would be approximately $8,554 ($18,200 × 47% effective including Medicare levy). The testamentary trust exception saves the family trust group approximately $8,554 per minor per year for each year the minor is under 18.</p>
+
+  <p>The distribution-engine computes this in two paths depending on the trust type confirmed by the orchestrator:</p>
+
+  <pre><code># distribution-engine — rate path selector
+# Wallace Family Trust — Chloe Wallace, age 9 | as-at: June 2026
+
+beneficiary: "Chloe Wallace"
+age_at_30_june: 9
+minor_status: true
+
+trust_type_input: "testamentary"
+s102AG_exception_input: true    # confirmed by trust-orchestrator provenance
+
+rate_path_selected: "ADULT_MARGINAL"
+div6AA_rate_path: "SUPPRESSED — s102AG exception applies"
+
+distribution_amount: 18200.00
+taxable_income_attributable: 18200.00
+tax_free_threshold_applied: 18200.00
+gross_tax: 0.00
+lito_offset: 0.00
+medicare_levy: 0.00
+net_tax_payable: 0.00
+
+engine_note: "Rate path confirmed as ADULT_MARGINAL on basis of testamentary
+  trust classification — noOverride active — any manual rate override will
+  be rejected and logged."</code></pre>
+
+  <div class="callout tip">
+    <p><strong>My take:</strong> The $18,200 figure is the resident individual tax-free threshold under the ordinary rate schedule — it is not a special testamentary trust allowance. It is simply the adult rate applied to a minor. The concession is the rate path, not a bespoke limit. That means if the threshold changes in a future Budget — and it has changed before — the effective tax-free amount for testamentary trust minor beneficiaries changes with it. Your engagement letters and estate planning advice should reference the threshold as a current figure, not a fixed guarantee. Always verify the current year's threshold from ATO schedules before finalising any distribution advice.</p>
+  </div>
+
+  <h3 id="12.5">Estate-planning context — why testamentary trusts are structured this way</h3>
+
+  <p>The standard estate-planning pattern exploiting the testamentary trust concession has been in wide use since the 1990s when the Division 6AA rules made inter vivos income splitting with minors uneconomic. The pattern is:</p>
+
+  <ol>
+    <li>The testator's will establishes a testamentary trust (or multiple testamentary trusts) within the estate, rather than leaving assets to adult children outright.</li>
+    <li>The will nominates the adult children as trustees of the testamentary trust for their own children (the testator's grandchildren).</li>
+    <li>Income-producing assets — typically shares, managed funds, rental property — are directed into the testamentary trust via the will.</li>
+    <li>Each income year, the trustee (adult child) makes a distribution resolution allocating up to $18,200 of income to each minor grandchild.</li>
+    <li>Each minor grandchild pays nil tax on up to $18,200 of income at adult rates, using the tax-free threshold.</li>
+  </ol>
+
+  <p>A family with three grandchildren under 18 can therefore shelter up to $54,600 per year from tax in this structure, compared to the same income sitting in the hands of an adult beneficiary in the highest marginal rate bracket paying 45% plus Medicare levy on the same amount.</p>
+
+  <p>The legal and practical constraints on this pattern are important:</p>
+
+  <ul>
+    <li>The testamentary trust must be a genuine trust — it must have assets, a trustee with powers, and beneficiaries with beneficial interests. An unfunded testamentary trust that exists only on paper has no income to distribute.</li>
+    <li>The distribution must be a valid present entitlement — the same rules from Division 6 (s97, present entitlement by 30 June) apply inside the testamentary trust. The trust is still a trust for Division 6 purposes. The s102AG exception only affects the rate at which the minor is taxed.</li>
+    <li>The trust must actually pay or hold the income on behalf of the minor — trustees who distribute on paper but retain and invest all funds without accounting to the minor will attract scrutiny under s100A and potentially Part IVA.</li>
+    <li>Capital distributions from a testamentary trust to a minor are not taxed as income. They reduce the minor's cost base for CGT purposes on any inherited interest, but they do not attract Div 6AA or adult rates in the year of distribution.</li>
+  </ul>
+
+  <p>The audit-trail-agent records every distribution resolution made from the Wallace Family Trust, including the minor's age at the relevant 30 June, the amount distributed, the rate path applied by the engine, and the practitioner confirmation at each H3 gate. This record is maintained indefinitely — testamentary trust administration can span decades if grandchildren are young when the testator dies.</p>
+
+  <pre><code># audit-trail-agent — Wallace Family Trust | as-at: June 2026
+
+audit_record:
+  trust_name: "Wallace Family Trust"
+  income_year: "2025-26"
+  trust_type: "testamentary"
+  s102AG_confirmed: true
+  h3_gate_cleared: true
+  h3_cleared_by: "Marcus Wallace, CTA"
+  h3_cleared_at: "2026-06-19T14:05:00+10:00"
+
+  distributions:
+    - beneficiary: "Chloe Wallace"
+      dob: "2017-03-12"
+      age_at_30_june_2026: 9
+      minor: true
+      amount: 18200.00
+      rate_path: "ADULT_MARGINAL"
+      div6AA_suppressed: true
+      tax_payable: 0.00
+      resolution_date: "2026-06-25"
+      resolution_signed_by: ["Angela Wallace", "Marcus Wallace"]
+
+    - beneficiary: "Liam Wallace"
+      dob: "2019-09-04"
+      age_at_30_june_2026: 6
+      minor: true
+      amount: 15000.00
+      rate_path: "ADULT_MARGINAL"
+      div6AA_suppressed: true
+      tax_payable: 0.00
+      resolution_date: "2026-06-25"
+      resolution_signed_by: ["Angela Wallace", "Marcus Wallace"]
+
+  total_distributed_to_minors: 33200.00
+  total_tax_on_minor_distributions: 0.00
+  adult_beneficiary_distributions:
+    - beneficiary: "Angela Wallace"
+      amount: 45000.00
+      rate_path: "ADULT_MARGINAL_S97"
+      tax_engine_call: "compute_entity_tax (individual path, FY2025-26)"
+      tax_payable: 4863.00   # engine output: bracket tax 4,288 − LITO 325 + Medicare levy 900</code></pre>
+
+  <h3 id="12.6">distribution-engine — applying the adult rate for qualifying minors</h3>
+
+  <p>The distribution-engine's handling of testamentary trust minors involves three sequential checks before any rate computation runs. If any check fails, the engine halts and routes to H3.</p>
+
+  <p>Check 1: Trust type confirmation. The engine reads the trust type parameter from the trust-orchestrator provenance envelope. It must find <code>trust_type: "testamentary"</code> and <code>s102AG_exception_input: true</code>. If the parameter is absent, ambiguous, or flagged as pending, the engine halts.</p>
+
+  <p>Check 2: Minor status verification. The engine reads the beneficiary's date of birth from the beneficiary register and computes their age at 30 June of the relevant income year. If age is 18 or over, the adult rate applies in any case and the testamentary trust classification is irrelevant to the rate. If age is under 18, the engine selects the adult-rate path and suppresses the Div 6AA path.</p>
+
+  <p>Check 3: Present entitlement completeness. The engine verifies that a valid distribution resolution exists — that the amount, the beneficiary, and the effective date are all confirmed. A distribution resolution that is missing any element is incomplete and the engine does not proceed past this check.</p>
+
+  <pre><code># distribution-engine — gate sequence | Wallace Family Trust 2025-26
+
+gate_sequence:
+  check_1_trust_type:
+    parameter_read: "testamentary"
+    s102AG_flag: true
+    result: PASS
+
+  check_2_minor_status:
+    beneficiary: "Chloe Wallace"
+    dob: "2017-03-12"
+    income_year_end: "2026-06-30"
+    age_computed: 9
+    minor: true
+    result: PASS — adult rate path selected, Div 6AA suppressed
+
+  check_3_present_entitlement:
+    resolution_amount: 18200.00
+    resolution_date: "2026-06-25"
+    resolution_within_year: true
+    signing_complete: true
+    result: PASS
+
+  all_gates_passed: true
+  rate_computation: PROCEED</code></pre>
+
+  <p>Once all three checks pass, the engine runs the adult marginal rate computation. The computation uses the individual rate schedule published by the ATO for the relevant income year — it does not hardcode rates. As at June 2026 the tax-free threshold is $18,200, and the engine retrieves the current schedule on each engagement to avoid using stale figures.</p>
+
+  <pre><code># distribution-engine — adult marginal rate computation
+# Chloe Wallace — Wallace Family Trust 2025-26 | as-at: June 2026
+
+rate_schedule_source: "ATO individual rates 2025-26"
+rate_schedule_retrieved: "2026-06-24"
+
+taxable_income: 18200.00
+rate_band_applied: "0 — within tax-free threshold of $18,200"
+gross_tax: 0.00
+lito_offset: 0.00  # no gross tax to offset
+medicare_levy_reduction: "exempt — below threshold"
+net_tax_payable: 0.00
+
+comparison_output_div6AA_counterfactual:
+  would_have_applied: true
+  counterfactual_tax: 8554.00  # approx 47% of $18,200 less nil-band
+  concession_value: 8554.00
+  note: "counterfactual shown for estate planning advice — NOT a tax liability"</code></pre>
+
+  <p>The engine's output includes a counterfactual Division 6AA calculation — what the tax would have been if the exception did not apply. That counterfactual is not a tax liability. It is an advisory output for the practitioner's estate-planning discussion with the client. Some practitioners include it in the client report to illustrate the value of maintaining the testamentary trust structure.</p>
+
+  <hr/>
+
+  <h3 id="12.7">Worked examples</h3>
+
+  <div class="callout">
+    <p><strong>Example 12-A:</strong> Single minor — standard adult rate application</p>
+    <p><em>Assumed-fact illustration. Names and figures are constructed to show the gate sequence. No real persons.</em></p>
+
+    <p>Angela Wallace (executor and trustee) administers the Wallace Family Trust, a testamentary trust arising from the estate of Harold Wallace, deceased, probate granted March 2019. Harold's will directed that the estate's share portfolio — valued at approximately $1.2 million — be held in trust for his grandchildren. The trust deed clause 2.1 records the testamentary origin. Angela has obtained a deed confirmation letter from the estate solicitor confirming the trust arises from the will.</p>
+
+    <p>Chloe Wallace is 9 years old at 30 June 2026. She is a beneficiary of the Wallace Family Trust. For 2025-26 the trust has $42,000 of net income — dividends and interest from the share portfolio. Angela instructs the trust-orchestrator to run a distribution assessment.</p>
+
+    <pre><code>/run trust-orchestrator \
+  --trust "Wallace Family Trust" \
+  --trust-type "testamentary" \
+  --deed-origin-clause "2.1" \
+  --beneficiary "Chloe Wallace" --dob "2017-03-12" \
+  --net-income 42000.00 \
+  --year 2025-26 \
+  --gate H3</code></pre>
+
+    <p>The trust-orchestrator confirms the testamentary trust type and clears the H3 gate after Angela reviews the deed clause. The distribution-engine then runs the adult rate path for Chloe:</p>
+
+    <pre><code>distribution-engine result:
+  beneficiary: "Chloe Wallace"
+  amount: 18200.00
+  rate_path: ADULT_MARGINAL
+  div6AA_suppressed: true
+  tax_payable: 0.00
+  gate_fired: H3 — trust type confirmed by Angela Wallace, CTA, 2026-06-18</code></pre>
+
+    <p>The remaining $23,800 of net income is distributed to Angela Wallace at her adult marginal rate.</p>
+
+    <p><strong>What this illustrates:</strong> The H3 gate fires on trust type confirmation — the practitioner must review the deed clause before the engine selects the adult rate path. The engine's noOverride invariant prevents any agent from substituting a different rate. The audit-trail-agent records every element of the chain for future ATO enquiry.</p>
+  </div>
+
+  <div class="callout">
+    <p><strong>Example 12-B:</strong> Two minor beneficiaries — full threshold utilisation</p>
+    <p><em>Assumed-fact illustration. Names and figures are constructed to show threshold stacking. No real persons.</em></p>
+
+    <p>Marcus Wallace is trustee of the Wallace Family Trust for the 2025-26 income year. He has two minor grandchildren: Chloe (9) and Liam (6). The trust has $60,000 of net income from dividends and managed fund distributions. Marcus instructs the distribution-engine to compute the optimal minor beneficiary allocation.</p>
+
+    <pre><code>/run distribution-engine \
+  --trust "Wallace Family Trust" \
+  --trust-type "testamentary" \
+  --minor-beneficiaries '[
+    {"name": "Chloe Wallace", "dob": "2017-03-12"},
+    {"name": "Liam Wallace",  "dob": "2019-09-04"}
+  ]' \
+  --net-income 60000.00 \
+  --year 2025-26 \
+  --optimise-minor-allocation true</code></pre>
+
+    <pre><code>distribution-engine allocation result:
+  Chloe Wallace (age 9):  $18,200 — tax $0.00 (adult rate, threshold used)
+  Liam Wallace  (age 6):  $18,200 — tax $0.00 (adult rate, threshold used)
+  Marcus Wallace (adult): $23,600 — tax ~$4,234 (adult marginal, estimated)
+
+  total_minor_distributions: $36,400
+  total_minor_tax: $0.00
+  gate_fired: H3 — trust type and minor ages confirmed by Marcus Wallace, CTA</code></pre>
+
+    <p>The engine applies the tax-free threshold separately to each minor because each is a separate taxpayer at adult rates. The threshold is not shared.</p>
+
+    <p><strong>What this illustrates:</strong> The testamentary trust exception allows the tax-free threshold to be used independently for each qualifying minor. Two minors mean two $18,200 thresholds — a combined $36,400 distributed tax-free. The distribution-engine applies the threshold independently per beneficiary and will not aggregate them. The H3 gate fires once for the trust-type confirmation, covering all minor beneficiaries in that engagement.</p>
+  </div>
+
+  <div class="callout">
+    <p><strong>Example 12-C:</strong> Ambiguous trust type — engine halts at H3</p>
+    <p><em>Assumed-fact illustration. Names and figures are constructed to show the halt gate. No real persons.</em></p>
+
+    <p>Sarah Chen is a new client. She tells you her family holds a "testamentary trust" set up after her father passed away in 2015. The trust deed you receive is dated 18 January 2017 — nineteen months after the death. The deed recital says: "This trust is established by Angela Chen and Marcus Chen as trustees for the benefit of the Chen family." There is no reference to the estate, the will, or the deceased. The estate solicitor's file shows that the estate assets were distributed outright to Angela and Marcus in December 2016, and they then settled a new family discretionary trust in January 2017 with those assets.</p>
+
+    <p>The trust-orchestrator runs the trust-type classification:</p>
+
+    <pre><code># trust-orchestrator — trust type classification
+# Chen Family Trust — suspected testamentary | as-at: June 2026
+
+trust_type_assessment:
+  deed_date: "2017-01-18"
+  deceased_date_of_death: "2015-06-10"
+  probate_granted: "2015-11-22"
+  estate_distribution_date: "2016-12-03"
+  deed_origin_clause: "NOT FOUND — deed recital does not reference estate or will"
+  estate_assets_distributed_before_deed: true
+  inter_vivos_trust_indicators: true
+
+  classification: "AMBIGUOUS — cannot confirm testamentary origin"
+  classification_gate: "H3 — HALT — practitioner review required"
+  engine_status: "BLOCKED — rate path not selected — awaiting H3 clearance"</code></pre>
+
+    <p>The engine halts. The trust-orchestrator sends an H3 alert requiring you to review the deed and the estate solicitor's file before any distribution is computed. You confirm that the Chen Family Trust is an inter vivos discretionary trust — not a testamentary trust — and that Division 6AA applies to any minor beneficiaries.</p>
+
+    <pre><code># H3 practitioner decision — Chen Family Trust
+# Sarah Chen, CTA — 2026-06-20
+
+decision:
+  trust_type_confirmed: "inter_vivos_discretionary"
+  s102AG_exception: false
+  div6AA_applies_to_minors: true
+  engine_unlock: PROCEED_WITH_DIV6AA_PATH
+  note: "Assets distributed from estate outright before trust was settled.
+    Trust does not arise from the estate — it arises from a voluntary settlement
+    by the adult beneficiaries after they received their inheritance. Div 6AA
+    applies to any minor distributions."</code></pre>
+
+    <p><strong>What this illustrates:</strong> The H3 gate is a hard stop, not a soft warning. The distribution-engine does not select a rate path on ambiguous trust-type evidence. The agent cannot resolve the ambiguity by inference — a human practitioner must review the deed and the estate file and make the classification decision. The practitioner's decision is recorded in the provenance envelope and drives the engine's rate path from that point. An incorrect classification in favour of the adult rate path on a non-qualifying trust would expose the minor beneficiaries to Div 6AA tax shortfalls and interest.</p>
+  </div>
+
+  <div class="callout">
+    <p><strong>Example 12-D:</strong> Minor ages out — engine switches rate path at 18th birthday</p>
+    <p><em>Assumed-fact illustration. Names and figures are constructed to show age-gate logic. No real persons.</em></p>
+
+    <p>Chloe Wallace turns 18 on 12 March 2026. The income year 2025-26 ends on 30 June 2026. At 30 June 2026, Chloe is 18. She is no longer a minor for Division 6AA purposes in the 2025-26 year. The testamentary trust exception ceases to be relevant — Chloe is now assessed at adult marginal rates in any event, whether or not the trust is testamentary. The distribution-engine detects this:</p>
+
+    <pre><code># distribution-engine — minor status gate
+# Chloe Wallace — Wallace Family Trust 2025-26 | as-at: June 2026
+
+check_2_minor_status:
+  dob: "2008-03-12"
+  income_year_end: "2026-06-30"
+  age_computed: 18
+  minor: false
+  note: "Beneficiary is 18 at 30 June 2026 — adult rates apply in any case.
+    s102AG exception irrelevant. No Div 6AA exposure. Rate path: ADULT_MARGINAL
+    (standard, not s102AG). Trust type classification not required for this
+    beneficiary this year."
+  gate_fired: "Check 2 — minor status — NEGATIVE — adult path selected
+    without s102AG dependency"</code></pre>
+
+    <p>The engine notes in the audit log that for prior years (when Chloe was under 18) the rate path was ADULT_MARGINAL via s102AG. For the 2025-26 year and all subsequent years, the rate path is ADULT_MARGINAL as a matter of ordinary law, with no s102AG dependency. This distinction matters if the trust type is later challenged — the rate outcome for 2025-26 onwards does not depend on the testamentary trust qualification for this beneficiary.</p>
+
+    <p><strong>What this illustrates:</strong> The distribution-engine must recompute minor status for every beneficiary in every income year — it cannot carry forward a prior year's classification. A beneficiary who was a qualifying minor in 2024-25 may not be a minor in 2025-26. The engine's age gate fires before the trust type gate. If the beneficiary is not a minor, the trust type gate is skipped for that beneficiary. The audit-trail-agent records the change in gate path across years for transparency.</p>
+  </div>
+
+  <hr/>
+
+  <h3 id="12.8">Division 6AA vs adult rates — comparison</h3>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Feature</th>
+        <th>Division 6AA — inter vivos trust minor</th>
+        <th>Adult rates — testamentary trust minor (s102AG)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Rate on first $416</td>
+        <td>Nil</td>
+        <td>Nil</td>
+      </tr>
+      <tr>
+        <td>Rate on $417 – $1,307</td>
+        <td>66%</td>
+        <td>Nil (within $18,200 threshold)</td>
+      </tr>
+      <tr>
+        <td>Rate above $1,307</td>
+        <td>45% + 2% Medicare levy = 47% effective of whole amount</td>
+        <td>Nil up to $18,200; 16% from $18,201 (as at June 2026)</td>
+      </tr>
+      <tr>
+        <td>Tax-free threshold</td>
+        <td>Does not apply</td>
+        <td>$18,200 (as at June 2026)</td>
+      </tr>
+      <tr>
+        <td>LITO</td>
+        <td>Does not apply</td>
+        <td>Applies (up to $700 as at June 2026)</td>
+      </tr>
+      <tr>
+        <td>Tax on $18,200 distribution</td>
+        <td>Approx $8,554</td>
+        <td>$0</td>
+      </tr>
+      <tr>
+        <td>Tax on $10,000 distribution</td>
+        <td>Approx $4,700</td>
+        <td>$0</td>
+      </tr>
+      <tr>
+        <td>Trust type required</td>
+        <td>Any trust not qualifying as testamentary</td>
+        <td>Testamentary (s102AG confirmed)</td>
+      </tr>
+      <tr>
+        <td>Engine rate path</td>
+        <td>DIV6AA</td>
+        <td>ADULT_MARGINAL (s102AG)</td>
+      </tr>
+      <tr>
+        <td>H3 gate required</td>
+        <td>Only for trust type disambiguation</td>
+        <td>Yes — trust type confirmation mandatory</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3 id="12.9">Structuring advice — what the distribution-engine does not decide</h3>
+
+  <p>The distribution-engine applies the law as confirmed by the practitioner. It does not advise on whether a testamentary trust should be created, how it should be funded, or how distributions should be allocated between adult and minor beneficiaries across multiple years. Those decisions belong to you and your client. The engine computes rates. The practitioner advises structure.</p>
+
+  <p>In practice, the structuring questions that arise most often in testamentary trust engagements are:</p>
+
+  <ul>
+    <li>How many separate testamentary trusts should the will establish? A single trust with multiple minor beneficiaries is simpler to administer. Separate trusts for each adult child's family branch give each adult child full control as trustee and insulate the branches from each other's disputes.</li>
+    <li>What assets should go into the testamentary trust versus distributed outright? High-yield income assets (shares, managed funds, rental property) generate the most benefit from the minor tax concession. Low-yield or capital-growth assets (family home) deliver less annual income benefit from the testamentary trust structure.</li>
+    <li>What happens when the last minor turns 18? The trust can continue — it does not automatically wind up when the youngest beneficiary reaches adulthood. The adult rate concession simply becomes irrelevant. Some testamentary trusts continue for decades as asset-protection vehicles for adult beneficiaries.</li>
+    <li>Does the trustee have adequate indemnity from the estate? A trustee acting for minor beneficiaries has duties of prudence in investment and distribution. The will should confer adequate indemnity and investment powers on the trustee.</li>
+  </ul>
+
+  <div class="callout tip">
+    <p><strong>My take:</strong> The $18,200 per minor per year concession is real and significant, but it is not a free lunch. The testamentary trust must be properly administered — distributions actually paid or accounted for, resolutions signed before 30 June, and the trust assets genuinely held for the beneficiaries. I have seen ATO audits focus on testamentary trusts where distributions were recorded but the trustee retained all funds and reinvested them without any accounting to the minor beneficiaries. The ATO treats that as a potential s100A issue — a distribution made for the benefit of someone other than the stated beneficiary. The distribution-engine records the distribution, but it cannot verify that the cash was actually dealt with correctly. That verification is a practitioner and trustee obligation.</p>
+  </div>
+
+  <p>The trust-orchestrator flags any year where the accumulated undrawn distributions to minor beneficiaries exceed 12 months of the trust's distributable income. That flag routes to H3 for practitioner review — it is not an automatic disqualification, but it is a risk indicator that warrants examination of whether distributions are genuinely being applied for the minors' benefit.</p>
+
+  <pre><code># trust-orchestrator — undrawn distributions flag
+# Wallace Family Trust 2025-26 | as-at: June 2026
+
+undrawn_distribution_monitor:
+  prior_year_undrawn_chloe: 18200.00  # 2024-25 not yet drawn
+  prior_year_undrawn_liam:  15000.00  # 2024-25 not yet drawn
+  current_year_distribution_chloe: 18200.00
+  current_year_distribution_liam:  18200.00
+  cumulative_undrawn_chloe: 36400.00
+  cumulative_undrawn_liam:  33200.00
+
+  flag: "REVIEW — undrawn distributions to minor beneficiaries exceed one
+    income year's distributions. Verify that distributions are being applied
+    for beneficiaries' benefit. Route to H3 before finalising 2025-26 resolution."
+  gate: H3</code></pre>
+
+  <p>The case law on testamentary trusts and Division 6AA is not extensive, but the foundational framework for trust net income computation is confirmed in FCT v Bamford [2010] HCA 10. The character of the income distributed through a testamentary trust, and the allocation of that income to beneficiaries, follows the same Division 6 machinery discussed in Chapter 1. The s102AG exception changes the rate applied to the minor's share — it does not alter the machinery for computing net income or determining present entitlement. Both inquiries proceed in parallel.</p>
+
+  <p>The decision in Peter Greensill Family Co Pty Ltd (Trustee) v FCT [2021] FCAFC 99 illustrates that the Division 6 attribution machinery applies according to the entitlement, whatever the trust type: there, a Subdiv 115-C capital gain attributed to a non-resident beneficiary was assessable to the Australian trustee because s 855-10 did not shelter it. That analysis applies equally in a testamentary trust context — the fact that a trust is testamentary does not change the Division 6 rules that govern present entitlement, the timing of resolutions, or the computation of net income. Practitioners who apply the s102AG exception correctly on the rate side must still apply the Division 6 machinery correctly on the entitlement side.</p>
+
+  <div class="callout">
+    <p><strong>Next:</strong> Chapter 13 covers the annual trust tax return — return structure, the net income reconciliation, beneficiary schedules and streaming disclosures, Div 7A disclosures, lodgement due dates, and the H1 registered tax agent gate before anything is lodged.</p>
+  </div>
+</section>

@@ -1,0 +1,733 @@
+<section class="content" id="chapter-08">
+  <h2 class="section-title"><span class="num">08</span> Section 100A — Red Zone Scenarios and the H1 Gate</h2>
+  <p class="section-en">Trust splitting, circular distributions, UPE arrangements with zero interest, and mandatory H1 escalation</p>
+  <p class="section-intro">Section 100A of the ITAA 1936 is not a penalty provision. It is a recharacterisation provision. When it fires, the beneficiary is treated as never having been presently entitled to the distribution — and s99A then assesses the trustee at 45% plus the 2% Medicare levy, an effective rate of 47%. The consequence is catastrophic and irreversible. Red zone scenarios under PCG 2022/2 are arrangements where the ATO regards a reimbursement agreement as highly likely. For these scenarios, good documentation is not a defence. Careful structuring is not a defence. The only defensible position is to stop, route to H1, and obtain legal advice before proceeding. This chapter maps the red zone scenarios, shows how the s100a-agent detects each one, and explains what the H1 gate looks like in the agent stack. As at June 2026, PCG 2022/2 remains the ATO's primary compliance guidance for s100A, and its red zone is the most consequential boundary in Australian trust taxation.</p>
+
+  <h3 id="08.1">What makes a red zone scenario</h3>
+
+  <p>PCG 2022/2 divides trust distribution arrangements into green, amber, and red zones. Green zone arrangements are treated by the ATO as not warranting compliance attention. Amber arrangements may attract scrutiny. Red zone arrangements are those the ATO regards as presenting a high likelihood of a reimbursement agreement within the meaning of s100A.</p>
+
+  <p>The statutory elements of s100A are three:</p>
+
+  <ol>
+    <li>There is a reimbursement agreement — an arrangement under which a person is or will be required or expected to provide a benefit to another person, in connection with the beneficiary's entitlement.</li>
+    <li>The arrangement was entered into with the purpose (or one of the purposes) of reducing income tax.</li>
+    <li>The arrangement is not excluded by s100A(8) as an ordinary family or commercial dealing.</li>
+  </ol>
+
+  <p>The key case is BBlood Enterprises Pty Ltd v FCT [2022] FCA 1112, upheld on appeal in B&F Investments Pty Ltd v FCT [2023] FCAFC 89. The court applied s100A to an arrangement where a corporate beneficiary held an unpaid present entitlement on interest-free terms, with no genuine commercial justification for that structure. The court found a reimbursement agreement existed because the company was expected to leave the funds with the trustee, making the economic benefit available to the family group — not to the company. The counter-example is FCT v Guardian AIT [2023] FCAFC 3, where s100A did not apply — ordinary commercial dealings on the facts.</p>
+
+  <p>Red zone scenarios share a common pattern: the entity or person who receives the distribution does not genuinely receive the economic benefit. That benefit flows — through trust splitting, circularity, interest-free loans, or interposed entities — to someone else. When s100a-agent classifies a distribution as RED, it halts. No further processing occurs. The matter routes to H1.</p>
+
+  <div class="callout warning">
+    <p><strong>Warning:</strong> Section 100A is not a documentation problem. Red zone arrangements are not cured by signing a memorandum of understanding or recording the arrangement in writing. The arrangement itself — its substance and structure — is what triggers the provision. Do not tell a client that the arrangement can be regularised by better paperwork. That is wrong, and it may expose the registered tax agent to liability.</p>
+  </div>
+
+  <h3 id="08.2">Trust splitting — red zone</h3>
+
+  <p>Trust splitting describes a pattern where two or more discretionary trusts make distributions to each other's beneficiaries — or where a trust distributes to an interposed trust that then distributes onward — with the combined effect of concentrating income in a beneficiary who would not otherwise receive it at that trust level.</p>
+
+  <p>The PCG 2022/2 red zone includes arrangements where a trust makes a distribution to an entity that is connected with the trust — typically another trust or a trustee company in the same family group — where the ultimate economic benefit flows to an individual who is also a beneficiary of the distributing trust. The circularity of benefit is the red zone marker.</p>
+
+  <p>Consider Trust A and Trust B. Trust A distributes $200,000 to Trust B, the trustee of which is an associated company. Trust B then distributes that same income to individual beneficiaries who are also beneficiaries of Trust A. The trust deed of Trust A authorises distributions to the trustee of Trust B. The trust deed of Trust B authorises distributions to those individuals. On its face, each step is valid. Read the deed — clause-by-clause authority may exist for every distribution. But s100A does not look only at formal validity. It asks whether a reimbursement agreement exists.</p>
+
+  <p>The s100a-agent's trust-splitting detection logic examines the graph of distributions across the Wallace Family Trust group. Where it detects a connected beneficiary in two trust distributions in the same income year, with income flowing through rather than to the interposed entity, it flags RED.</p>
+
+  <pre><code>// s100a-agent — trust-splitting detection
+input: {
+  trust_id: "wallace-family-trust",
+  distribution_year: "2025-26",
+  candidate_distributions: [
+    {
+      recipient_entity: "Wallace Investments Pty Ltd ATF Wallace No.2 Trust",
+      amount: 200000,
+      entity_type: "trustee_company_atf_discretionary_trust"
+    }
+  ]
+}
+
+step_1: classify_recipient_entity
+  → entity_type: INTERPOSED_DISCRETIONARY_TRUST
+  → common_beneficiaries_with_distributing_trust: YES
+  → degree_of_separation: 1
+
+step_2: graph_benefit_flow
+  → downstream_beneficiaries: [Angela_Wallace, Marcus_Wallace]
+  → overlap_with_distributing_trust_beneficiaries: YES
+  → economic_benefit_reaches_original_trust_beneficiaries: PROBABLE
+
+step_3: pcg_2022_2_zone_classification
+  → zone: RED
+  → reason: "Distribution to connected discretionary trust with probable
+              benefit flow to shared beneficiaries — reimbursement agreement
+              likely — PCG 2022/2 red zone"
+
+step_4: ESCALATION
+  → halt_all_distribution_processing: TRUE
+  → route_to: H1_GATE
+  → message: "RED zone classification. Legal advice required before any
+               distribution resolution is executed. This matter cannot
+               proceed through the agent pipeline."
+</code></pre>
+
+  <p>The H1 gate fires here. The registered tax agent receives the escalation. No distribution resolution is drafted. No workpaper is completed. The file is parked pending legal advice from a specialist s100A adviser. The trust-orchestrator marks the Wallace Family Trust's distribution for that year as HELD.</p>
+
+  <pre><code>// trust-orchestrator — status update after s100a-agent escalation
+trust_id: "wallace-family-trust"
+distribution_year: "2025-26"
+status: HELD
+held_reason: "s100A RED zone — H1 gate — legal advice pending"
+held_by: "s100a-agent"
+held_at: "2026-06-15T09:47:33Z"
+requires_action: H1_HUMAN_GATE
+action_description: "Registered tax agent must review s100a-agent
+  escalation report and engage legal adviser before any distribution
+  resolution is executed."
+</code></pre>
+
+  <div class="callout">
+    <p><strong>My take:</strong> Trust splitting between connected discretionary trusts is the arrangement I see most often mis-classified as green or amber. Practitioners look at the deed authority for each step — and it exists — and conclude the arrangement is valid. That confuses trust-law validity with s100A exposure. An arrangement can be trustee-authorised by every deed clause and still be a reimbursement agreement. The agent is right to stop here. I have seen this pattern result in assessments that eliminate an entire year's income tax planning in a single determination.</p>
+  </div>
+
+  <h3 id="08.3">Circular distributions — red zone</h3>
+
+  <p>A circular distribution is the most obvious red zone scenario. Trust A distributes income to Trust B. Trust B, in the same income year, distributes income back to the beneficiaries of Trust A — or to Trust A itself. The circle completes. No entity retains a genuine economic benefit. The only effect is a tax benefit to specific individuals.</p>
+
+  <p>BBlood [2022] FCA 1112 (upheld [2023] FCAFC 89) is the leading authority on what constitutes an "expectation" of benefit flowing back. The court found that a long-standing pattern of leaving UPE balances with the trustee was sufficient to establish that the corporate beneficiary was expected to leave funds in the hands of the trustee, with the economic benefit flowing to the family group. A circular distribution arrangement is, if anything, a stronger case — the expectation is not inferred from pattern; it is express in the structure.</p>
+
+  <pre><code>// s100a-agent — circular distribution detection
+input: {
+  trust_group_map: {
+    "wallace-family-trust": {
+      outbound_distributions: [
+        { to: "wallace-no2-trust", amount: 150000, year: "2025-26" }
+      ]
+    },
+    "wallace-no2-trust": {
+      outbound_distributions: [
+        { to: "angela-wallace", amount: 80000, year: "2025-26" },
+        { to: "marcus-wallace", amount: 70000, year: "2025-26" }
+      ],
+      beneficiaries_also_in: ["wallace-family-trust"]
+    }
+  }
+}
+
+analysis: {
+  circularity_detected: TRUE,
+  pattern: "Wallace Family Trust → Wallace No.2 Trust →
+            beneficiaries who are also beneficiaries of
+            Wallace Family Trust",
+  common_beneficiary_overlap: 100_PERCENT,
+  zone: RED,
+  pcg_reference: "PCG 2022/2 — circular distribution arrangement"
+}
+
+action: HALT_AND_ESCALATE_TO_H1
+</code></pre>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Circular pattern type</th>
+        <th>PCG 2022/2 zone</th>
+        <th>s100a-agent action</th>
+        <th>H1 required</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Trust A to Trust B, Trust B to same individuals as Trust A</td>
+        <td>RED</td>
+        <td>HALT — escalate to H1</td>
+        <td>Yes — legal advice</td>
+      </tr>
+      <tr>
+        <td>Trust A to Trust B, Trust B to Trust A (direct loop)</td>
+        <td>RED</td>
+        <td>HALT — escalate to H1</td>
+        <td>Yes — legal advice</td>
+      </tr>
+      <tr>
+        <td>Trust A to Corporate Beneficiary, Corporate distributes back to Trust A beneficiaries within same year</td>
+        <td>RED</td>
+        <td>HALT — escalate to H1</td>
+        <td>Yes — legal advice</td>
+      </tr>
+      <tr>
+        <td>Trust A to Trust B, Trust B distributes to different beneficiaries with no overlap</td>
+        <td>Requires further analysis — may be amber or green</td>
+        <td>FLAG for H3 review</td>
+        <td>H3 practitioner review</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout warning">
+    <p><strong>Warning:</strong> The audit-trail-agent logs every s100a-agent classification with a timestamp, the input facts, the classification reason, and the gate fired. This log is discoverable. Do not override an s100a-agent RED classification without an explicit legal advice note attached to the file. An unilateral override by the agent operator is both a compliance risk and a potential TPB Code of Professional Conduct issue.</p>
+  </div>
+
+  <h3 id="08.4">UPE with zero or sub-benchmark interest — red zone</h3>
+
+  <p>An unpaid present entitlement (UPE) arises when a corporate beneficiary is made presently entitled to trust income but the funds are not physically paid. The trustee holds the funds. The company has a legal entitlement. The economic benefit — the use of the money — stays with the trustee and, through the trustee, with the individuals who control or benefit from the trust.</p>
+
+  <p>A UPE with no written agreement and no interest charged is simultaneously a Division 7A risk and a s100A red zone risk. The Division 7A dimension is analysed in Chapter 06. The s100A dimension here is separate and additional: where the company was expected, at the time of the distribution resolution, to leave the funds with the trustee on interest-free terms, the arrangement may be a reimbursement agreement within s100A.</p>
+
+  <p>BBlood [2022] FCA 1112 (upheld [2023] FCAFC 89) is directly on point. The arrangement in that case involved a corporate beneficiary of a family group holding a UPE from a related discretionary trust. The funds were left with the trustee on interest-free terms with no written loan agreement. The court held that the arrangement constituted a reimbursement agreement: the expectation was that the funds would remain available to the family group rather than being genuinely deployed by the corporate beneficiary.</p>
+
+  <p>A UPE carrying a below-benchmark interest rate — below the ATO's current benchmark rate, which you must verify from the ATO website before relying on any stated figure — does not cure the s100A exposure. A below-market rate may demonstrate that the arrangement is not on arm's-length terms, which reinforces the inference that the corporate beneficiary was not expected to genuinely benefit from the funds.</p>
+
+  <pre><code>// s100a-agent — UPE interest rate analysis
+input: {
+  trust_id: "wallace-family-trust",
+  distribution_year: "2025-26",
+  corporate_beneficiary: "Wallace Advisory Pty Ltd",
+  upe_amount: 320000,
+  loan_agreement_in_place: FALSE,
+  interest_rate_charged: 0.00,
+  benchmark_rate_ato_current: "VERIFY_FROM_ATO_BEFORE_RELYING",
+  funds_physically_paid: FALSE
+}
+
+classification: {
+  div7a_exposure: TRUE,
+  div7a_deemed_dividend_risk: HIGH,
+  s100a_reimbursement_agreement_risk: HIGH,
+  zone: RED,
+  reason: [
+    "No written loan agreement",
+    "Zero interest — no arm's-length consideration",
+    "Funds remain with trustee — economic benefit to trust beneficiaries",
+    "Pattern consistent with BBlood [2022] FCA 1112 / [2023] FCAFC 89"
+  ]
+}
+
+action: HALT_AND_ESCALATE_TO_H1
+note: "Both Div 7A and s100A are flagged. These are separate provisions.
+       Both require separate legal analysis. H1 gate mandatory."
+</code></pre>
+
+  <div class="callout">
+    <p><strong>My take:</strong> The UPE-with-zero-interest pattern is the most common red zone scenario I encounter in practice. It became entrenched because, for many years, practitioners treated it as a Div 7A timing problem — fix the loan agreement by the company's lodgement date and the issue is resolved. BBlood changed that analysis. The s100A exposure exists independently of whether the Div 7A issue is cured. These are two separate legal risks under two separate provisions, and they require two separate pieces of analysis. I now flag both as mandatory H1 gates from the moment I see a corporate beneficiary UPE with no written agreement.</p>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>UPE arrangement feature</th>
+        <th>Div 7A risk</th>
+        <th>s100A risk</th>
+        <th>PCG 2022/2 zone</th>
+        <th>H1 required</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>No written agreement, zero interest</td>
+        <td>High — deemed dividend risk</td>
+        <td>HIGH — reimbursement agreement likely</td>
+        <td>RED</td>
+        <td>Yes</td>
+      </tr>
+      <tr>
+        <td>Written agreement, below-benchmark interest</td>
+        <td>High — deemed dividend if not on complying terms</td>
+        <td>HIGH — sub-market terms may evidence lack of genuine benefit</td>
+        <td>RED</td>
+        <td>Yes</td>
+      </tr>
+      <tr>
+        <td>Written agreement, benchmark interest, funds invested by company</td>
+        <td>Low — complying Div 7A loan</td>
+        <td>Reduced — genuine benefit to company arguable</td>
+        <td>Amber — requires further analysis</td>
+        <td>H3 review</td>
+      </tr>
+      <tr>
+        <td>UPE physically paid — funds received by company and deployed</td>
+        <td>No Div 7A issue</td>
+        <td>Low — genuine economic benefit to company</td>
+        <td>Green or amber depending on facts</td>
+        <td>H3 review</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3 id="08.5">Distributions to entities with no genuine benefit</h3>
+
+  <p>The fourth major red zone category covers distributions to any entity — a company, another trust, or even an individual — where the genuine economic benefit of the distribution does not actually flow to that entity.</p>
+
+  <p>The hallmark is disconnection between legal entitlement and economic benefit. The beneficiary becomes presently entitled. But the funds never reach the beneficiary in a meaningful economic sense — they are redirected, held for another person's use, or offset against an existing obligation in a way that benefits someone else.</p>
+
+  <p>Common fact patterns that trigger this classification:</p>
+
+  <ul>
+    <li>A company is made presently entitled to $180,000. It immediately on-loans the full amount to an individual shareholder on interest-free terms with no repayment schedule.</li>
+    <li>An adult child beneficiary is made presently entitled to $95,000. By prior arrangement — express or implied — they pay the net-of-tax proceeds to the parents who fund the family home mortgage.</li>
+    <li>A related discretionary trust is made presently entitled to income. The trust deed permits the trustee to accumulate income. The funds are accumulated and used to fund the operations of a business controlled by the distributing trust's appointor.</li>
+  </ul>
+
+  <p>The s100a-agent runs a no-genuine-benefit test as part of its classification logic. It cannot detect every fact pattern — the agent relies on what the registered tax agent reports as known facts. This is a critical limitation. The agent cannot know what conversations occurred between family members. The registered tax agent must actively inquire about the use of distributed funds.</p>
+
+  <pre><code>// s100a-agent — no genuine benefit test
+input: {
+  trust_id: "wallace-family-trust",
+  distribution_year: "2025-26",
+  beneficiary: "sasha-wallace",
+  beneficiary_type: "ADULT_INDIVIDUAL",
+  amount_entitled: 95000,
+  known_facts: {
+    funds_paid_to_beneficiary: FALSE,
+    funds_held_by_trustee: TRUE,
+    trustee_notes: "Sasha has agreed to leave funds with trust
+                    to offset next year's interest bill"
+  }
+}
+
+analysis: {
+  economic_benefit_reaches_beneficiary: FALSE,
+  arrangement_description: "Beneficiary entitled but funds left
+    with trustee for trustee's benefit — interest offset",
+  s100a_elements_present: {
+    reimbursement_agreement: PROBABLE,
+    tax_reduction_purpose: PROBABLE,
+    not_ordinary_family_dealing: PROBABLE
+  },
+  zone: RED
+}
+
+action: HALT_AND_ESCALATE_TO_H1
+escalation_notice: "Distribution to Sasha Wallace — RED zone.
+  Funds left with trustee for trustee benefit. Reimbursement
+  agreement likely. H1 gate. Legal advice required."
+</code></pre>
+
+  <div class="callout">
+    <p><strong>My take:</strong> The "no genuine benefit" category is the one where practitioner disclosure failures matter most. A beneficiary who quietly agrees to leave their distribution with the trust, or to gift the proceeds back to the parents, will not volunteer that information. You have to ask directly and document the answer. I ask every adult beneficiary client, in writing, two questions: where did the distributed funds go, and was any part of that movement pre-arranged before the distribution resolution was made. The agent can flag the risk only on facts it is given. The facts you give it are your responsibility.</p>
+  </div>
+
+  <h3 id="08.6">The s100a-agent escalation logic — RED to H1 to legal advice</h3>
+
+  <p>The escalation logic is deterministic. It does not involve LLM judgement at the classification step. The s100a-agent runs a rule-based classifier on the facts supplied by the trust-orchestrator. When any of the red zone indicia are met, the classification is RED. Full stop. There is no confidence-weighted amber path. There is no "probably red" classification that permits the practitioner to continue on a provisionally-approved basis.</p>
+
+  <p>The escalation flow is:</p>
+
+  <ol>
+    <li>s100a-agent classifies: RED</li>
+    <li>s100a-agent writes escalation notice to the audit-trail-agent — timestamp, facts, classification, reason</li>
+    <li>s100a-agent instructs trust-orchestrator: HALT all distribution processing for this trust in this income year</li>
+    <li>trust-orchestrator marks the matter as HELD — no distribution resolution workpaper is generated</li>
+    <li>H1 gate fires — registered tax agent is notified and must take action</li>
+    <li>Registered tax agent engages legal adviser (solicitor with specialist s100A experience)</li>
+    <li>Legal advice is obtained in writing and filed</li>
+    <li>Only after written legal advice is received and reviewed by the registered tax agent can the matter be re-opened</li>
+    <li>The registered tax agent makes the H1 decision: proceed on revised facts, restructure the arrangement, or advise the client against proceeding</li>
+  </ol>
+
+  <pre><code>// Full escalation notice — s100a-agent output
+{
+  "escalation_id": "ESC-2026-WFT-008-RED",
+  "issued_at": "2026-06-15T09:47:33Z",
+  "trust_id": "wallace-family-trust",
+  "distribution_year": "2025-26",
+  "classification": "RED",
+  "pcg_reference": "PCG 2022/2",
+  "scenario_type": "TRUST_SPLITTING_AND_CIRCULAR_DISTRIBUTION",
+  "s100a_elements_indicated": {
+    "reimbursement_agreement": "PROBABLE",
+    "tax_reduction_purpose": "PROBABLE",
+    "ordinary_family_dealing_exclusion": "NOT_APPLICABLE"
+  },
+  "applicable_authority": [
+    "ITAA 1936 s100A",
+    "TR 2022/4",
+    "PCG 2022/2",
+    "BBlood Enterprises Pty Ltd v FCT [2022] FCA 1112;
+     B&F Investments Pty Ltd v FCT [2023] FCAFC 89"
+  ],
+  "consequence_if_s100A_applies": {
+    "beneficiary_not_presently_entitled": TRUE,
+    "s99A_applies": TRUE,
+    "effective_rate": "47% (45% + 2% Medicare levy)",
+    "engine_note": "distribution-engine computes s99A liability
+                    on trustee assessment basis — verify before
+                    relying"
+  },
+  "action_required": "H1_GATE",
+  "action_description": "Registered tax agent must review this
+    escalation and engage a legal adviser with specialist s100A
+    experience before any distribution resolution is executed.
+    This matter cannot proceed through the agent pipeline without
+    written legal advice on file.",
+  "pipeline_status": "HALTED",
+  "override_permitted": FALSE
+}
+</code></pre>
+
+  <pre><code>// audit-trail-agent — escalation log entry
+{
+  "log_id": "AUDIT-2026-WFT-0088",
+  "event": "S100A_RED_ESCALATION",
+  "escalation_id": "ESC-2026-WFT-008-RED",
+  "logged_at": "2026-06-15T09:47:34Z",
+  "agent": "s100a-agent",
+  "gate_fired": "H1",
+  "pipeline_halted": TRUE,
+  "override_log": [],
+  "note": "Immutable log. No further entries until H1 gate
+           cleared by registered tax agent with written
+           legal advice reference."
+}
+</code></pre>
+
+  <p>The audit-trail-agent's log is immutable at the entry level. When the H1 gate is cleared — after legal advice is received — the registered tax agent adds a new entry referencing the legal advice document. The original RED classification entry is never deleted or amended.</p>
+
+  <h3 id="08.7">The s99A penalty calculation when s100A applies</h3>
+
+  <p>When s100A applies, the beneficiary is treated as not presently entitled. The distribution that was made to that beneficiary is no longer assessable in their hands. Instead, s99A assesses the trustee on that amount at the top marginal rate plus Medicare levy.</p>
+
+  <p>As at June 2026, the s99A rate is 45% plus the 2% Medicare levy, giving an effective rate of 47%. Verify the current rate from the ATO website before relying on any stated figure — marginal rates and Medicare levy rates are set by legislation that can change.</p>
+
+  <pre><code>// distribution-engine — s99A liability computation
+// DETERMINISM-FIRST: the engine owns this figure
+input: {
+  trust_id: "wallace-family-trust",
+  distribution_year: "2025-26",
+  s100a_applied: TRUE,
+  s100a_applied_to_beneficiary: "angela-wallace",
+  amount_subject_to_s99A: 200000
+}
+
+computation: {
+  s99A_rate: 0.45,
+  medicare_levy_rate: 0.02,
+  effective_rate: 0.47,
+  s99A_tax_liability: 200000 * 0.47,
+  s99A_tax_liability_result: 94000
+}
+
+output: {
+  trustee_assessed_amount: 200000,
+  trustee_tax_payable: 94000,
+  effective_rate_applied: "47% (45% + 2% Medicare levy)",
+  as_at: "June 2026",
+  verification_required: "Confirm current s99A rate and
+    Medicare levy rate from ATO before relying on this figure",
+  no_override: TRUE
+}
+</code></pre>
+
+  <p>The engine owns this figure. The LLM agents do not compute it. The distribution-engine takes the amount subject to s99A as an input — a fact established by the s100A analysis — and applies the statutory rate. The result is a workpaper entry, not a finalised assessment. The registered tax agent verifies the computation and the applicable rate before the return is lodged.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Scenario</th>
+        <th>Distribution amount</th>
+        <th>s99A rate (as at June 2026)</th>
+        <th>Tax payable by trustee</th>
+        <th>Verification required</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Trust splitting — $200,000 to connected trust</td>
+        <td>$200,000</td>
+        <td>45% + 2% = 47%</td>
+        <td>$94,000</td>
+        <td>Yes — verify rate before relying</td>
+      </tr>
+      <tr>
+        <td>Circular distribution — $150,000 through Trust B</td>
+        <td>$150,000</td>
+        <td>45% + 2% = 47%</td>
+        <td>$70,500</td>
+        <td>Yes — verify rate before relying</td>
+      </tr>
+      <tr>
+        <td>UPE zero interest — $320,000 to corporate beneficiary</td>
+        <td>$320,000</td>
+        <td>45% + 2% = 47%</td>
+        <td>$150,400</td>
+        <td>Yes — verify rate before relying</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3 id="08.8">Section 100A versus Part IVA — both can apply</h3>
+
+  <p>Section 100A and Part IVA are separate provisions. They have different elements, different consequences, and different application paths. Understanding the relationship between them matters for two reasons. First, the Commissioner may rely on both in the same audit. Second, Part IVA can reach arrangements that s100A cannot.</p>
+
+  <p>Section 100A is specific. It applies only to income entitlements of trust beneficiaries that arise under reimbursement agreements. Its primary consequence is that the beneficiary is treated as not presently entitled. Part IVA is general. It applies to any scheme entered into with a dominant purpose of obtaining a tax benefit. Its consequence — the cancellation of the tax benefit — can take many forms.</p>
+
+  <p>Where s100A applies, the Commissioner typically relies on it first. It is a more targeted provision with cleaner application to trust distributions. Where s100A does not apply — because the ordinary family dealing exclusion in s100A(8) is satisfied — Part IVA may still be available. The absence of a s100A finding does not mean the arrangement is beyond challenge.</p>
+
+  <pre><code>// s100a-agent — Part IVA cross-referral logic
+input: {
+  s100a_classification: "AMBER",
+  s100a_exclusion_applies: "s100A(8)_ordinary_family_dealing",
+  tax_benefit_present: TRUE,
+  dominant_purpose_tax_reduction: PROBABLE
+}
+
+output: {
+  s100a_result: "NOT_APPLIED — s100A(8) exclusion",
+  part_iva_referral: TRUE,
+  part_iva_referral_reason: "Tax benefit present. s100A not applying
+    does not preclude Part IVA. Dominant purpose of tax reduction
+    probable on facts supplied. Route to H1 for Part IVA analysis.",
+  action: "H1_GATE",
+  note: "s100A and Part IVA are independent provisions. An arrangement
+         excluded from s100A may still be a Part IVA scheme."
+}
+</code></pre>
+
+  <p>The s100a-agent always runs the Part IVA cross-referral check. If any arrangement generates a tax benefit and the dominant purpose of tax reduction is probable on the facts supplied, the agent flags Part IVA exposure regardless of the s100A classification. A GREEN s100A classification does not produce a Part IVA clearance.</p>
+
+  <div class="callout">
+    <p><strong>My take:</strong> The most dangerous post-BBlood position I see practitioners take is assuming that if s100A does not apply, the arrangement is beyond challenge. It is not. Part IVA sits behind s100A as a broader provision. The Commissioner has been explicit in audit activity since 2022 that he regards many trust distribution arrangements as potential Part IVA schemes even where s100A cannot be established on technical grounds. The agent is right to flag both independently. Never advise a client that an arrangement is beyond challenge on the basis of a single provision analysis.</p>
+  </div>
+
+  <h3 id="08.9">Worked examples</h3>
+
+  <h4>Example 8.1 — Basic: Angela and the zero-interest UPE</h4>
+
+  <p><em>Assumed-fact illustration. All names and figures are fictional. Nothing in this example is tax advice.</em></p>
+
+  <p>Angela is the director and sole shareholder of Wallace Advisory Pty Ltd, which is a beneficiary of the Wallace Family Trust. In the 2025-26 income year, Marcus as trustee resolves to distribute $120,000 to Wallace Advisory Pty Ltd. No funds are paid. No written loan agreement is in place. The rate of interest charged is zero. Angela tells Marcus, in an email, that the company will leave the funds with the trust.</p>
+
+  <p>The registered tax agent runs the trust-orchestrator for the 2025-26 year. The orchestrator passes the UPE facts to s100a-agent.</p>
+
+  <pre><code>// trust-orchestrator → s100a-agent
+task: classify_distribution
+trust: "wallace-family-trust"
+beneficiary: "wallace-advisory-pty-ltd"
+amount: 120000
+upe_on_file: FALSE
+interest_charged: 0.00
+funds_paid: FALSE
+email_on_file: "Company will leave funds with trust — Angela"
+</code></pre>
+
+  <p>The s100a-agent classifies RED within its first analysis pass. The email is noted as evidence of an expectation that the company will not genuinely benefit. The trust-orchestrator halts. The H1 gate fires. The registered tax agent is notified that legal advice is required before any distribution resolution is executed for the Wallace Family Trust for 2025-26.</p>
+
+  <p>What this illustrates: A UPE on interest-free terms with no written agreement — and an explicit record that the funds are to remain with the trust — is a textbook red zone arrangement under PCG 2022/2. The email from Angela is not helpful documentation. It is evidence of the reimbursement agreement. The H1 gate is mandatory before the resolution proceeds.</p>
+
+  <hr />
+
+  <h4>Example 8.2 — Intermediate: Sasha, the circular distribution, and the trust group</h4>
+
+  <p><em>Assumed-fact illustration. All names and figures are fictional. Nothing in this example is tax advice.</em></p>
+
+  <p>The Wallace Family Trust and the Wallace No.2 Trust are both discretionary trusts. Marcus is the trustee of Wallace Family Trust. A corporate trustee — Wallace Trustee Co Pty Ltd, of which Sasha is the sole director — acts as trustee of Wallace No.2 Trust. The beneficiaries of both trusts include Angela, Marcus, and Sasha.</p>
+
+  <p>In 2025-26, Wallace Family Trust proposes to distribute $180,000 to Wallace No.2 Trust. In the same year, Wallace No.2 Trust proposes to distribute $80,000 to Angela and $70,000 to Marcus — who are both beneficiaries of Wallace Family Trust.</p>
+
+  <p>Wei, the registered tax agent, runs the trust-orchestrator before any resolution is made. The orchestrator maps the beneficiary graph across the trust group.</p>
+
+  <pre><code>// trust-orchestrator — group beneficiary mapping
+trust_group: [
+  "wallace-family-trust",
+  "wallace-no2-trust"
+]
+common_beneficiaries: ["angela-wallace", "marcus-wallace", "sasha-wallace"]
+proposed_cross_distributions: [
+  {
+    from: "wallace-family-trust",
+    to: "wallace-no2-trust",
+    amount: 180000
+  }
+]
+downstream_of_no2: [
+  { beneficiary: "angela-wallace", amount: 80000 },
+  { beneficiary: "marcus-wallace", amount: 70000 }
+]
+</code></pre>
+
+  <p>The s100a-agent identifies a 100% beneficiary overlap between the distributing trust and the downstream beneficiaries of the receiving trust. It classifies RED — circular distribution. The trust-orchestrator halts all 2025-26 distribution processing for the Wallace Family Trust and Wallace No.2 Trust. Both trusts are marked HELD pending H1 clearance. Wei notifies both clients that no resolutions can be executed until legal advice on s100A is received.</p>
+
+  <p>What this illustrates: Circular distributions between related trusts with shared beneficiaries are a clear PCG 2022/2 red zone. The fact that the trust deed of each trust separately authorises the relevant distribution does not prevent s100A from applying. The H1 gate covers both trusts — the connected structure means neither can proceed independently.</p>
+
+  <hr />
+
+  <h4>Example 8.3 — Advanced: Marcus, trust splitting, and the no-genuine-benefit test</h4>
+
+  <p><em>Assumed-fact illustration. All names and figures are fictional. Nothing in this example is tax advice.</em></p>
+
+  <p>The Wallace Family Trust distributes $250,000 to Wallace Investments Pty Ltd (a corporate beneficiary controlled by Marcus). Wallace Investments Pty Ltd is not a trading company. Its only assets are the UPE balance from prior years and a term deposit. Within six weeks of the 2025-26 distribution resolution being made, Wallace Investments Pty Ltd makes a sub-loan of $240,000 to Marcus personally, on interest-free terms with no written agreement.</p>
+
+  <p>Wei reviews the file in May 2026 before the 30 June deadline. The trust-orchestrator has flagged the corporate beneficiary for UPE analysis. Wei inputs the sub-loan facts to the s100a-agent.</p>
+
+  <pre><code>// s100a-agent — no genuine benefit + sub-loan analysis
+input: {
+  trust_id: "wallace-family-trust",
+  beneficiary: "wallace-investments-pty-ltd",
+  distribution_amount: 250000,
+  upe_physically_paid: FALSE,
+  sub_loan_from_company_to_individual: {
+    borrower: "marcus-wallace",
+    amount: 240000,
+    interest_rate: 0.00,
+    agreement_in_writing: FALSE,
+    timing: "6 weeks after resolution"
+  }
+}
+
+analysis: {
+  genuine_benefit_to_company: FALSE,
+  economic_benefit_recipient: "marcus-wallace",
+  s100a_elements: {
+    reimbursement_agreement: "HIGH_PROBABILITY",
+    reason: "Company received distribution then immediately
+             on-lent to controlling individual on interest-free
+             terms — company is conduit, not genuine beneficiary"
+  },
+  div7a_additional_exposure: {
+    sub_loan_is_div7a_loan: TRUE,
+    deemed_dividend_risk: HIGH
+  },
+  zone: RED,
+  authority: [
+    "ITAA 1936 s100A",
+    "TR 2022/4",
+    "PCG 2022/2",
+    "BBlood Enterprises Pty Ltd v FCT [2022] FCA 1112;
+     B&F Investments Pty Ltd v FCT [2023] FCAFC 89"
+  ]
+}
+
+action: HALT_AND_ESCALATE_TO_H1
+escalation_notice: "Wallace Family Trust 2025-26 — RED zone.
+  Corporate beneficiary is conduit. s100A and Div 7A both
+  flagged. Legal advice required before resolution proceeds.
+  H1 gate is mandatory."
+</code></pre>
+
+  <p>Wei receives the escalation notice and immediately contacts the client. No distribution resolution has been executed — the H1 gate fired at the analysis stage, before the 30 June deadline. Wei engages a specialist tax solicitor. The solicitor advises that the sub-loan structure, combined with the UPE on zero-interest terms, is a red zone arrangement and that the distribution should not be made to Wallace Investments Pty Ltd in its current form. The client restructures: Wallace Investments Pty Ltd will genuinely receive and deploy the funds within its own business operations, the sub-loan to Marcus is repaid, and a written Division 7A complying loan agreement is put in place for any UPE balance.</p>
+
+  <p>What this illustrates: A corporate beneficiary that immediately on-lends distributed funds to its controlling individual on interest-free terms is a conduit, not a genuine beneficiary. The s100A red zone applies. The Div 7A exposure is additional and separate. The H1 gate — fired before the resolution is executed — gave the client time to restructure before the 30 June deadline. An agent stack that flags the issue after the resolution is made is too late to prevent the s100A exposure.</p>
+
+  <hr />
+
+  <h4>Example 8.4 — Advanced: Part IVA where s100A does not apply</h4>
+
+  <p><em>Assumed-fact illustration. All names and figures are fictional. Nothing in this example is tax advice.</em></p>
+
+  <p>The Wallace Family Trust has been distributing income to an adult child — Wei's client's daughter, Sasha — since she turned 18 in 2015. The distribution pattern is long-standing and consistent. Sasha receives her distribution, pays tax at her marginal rate, and uses the funds for living expenses and study. In 2025-26, the trustee proposes to increase Sasha's distribution to $150,000 — materially above her prior years' amounts — because the trust has had an unusually profitable year and Sasha is on a low income as a graduate student.</p>
+
+  <p>Wei runs the s100a-agent on the proposed distribution to Sasha.</p>
+
+  <pre><code>// s100a-agent — s100A analysis for Sasha
+input: {
+  beneficiary: "sasha-wallace",
+  distribution_amount: 150000,
+  prior_year_distributions: [18000, 22000, 19500, 21000, 24000],
+  funds_received_by_beneficiary: TRUE,
+  funds_used_by_beneficiary_for_own_benefit: TRUE,
+  reimbursement_arrangement_indicated: FALSE,
+  ordinary_family_dealing_factors: [
+    "Long-standing distribution pattern",
+    "Beneficiary genuinely receives and uses funds",
+    "No expectation of benefit returning to trust or trustee"
+  ]
+}
+
+s100a_classification: {
+  zone: "GREEN_TO_AMBER",
+  s100A_exclusion: "s100A(8) — ordinary family dealing arguable",
+  note: "Significant increase in distribution amount may attract
+         attention. s100A itself is unlikely on these facts.
+         Part IVA referral required."
+}
+
+part_iva_check: {
+  tax_benefit_present: TRUE,
+  dominant_purpose_of_tax_reduction: POSSIBLE,
+  reason: "Significant distribution to low-income beneficiary
+           in high-income year. Pattern shift from prior years.
+           Commissioner may examine whether income splitting
+           is a Part IVA scheme.",
+  part_iva_referral: TRUE,
+  action: "H1_GATE — registered tax agent review required
+           before resolution. Not a clear red zone, but
+           Part IVA risk is not negligible."
+}
+</code></pre>
+
+  <p>Wei receives the Part IVA referral at H1. The s100A zone is green-to-amber — on these facts, the ordinary family dealing exclusion in s100A(8) is arguable. But the Part IVA flag requires registered tax agent review. Wei considers the facts: Sasha genuinely uses the funds, no arrangement for funds to return to the trust, the increased amount reflects genuine trust profitability. Wei concludes, on the basis of her professional judgment, that the Part IVA risk is present but unlikely to be pursued on these facts. She documents her reasoning in the file and proceeds with the distribution. The H1 gate is cleared by Wei's reasoned professional decision — not by the agent.</p>
+
+  <p>What this illustrates: Section 100A and Part IVA are independent analyses. A green or amber s100A classification does not eliminate Part IVA exposure where income is being streamed to a low-rate beneficiary. The agent correctly escalates to H1 for registered tax agent judgment. The human makes the call, documents it, and takes responsibility. The agent cannot clear a Part IVA risk — only the registered tax agent can.</p>
+
+  <hr />
+
+  <h3 id="08.10">Interaction between s100A, s99A, and the trust deed</h3>
+
+  <p>The trust deed governs whether a distribution is valid at all. If the trustee exercises discretion in favour of a beneficiary who is not within the class defined by the deed, the distribution is void — there is no present entitlement in the first place. But even where the distribution is deed-valid, s100A can apply to strip the present entitlement that trust law created.</p>
+
+  <p>TRUST-DEED-GOVERNS means the deed clause is always checked first. The s100a-agent requires the deed clause number as a parameter when classifying any distribution. Where the deed clause is unknown, the agent pauses at H3 and requests a deed review before proceeding.</p>
+
+  <pre><code>// s100a-agent — deed authority check (pre-classification)
+input: {
+  trust_id: "wallace-family-trust",
+  distribution_year: "2025-26",
+  proposed_beneficiary: "wallace-no2-trust",
+  deed_clause_authorising_distribution: "UNKNOWN"
+}
+
+action: "PAUSE_AT_H3 — deed clause unknown.
+  Distribution to Wallace No.2 Trust cannot be classified
+  for s100A purposes until deed authority is confirmed.
+  Practitioner must review deed and supply clause reference."
+
+pipeline_status: "HELD — H3 deed review required"
+</code></pre>
+
+  <p>Once deed authority is confirmed, the s100a-agent proceeds with classification. The deed clause reference is recorded in the workpaper. FCT v Bamford [2010] HCA 10 established that the construction of the trust deed determines what constitutes trust income for Division 6 purposes. The deed is not a formality — it is the source of every power the trustee exercises and every entitlement the beneficiary holds.</p>
+
+  <div class="callout tip">
+    <p><strong>Tip:</strong> Build a deed-clause index into the trust-orchestrator's data model for each trust. Map every recurring distribution type — individual beneficiary, corporate beneficiary, discretionary accumulation — to the deed clause that authorises it. The s100a-agent then has clause references on every run without requiring a separate H3 pause. This investment in setup time eliminates a common workflow stall at the most critical point in the annual cycle.</p>
+  </div>
+
+  <h3 id="08.11">What the registered tax agent does at H1</h3>
+
+  <p>The H1 gate in a s100A red zone scenario is not a review step. It is a stop sign. The registered tax agent does not assess the risk, conclude it is manageable, and proceed. The registered tax agent stops, contacts the client, and explains clearly that legal advice from a specialist is required before any distribution resolution is made.</p>
+
+  <p>The sequence at H1 for s100A red zone:</p>
+
+  <ol>
+    <li>Acknowledge the escalation notice from the s100a-agent in the audit-trail-agent log.</li>
+    <li>Notify the client in writing that a red zone classification has been made and that no resolution can proceed without legal advice.</li>
+    <li>Refer the client to a tax solicitor with specialist s100A experience — or, if the practice has in-house legal capacity, engage that adviser formally.</li>
+    <li>Obtain written legal advice that addresses the specific arrangement.</li>
+    <li>Review the legal advice and record a professional judgment decision in the file.</li>
+    <li>If the arrangement is restructured, re-run the s100a-agent on the revised facts before executing any resolution.</li>
+    <li>Clear the H1 gate in the audit-trail-agent log with a reference to the legal advice document.</li>
+  </ol>
+
+  <pre><code>// audit-trail-agent — H1 clearance entry (registered tax agent)
+{
+  "log_id": "AUDIT-2026-WFT-0089",
+  "event": "H1_GATE_CLEARED",
+  "escalation_id": "ESC-2026-WFT-008-RED",
+  "cleared_at": "2026-06-22T14:15:00Z",
+  "cleared_by": "Wei Chen — Registered Tax Agent [TPB ID: XXXXXXX]",
+  "legal_advice_reference": "Wallace Family Trust — s100A Advice
+    — TaxSolicitor LLP — 20 June 2026 — File Ref WFT-2026-001",
+  "decision": "Arrangement restructured. Corporate beneficiary
+    distribution replaced with individual beneficiary distributions
+    on revised facts. s100a-agent re-run — AMBER classification
+    on revised facts. Proceeding to resolution.",
+  "resolution_cleared": TRUE
+}
+</code></pre>
+
+  <p>This log entry is the chain of custody. It records who cleared the gate, when, on what basis, and with what legal advice reference. If the arrangement is ever audited, this entry — and the legal advice document it references — is the registered tax agent's primary protection.</p>
+
+  <div class="callout warning">
+    <p><strong>Warning:</strong> Do not clear an H1 gate on a s100A red zone without written legal advice on file. A telephone conversation with a solicitor is not sufficient. A verbal comfort from a colleague is not sufficient. The requirement is written legal advice from a qualified adviser who has reviewed the specific facts. Anything less exposes both the client and the registered tax agent to consequences that cannot be remedied after the resolution is executed.</p>
+  </div>
+
+  <div class="callout tip">
+    <p><strong>Next:</strong> Chapter 09 covers Part IVA in depth — how the general anti-avoidance provision applies to trust distribution schemes, what the "dominant purpose" test means in practice, and how the Part IVA indicator screen classifies schemes and routes to H1.</p>
+  </div>
+</section>

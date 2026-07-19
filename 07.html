@@ -1,0 +1,507 @@
+<section class="content" id="chapter-07">
+  <h2 class="section-title"><span class="num">07</span> Section 100A — Reimbursement Agreements and PCG 2022/2</h2>
+  <p class="section-en">The statutory elements, the ordinary family dealings exclusion, and the green/amber/red zone framework</p>
+  <p class="section-intro">Section 100A of the Income Tax Assessment Act 1936 is the provision that can strip a beneficiary of present entitlement and expose the trustee to tax at 47 per cent effective rate. It targets arrangements where a distribution is made in connection with a reimbursement agreement — an agreement under which the economic benefit of the distribution flows to someone other than the beneficiary who holds the entitlement. The ATO has invested significant compliance resources in this space since 2022. TR 2022/4 is the interpretive ruling on reimbursement agreements. PCG 2022/2 codifies the green, amber, and red zone framework. TA 2022/1 sets out the Taxpayer Alert. The leading authorities are FCT v Guardian AIT Pty Ltd ATF Australian Investment Trust [2023] FCAFC 3 (s 100A did not apply — ordinary commercial dealings, though Part IVA applied for one year) and B&F Investments Pty Ltd v FCT [2023] FCAFC 89 (the BBlood appeal — s 100A applied to a corporate beneficiary UPE arrangement). This chapter covers each element of the provision, the s100A(8) exclusion, the PCG zone framework, the case law, and the workflow s100a-agent uses to map distributions, assign zones, and trigger the H1 gate for red-zone arrangements. Every zone assignment is deterministic. Every red-zone result triggers mandatory legal advice before any distribution is made or any position is lodged.</p>
+
+  <h3 id="07.1">The three statutory elements</h3>
+  <p>Section 100A(1) renders a beneficiary not presently entitled to a share of trust income where three elements are satisfied. The provision is conjunctive — all three must be present. If any element is absent, s100A does not apply and the ordinary trust taxation rules in Division 6 govern.</p>
+  <p>The three elements are:</p>
+  <ol>
+    <li>The beneficiary is presently entitled to a share of the net income of the trust estate.</li>
+    <li>The present entitlement arose out of a reimbursement agreement — defined in s100A(7) as an agreement where a benefit is to be provided to, or on behalf of, a person other than the beneficiary, and where the agreement was entered into for the purpose, or for purposes that include the purpose, of securing that a taxpayer is not liable to tax, or is liable to less tax than they would otherwise be.</li>
+    <li>The agreement was not entered into in the course of ordinary family or commercial dealings.</li>
+  </ol>
+  <p>The word "agreement" is defined broadly in s100A(13). It includes any agreement, arrangement, or understanding, whether formal or informal, whether express or implied, and whether or not enforceable at law. A handshake understanding between trustees and family members can constitute an agreement. An implicit expectation — never reduced to writing — that a corporate beneficiary's unpaid present entitlement will be used to fund shareholder distributions can constitute an agreement. The breadth of the definition is the source of most of the audit risk in this space.</p>
+  <p>The purpose element in limb two is subjective. It requires the agreement to have been entered into for the purpose, or a purpose, of reducing tax. A mixed-purpose arrangement is still caught if one of the purposes is tax reduction. The purpose is assessed at the time the agreement is entered into, not with the benefit of hindsight. But the ATO's view — reflected in PCG 2022/2 — is that the structure of the arrangement is strong evidence of the purpose that motivated it. A corporate beneficiary that has held a growing UPE for three years, with no apparent commercial reason for non-payment and with the trust's assets used in the interim for private purposes, is an arrangement whose structure speaks loudly about purpose.</p>
+  <p>The "benefit to another" element in limb two requires that the benefit of the distribution is provided to, or expected to be provided to, a person other than the beneficiary. This is not limited to a formal obligation. The provision uses "obligation or expectation" to capture informal arrangements. The trustee does not need to be legally bound to provide the benefit elsewhere. An expectation — however formed — is sufficient.</p>
+
+  <table>
+    <caption><span class="table__number">Table 7.1</span> The three elements of s100A(1) — conjunctive test</caption>
+    <thead>
+      <tr>
+        <th>Element</th>
+        <th>Statutory source</th>
+        <th>What it requires</th>
+        <th>Key risk indicators</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Present entitlement</td>
+        <td>s100A(1), Division 6</td>
+        <td>Beneficiary is presently entitled to trust income under the deed</td>
+        <td>Valid resolution, deed compliance — TRUST-DEED-GOVERNS</td>
+      </tr>
+      <tr>
+        <td>Reimbursement agreement</td>
+        <td>s100A(1), s100A(7), s100A(13)</td>
+        <td>An agreement (formal or informal) where benefit flows to another, with a tax-reduction purpose</td>
+        <td>Corporate beneficiary UPEs, circular flows, benefit retained by controller</td>
+      </tr>
+      <tr>
+        <td>Not ordinary family/commercial dealings</td>
+        <td>s100A(1), s100A(8)</td>
+        <td>The dealing falls outside the s100A(8) exclusion</td>
+        <td>No commercial rationale, distribution made purely to access lower rate</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>TRUST-DEED-GOVERNS: element one is always a deed question before it is a s100A question. If the deed does not authorise the distribution that was resolved, the beneficiary is not presently entitled regardless of s100A. s100a-agent calls trust-orchestrator to verify deed authority for every distribution before applying the three-element test. An unauthorised distribution fails at element one. A deed-authorised distribution then proceeds to elements two and three.</p>
+
+  <h3 id="07.2">The ordinary family dealings exclusion — s100A(8)</h3>
+  <p>Section 100A(8) provides a carve-out. The provision does not apply to an agreement entered into in the course of ordinary family or commercial dealings. The exclusion is the battleground. Every case that reaches litigation or ATO audit turns on whether the arrangement falls within it.</p>
+  <p>The exclusion requires two things: the arrangement must be a "dealing" (not a mere gratuitous arrangement), and it must be "ordinary" — consistent with what would be expected of parties acting in comparable circumstances without the tax motivation. The word "ordinary" is the filter. An arrangement that happens to be within a family does not automatically satisfy the exclusion. The question is whether the arrangement is of a kind that would be entered into between parties dealing at arm's length in similar circumstances, or — in the family context — is the kind of arrangement that is a routine incident of family financial life.</p>
+  <p>The ATO's position, reflected in PCG 2022/2, is that the following features tend toward the exclusion:</p>
+  <ul>
+    <li>The beneficiary is an adult family member who actually works in the family business and receives income broadly commensurate with their contribution.</li>
+    <li>The income credited to the beneficiary is actually used by that beneficiary for their own living expenses, investment, or debt repayment within a reasonable period.</li>
+    <li>There is no expectation — formal or informal — that the distributed amount will be returned to the trust or applied for the benefit of someone other than the beneficiary.</li>
+  </ul>
+  <p>The following features tend against the exclusion:</p>
+  <ul>
+    <li>The benefit of the distribution does not remain with the beneficiary — it flows back to the trust, to the trustee, to a controller, or to a related entity.</li>
+    <li>The beneficiary does not have the practical ability to deal with the income as their own (access is controlled, funds are held by the trustee, UPE accumulates without payment).</li>
+    <li>The economic benefit of the distribution ends up in corporate entities whose shareholders include the controller or connected persons.</li>
+  </ul>
+  <p>The exclusion is not available simply because all parties are family members. The Federal Court in BBlood Enterprises Pty Ltd v FCT [2022] FCA 1112 rejected that reasoning, and the Full Federal Court upheld the rejection in B&F Investments Pty Ltd v FCT [2023] FCAFC 89. The corporate beneficiary in that case was part of a family group structure, but the Court found the arrangement was not in the course of ordinary family dealings because the economic benefit of the entitlement did not remain with the corporate beneficiary — it flowed back to the family group, while the entitlement remained unpaid and accruing.</p>
+
+  <div class="callout tip">
+    <p><strong>My take:</strong> The s100A(8) exclusion is often cited as a get-out that practitioners assume will apply to family arrangements. It will not automatically apply. The question is always whether the economic benefit of the distribution actually stays with the beneficiary who holds the entitlement, or whether it migrates elsewhere. If it migrates, you are in the reimbursement agreement territory regardless of family relationships. Document the flow of funds for every distribution every year. A distribution without a documented application of funds is an amber or red flag from the ATO's perspective and from mine.</p>
+  </div>
+
+  <h3 id="07.3">PCG 2022/2 — green, amber, and red zones</h3>
+  <p>PCG 2022/2 sets out the ATO's compliance approach to s100A from 1 July 2014 onwards (with different treatment for pre-2014 arrangements). The interpretive ruling is TR 2022/4 (the final ruling on reimbursement agreements, 8 December 2022); PCG 2022/2 is the ATO's administration of that view — the two instruments do different work and this book cites them accordingly. The Guideline uses a traffic-light framework to signal where the ATO will and will not apply compliance resources. The zones are the operational vocabulary of s100a-agent. Every distribution schedule s100a-agent processes is mapped against these zones before any position is recommended.</p>
+  <p>The zones do not provide legal protection. A green-zone classification does not mean s100A cannot apply. It means the ATO has stated it will not apply compliance resources to the arrangement in the ordinary course. This matters for practical risk management. It does not matter for legal correctness. The distinction is important: I tell clients that green-zone status is a risk management outcome, not a clean bill of legal health. The underlying transaction must still satisfy the s100A elements — or the exclusion — on the merits.</p>
+
+  <table>
+    <caption><span class="table__number">Table 7.2</span> PCG 2022/2 — green, amber, and red zone indicators (as at June 2026)</caption>
+    <thead>
+      <tr>
+        <th>Zone</th>
+        <th>ATO compliance posture</th>
+        <th>Characteristic arrangement features</th>
+        <th>s100a-agent outcome</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Green</td>
+        <td>ATO unlikely to apply compliance resources</td>
+        <td>Adult beneficiary works in family business; income used for living expenses; no expectation of return; payment made within reasonable period; consistent with s100A(8) exclusion</td>
+        <td>Zone assigned GREEN; no H1 gate; document and retain</td>
+      </tr>
+      <tr>
+        <td>Amber</td>
+        <td>ATO may review; not clearly green or red</td>
+        <td>Arrangements not clearly within the green or red criteria; mixed-purpose; some features of ordinary dealings, some features of tax minimisation</td>
+        <td>Zone assigned AMBER; H3 gate fires; practitioner review required before lodgement</td>
+      </tr>
+      <tr>
+        <td>Red</td>
+        <td>ATO likely to apply compliance resources</td>
+        <td>Corporate beneficiary UPEs not paid or resolved; circular distributions; trust splitting; distributions to low-rate beneficiaries who return funds to controller; arrangements with no commercial rationale</td>
+        <td>Zone assigned RED; H1 gate fires immediately; legal advice mandatory; no distribution to proceed without legal sign-off</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>The red zone deserves particular attention because the H1 gate is not discretionary. When s100a-agent assigns RED, the session must stop. Legal advice is required before any distribution is made, before any tax return is lodged that reflects the distribution, and before any position is communicated to the client as acceptable. The practitioner cannot proceed on the basis that they have considered the risk and concluded it is manageable. Red-zone arrangements require a qualified legal opinion from a tax lawyer or barrister with s100A expertise. This is not a commentary on the practitioner's competence. It is a structural boundary — the consequence of s100A applying (s99A at 47 per cent on the stripped share of net income — and on any other income to which no beneficiary is presently entitled) is too severe to manage without that opinion.</p>
+
+  <p>Green-zone examples in PCG 2022/2 include:</p>
+  <ul>
+    <li>A family trust distributes income to an adult child who works full-time in the family business. The income is paid to that child's bank account and the child uses it to meet their mortgage, living expenses, and personal investment. There is no understanding that the funds will be returned or applied for anyone else's benefit.</li>
+    <li>A trust distributes to a spouse who provides genuine services to the trust's business activities, and the distribution is broadly commensurate with those services.</li>
+    <li>A trust distributes to adult beneficiaries who then lend the funds back to the trust on arm's length terms, with documented loan agreements, interest payments, and repayment schedules.</li>
+  </ul>
+
+  <p>Red-zone examples in PCG 2022/2 include:</p>
+  <ul>
+    <li>Corporate beneficiaries that have accumulated UPEs over multiple years, where the funds have remained in the trust and been used for the trustee's or controller's benefit.</li>
+    <li>Circular flows where the trust distributes to a beneficiary and the funds are reinvested back into the trust structure in the same income year.</li>
+    <li>Distributions to low-rate beneficiaries (including companies taxed at 25 or 30 per cent) where the funds are then applied for the benefit of the individual controller who would otherwise have been taxed at the top marginal rate.</li>
+    <li>Trust splitting arrangements designed to quarantine income streams between related trusts.</li>
+  </ul>
+
+  <div class="callout warning">
+    <p><strong>Red zone — H1 gate mandatory:</strong> When s100a-agent assigns RED to any distribution, the H1 gate fires immediately. No distribution proceeds. No position is lodged. Legal advice from a tax lawyer or barrister is required before any further action. The consequence of s100A applying is assessment of the trustee under s99A at 45 per cent plus 2 per cent Medicare levy — a 47 per cent effective rate on the full trust income that would have been attributed to the beneficiary. That exposure is not managed with good documentation. It is managed with a legal opinion that addresses each of the three elements and the s100A(8) exclusion on the specific facts.</p>
+  </div>
+
+  <h3 id="07.4">TA 2022/1 — the ATO's concern</h3>
+  <p>Taxpayer Alert TA 2022/1 was issued alongside PCG 2022/2 and signals the ATO's active concern about arrangements involving trust distributions that purport to minimise tax through the use of reimbursement agreements. The Alert does not have legal force, but it identifies the class of arrangements that the ATO considers abusive and signals that the ATO intends to review them.</p>
+  <p>TA 2022/1 is relevant to the agent workflow for two reasons. First, it identifies specific red-flag patterns — corporate beneficiary UPEs, distributions to children or spouses without genuine economic transfer, arrangements involving back-to-back loans between the trust and the controller — that s100a-agent is programmed to detect. Second, it confirms that the ATO considers the 2014 commencement date in PCG 2022/2 to be the operative boundary for the compliance program: arrangements from 1 July 2014 are within scope.</p>
+  <p>The Alert also signals audit methodology. The ATO has indicated it will examine the actual flow of funds — not just the trust accounts — and will trace the beneficial use of distributed amounts. An agent processing a distribution must therefore produce an audit trail that shows not only the distribution resolution and the deed authority, but the actual application of the distributed funds. audit-trail-agent is responsible for assembling that evidence and freezing it in the engagement file at the time the distribution is made.</p>
+
+  <table>
+    <caption><span class="table__number">Table 7.3</span> TA 2022/1 — identified risk patterns and s100a-agent detection</caption>
+    <thead>
+      <tr>
+        <th>Risk pattern</th>
+        <th>TA 2022/1 description</th>
+        <th>s100a-agent detection rule</th>
+        <th>Zone assigned</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Corporate beneficiary UPE — unresolved</td>
+        <td>Trust accumulates UPEs owed to corporate beneficiaries; funds remain with trustee; no payment or sub-trust arrangement</td>
+        <td>Flag: corporate_beneficiary AND upe_balance &gt; 0 AND no_payment_or_subtrust</td>
+        <td>RED</td>
+      </tr>
+      <tr>
+        <td>Low-rate distribution with controller benefit</td>
+        <td>Distribution made to low-rate beneficiary; economic benefit migrates to controller at top marginal rate</td>
+        <td>Flag: beneficiary_rate &lt; 30% AND controller_benefit_detected</td>
+        <td>RED</td>
+      </tr>
+      <tr>
+        <td>Circular arrangement</td>
+        <td>Funds distributed and returned to trust in same income year through loans or reinvestment</td>
+        <td>Flag: distribution_to_beneficiary AND inbound_loan_from_same_beneficiary WITHIN_YEAR</td>
+        <td>RED</td>
+      </tr>
+      <tr>
+        <td>Arm's length loan — genuine</td>
+        <td>Beneficiary receives distribution and lends back on documented arm's length terms</td>
+        <td>Flag: loan_agreement_present AND interest_rate_arm_length AND repayment_schedule_documented</td>
+        <td>AMBER → GREEN if fully documented</td>
+      </tr>
+      <tr>
+        <td>Adult beneficiary — works in business</td>
+        <td>Distribution to adult who provides genuine services; funds applied for own benefit</td>
+        <td>Flag: adult_beneficiary AND services_documented AND funds_applied_to_own_account</td>
+        <td>GREEN</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>The detection rules in s100a-agent are deterministic. They are not LLM-derived judgements about whether an arrangement "looks" suspicious. The agent reads the distribution schedule, the beneficiary profile, the UPE ledger, the loan register, and the fund-application records, and applies defined rules to assign a zone. The rules derive from PCG 2022/2 and TA 2022/1 directly. Where a rule produces an AMBER result, trust-orchestrator escalates to a practitioner gate before any further processing. Where a rule produces a RED result, the H1 gate fires immediately and processing stops.</p>
+
+  <h3 id="07.5">The s 100A case law — Guardian AIT and BBlood</h3>
+  <p>Two decisions frame the current s 100A landscape, and they point in opposite directions on the exclusion. Together they show that the elements are fact-specific and that the ordinary-dealings exclusion is the battleground. They must be understood before any corporate beneficiary distribution from a family trust is processed.</p>
+  <p><strong>BBlood Enterprises Pty Ltd v FCT [2022] FCA 1112</strong> (Logan J), upheld on appeal in <strong>B&F Investments Pty Ltd v FCT [2023] FCAFC 89</strong>: s 100A <strong>applied</strong>. A corporate beneficiary was made presently entitled to trust income in successive years. The entitlement was not paid in cash — it accumulated as an unpaid present entitlement while the economic benefit flowed back to the family group. The Court found each element satisfied: the benefit of the distribution migrated from the corporate beneficiary to others; the structure demonstrated a purpose of securing a lower tax liability by interposing a corporate beneficiary; and the arrangement was not entered into in the course of ordinary family or commercial dealings. The corporate beneficiary was treated as not presently entitled, and the trustee was assessed under s 99A.</p>
+  <p><strong>FCT v Guardian AIT Pty Ltd ATF Australian Investment Trust; FCT v Springer [2023] FCAFC 3</strong>: s 100A did <strong>not</strong> apply. The Full Federal Court accepted that the arrangements — distributions to a corporate beneficiary in a succession/retirement context, with genuine commercial rationale — were entered into in the course of ordinary commercial dealings. The exclusion did the work. Note, however, that Part IVA applied for one income year: clearing s 100A does not clear the general anti-avoidance rule. The pair of cases is the operative calibration: similar structures, opposite outcomes, decided on the facts.</p>
+  <p>Alongside the cases sits the ATO suite: <strong>TR 2022/4</strong> (the interpretive ruling on reimbursement agreements — the ruling many commentaries still overlook), <strong>PCG 2022/2</strong> (the zone framework), and <strong>TA 2022/1</strong> (the alert). Read TR 2022/4 for the law as the ATO sees it, PCG 2022/2 for the compliance posture, and the two cases for how the elements behave in litigation.</p>
+  <p>Any arrangement that mirrors the BBlood facts — corporate beneficiary, UPE accumulation, no genuine payment, benefit flowing back to the family group — is a red-zone arrangement under PCG 2022/2 and a BBlood-pattern risk. s100a-agent's corporate-beneficiary detection rules are calibrated directly against the BBlood fact pattern, with Guardian AIT as the counter-example that keeps the exclusion analysis honest.</p>
+
+  <div class="callout tip">
+    <p><strong>My take:</strong> BBlood settled what many practitioners had hoped was an open question. The Court read "benefit to another" and "ordinary family dealings" without any charitable gloss for the family-trust context. The corporate beneficiary pattern — distribute to a company, leave UPE unpaid, use the assets — is squarely within s100A on the BBlood analysis, and Guardian AIT shows the exclusion can still win where the commercial rationale is genuine. I advise clients with historic UPE balances from family trusts into related companies to treat those balances as a live s100A risk until each year's arrangement has been assessed against the three elements. The fact that the ATO did not previously audit the arrangement is not a basis for confidence. The compliance program that PCG 2022/2 describes looks back to 2014.</p>
+  </div>
+
+  <h3 id="07.6">s100a-agent — zone mapping and risk flagging</h3>
+  <p>s100a-agent is the bench's primary instrument for s100A compliance. Its role is to process the annual distribution schedule for each trust, apply the PCG 2022/2 zone mapping rules, flag red and amber distributions, and trigger the appropriate human gate. The agent does not advise. It maps and flags. The practitioner advises. The legal practitioner provides a legal opinion on red-zone arrangements.</p>
+  <p>The agent's inputs are the distribution resolution (from the trust-orchestrator workflow), the beneficiary registry (name, entity type, tax rate, relationship to trustee), the UPE ledger (historic and current-year UPEs per beneficiary), the loan register (any amounts loaned back by beneficiaries), and the fund-application records (where available, evidence of how each beneficiary applied distributed funds). The agent reads all inputs before assigning any zone. A partial-data condition — a missing fund-application record for a prior-year distribution, an undocumented loan arrangement — is itself flagged as amber.</p>
+
+  <pre><code>s100a_inputs = {
+  "trust_name": "Singh Discretionary Trust",
+  "income_year": "2025-26",
+  "distribution_resolution": load_resolution("singh-dt-2026"),
+  "beneficiary_registry": load_registry("singh-dt"),
+  "upe_ledger": load_upe_ledger("singh-dt"),
+  "loan_register": load_loan_register("singh-dt"),
+  "fund_application_records": load_fund_application("singh-dt", year="2025-26")
+}</code></pre>
+
+  <pre><code># s100a-agent zone-mapping engine — deterministic rules, no LLM inference
+def assign_zone(beneficiary, distribution, context):
+    # Element 1: deed authority — TRUST-DEED-GOVERNS
+    if not context["deed_authority_confirmed"]:
+        return "BLOCK", "Deed authority not confirmed — trust-orchestrator must verify first"
+
+    # Corporate beneficiary UPE pattern — BBlood [2022] FCA 1112 / [2023] FCAFC 89
+    if beneficiary["entity_type"] == "company":
+        upe = context["upe_ledger"].get(beneficiary["id"], 0)
+        if upe > 0 and not context["subtrust_or_payment_confirmed"]:
+            return "RED", "Corporate beneficiary UPE unresolved — BBlood pattern"
+
+    # Circular arrangement — TA 2022/1
+    inbound_loan = context["loan_register"].get(beneficiary["id"], {}).get("inbound_this_year", 0)
+    if inbound_loan >= distribution["amount"] * 0.8:
+        return "RED", "Circular arrangement — distribution substantially returned as loan TA 2022/1"
+
+    # Controller benefit — low-rate beneficiary
+    if beneficiary["marginal_rate"] &lt; 0.30:
+        if context["controller_benefit_indicators"] > 0:
+            return "RED", "Low-rate beneficiary with controller benefit indicators"
+
+    # Fund application undocumented — amber
+    fund_app = context["fund_application_records"].get(beneficiary["id"])
+    if fund_app is None:
+        return "AMBER", "Fund application not documented — practitioner review required"
+
+    # Adult beneficiary working in business — green indicators
+    if beneficiary["adult"] and beneficiary["works_in_business"]:
+        if fund_app.get("applied_to_own_account"):
+            return "GREEN", "Adult beneficiary working in family business — PCG 2022/2 green indicator"
+
+    return "AMBER", "Not clearly green — practitioner must assess s100A(8) exclusion"</code></pre>
+
+  <pre><code># H1 gate — fires when any distribution is assigned RED
+def process_zone_result(zone, reason, distribution_id, trust_name):
+    audit_trail_agent.record(distribution_id, zone, reason)
+
+    if zone == "RED":
+        # H1 gate — mandatory legal advice, session stops
+        raise H1Gate(
+            message=f"RED zone: {reason}",
+            distribution_id=distribution_id,
+            trust=trust_name,
+            instruction="Legal advice required before any distribution or lodgement. "
+                        "Do not proceed. Engage tax lawyer or barrister with s100A expertise."
+        )
+
+    if zone == "AMBER":
+        # H3 gate — practitioner review before lodgement
+        trust_orchestrator.escalate(
+            level="H3",
+            distribution_id=distribution_id,
+            reason=reason
+        )
+        return "AMBER — escalated to H3 practitioner review"
+
+    return f"GREEN — {reason}"</code></pre>
+
+  <p>The audit-trail-agent role is to freeze the zone assignment, the supporting evidence, and the gate outcome in the engagement file at the time of the distribution. The audit trail must be contemporaneous — assembled at the time the distribution is resolved, not reconstructed later. A contemporaneous record shows what the agent found, what zone was assigned, why, and what happened next. If a distribution is later audited, the contemporaneous record is the foundation of the client's position. Reconstructed records are not.</p>
+
+  <pre><code># audit-trail-agent — contemporaneous record at distribution date
+audit_trail_agent.freeze({
+  "engagement": "singh-dt-fy2026",
+  "timestamp": iso8601_now(),
+  "distribution_id": distribution["id"],
+  "beneficiary": beneficiary["name"],
+  "amount": distribution["amount"],
+  "zone": zone,
+  "zone_reason": reason,
+  "deed_authority": context["deed_authority_ref"],
+  "upe_balance_at_date": context["upe_ledger"].get(beneficiary["id"], 0),
+  "fund_application_evidence": fund_app,
+  "gate_fired": gate_outcome,
+  "legal_advice_required": (zone == "RED")
+})</code></pre>
+
+  <hr/>
+
+  <p><strong>Example 7.1 — assumed-fact illustration.</strong> Robert is an adult beneficiary of the Singh Discretionary Trust. He works full-time in the family's retail business, which trades through the trust. For the 2025-26 income year, the trustee resolves to distribute $85,000 to Robert. Robert's bank statements for the year show the distributed amount was credited to his personal account and applied progressively to his mortgage repayments and living expenses. There is no understanding — formal or informal — that any amount will be returned to the trust or applied for anyone else's benefit. The deed authorises a discretionary distribution to Robert as a listed beneficiary. trust-orchestrator confirms deed authority.</p>
+  <p>s100a-agent processes the distribution. Robert is an adult, works in the business, and fund application is documented. The agent applies the green-zone indicators from PCG 2022/2. Zone assigned: GREEN. No H1 or H3 gate fires. audit-trail-agent freezes the green-zone record, the deed authority reference, and the fund-application evidence. The distribution proceeds to lodgement.</p>
+  <pre><code># Example 7.1 — s100a-agent call
+result = s100a_agent.assess(
+  trust="Singh Discretionary Trust",
+  income_year="2025-26",
+  beneficiary_id="robert",
+  distribution_amount=85000
+)
+# Zone: GREEN
+# Reason: "Adult beneficiary working in family business — PCG 2022/2 green indicator"
+# Gate: None
+# audit_trail_agent.freeze() called — record frozen</code></pre>
+  <p><strong>What this illustrates:</strong> The green-zone outcome requires positive evidence — deed authority, adult beneficiary with genuine business involvement, and documented fund application. Absence of any one element would push the result to amber. The agent produces the zone deterministically from the evidence assembled; the practitioner does not need to assess s100A(8) independently on these facts, but retains responsibility for the distribution advice.</p>
+
+  <hr/>
+
+  <p><strong>Example 7.2 — assumed-fact illustration.</strong> Priya is a beneficiary of the Singh Discretionary Trust. She is a non-resident for tax purposes for the 2025-26 income year — as a non-resident she holds no Australian marginal rate; a non-resident individual is taxed at 30% from the first dollar (and the trustee is assessed under s 98). The trustee resolves to distribute $120,000 to Priya. s100a-agent checks the beneficiary registry: non-resident — the non-resident flag itself triggers a controller-benefit check. The loan register shows no inbound loan from Priya. The fund-application record shows the funds were transferred to Priya's overseas account. The controller-benefit indicator count is 0 — there is no evidence that the economic benefit migrated to a controller. The UPE ledger shows no outstanding balance for Priya.</p>
+  <p>Zone assigned: AMBER. Reason: non-resident beneficiary — controller benefit check passed but non-resident distributions require practitioner assessment of s100A(8) exclusion on specific facts. trust-orchestrator escalates to H3 gate. Practitioner must review and document their s100A conclusion before lodgement. No legal advice is mandatory on these facts, but the practitioner's file must contain the assessment.</p>
+  <pre><code># Example 7.2 — s100a-agent call with AMBER result
+result = s100a_agent.assess(
+  trust="Singh Discretionary Trust",
+  income_year="2025-26",
+  beneficiary_id="priya",
+  distribution_amount=120000
+)
+# Zone: AMBER
+# Reason: "Non-resident beneficiary — non-resident flag triggers review; no controller benefit detected;
+#          practitioner must assess s100A(8) exclusion on specific facts"
+# Gate: H3 — trust_orchestrator.escalate(level="H3")</code></pre>
+  <p><strong>What this illustrates:</strong> Amber is not a clearance. It is a pause. The agent escalates to a practitioner gate because the facts do not clearly resolve the s100A(8) exclusion question. The practitioner documents their assessment. If the assessment concludes the exclusion applies, the distribution proceeds. If not, the practitioner engages legal advice. The agent's amber output is the trigger for that process — not the conclusion of it.</p>
+
+  <hr/>
+
+  <p><strong>Example 7.3 — assumed-fact illustration.</strong> David is the sole director and shareholder of Davidco Pty Ltd (Davidco), which is a beneficiary of the Singh Discretionary Trust. For the 2025-26 income year, the trustee resolves to distribute $200,000 to Davidco. Davidco is taxed at the base rate of 25 per cent. The UPE ledger shows Davidco has accumulated UPEs from the trust totalling $480,000 across the 2022-23, 2023-24, and 2024-25 income years. None of those UPEs have been paid. No sub-trust arrangement has been established. David is the sole shareholder of Davidco and has been drawing distributions from Davidco at his personal marginal rate of 47 per cent, effectively accessing the trust income through the company at a blended rate well below 47 per cent.</p>
+  <p>s100a-agent processes the distribution. Corporate beneficiary detected. UPE ledger shows $480,000 historic balance unresolved. No sub-trust or payment confirmed. Agent applies the BBlood pattern rule: corporate beneficiary, UPE unresolved, shareholder benefit. Zone assigned: RED. H1 gate fires immediately. Session stops. trust-orchestrator notifies the responsible practitioner that legal advice is required. audit-trail-agent freezes the red-zone record, the UPE ledger at the date of assessment, and the H1 gate outcome. No distribution proceeds.</p>
+  <pre><code># Example 7.3 — RED zone, H1 gate fires
+try:
+    result = s100a_agent.assess(
+        trust="Singh Discretionary Trust",
+        income_year="2025-26",
+        beneficiary_id="davidco",
+        distribution_amount=200000
+    )
+except H1Gate as e:
+    # RED zone — processing halted
+    print(e.message)
+    # "RED zone: Corporate beneficiary UPE unresolved — BBlood pattern"
+    # "Legal advice required before any distribution or lodgement."
+    # audit_trail_agent.freeze() called — RED record frozen
+    notify_practitioner(
+        level="H1",
+        trust="Singh Discretionary Trust",
+        distribution_id="davidco-2026",
+        instruction="Engage tax lawyer or barrister. Do not lodge return "
+                    "reflecting this distribution without legal sign-off."
+    )</code></pre>
+  <p><strong>What this illustrates:</strong> The BBlood pattern triggers the H1 gate automatically. The practitioner does not exercise discretion about whether the risk is "manageable." The gate fires, the session stops, and the engagement cannot proceed on this distribution without legal advice. This is the correct structural response to a red-zone arrangement: deterministic detection, immediate escalation, mandatory legal sign-off. The three historic UPE years are also a separate s100A question for each of those years — the current-year assessment does not close off the prior years.</p>
+
+  <hr/>
+
+  <p><strong>Example 7.4 — assumed-fact illustration.</strong> Nathan is an adult beneficiary of the Singh Discretionary Trust. For the 2025-26 income year, the trustee resolves to distribute $60,000 to Nathan. Nathan does not work in the family business. The fund-application record for Nathan shows that $55,000 of the distributed amount was lent back to the trust in the same income year under an undocumented verbal arrangement. No interest has been charged. No repayment schedule exists. The loan register records the inbound amount.</p>
+  <p>s100a-agent processes the distribution. The circular-arrangement check fires: inbound loan of $55,000 from Nathan in the same year against a distribution of $60,000 — 91.7 per cent of the distribution returned. The agent applies the TA 2022/1 circular-arrangement rule. Zone assigned: RED. H1 gate fires. The arrangement does not satisfy the arm's length loan criteria that can support a green-zone outcome — there is no documented loan agreement, no interest rate, and no repayment schedule. audit-trail-agent freezes the record.</p>
+  <pre><code># Example 7.4 — circular arrangement, RED zone
+result = s100a_agent.assess(
+    trust="Singh Discretionary Trust",
+    income_year="2025-26",
+    beneficiary_id="nathan",
+    distribution_amount=60000
+)
+# Circular arrangement check:
+#   distribution = $60,000
+#   inbound_loan_this_year = $55,000 (91.7% of distribution)
+#   loan_documented = False
+#   interest_arm_length = False
+# Zone: RED
+# Reason: "Circular arrangement — distribution substantially returned as loan TA 2022/1"
+# Gate: H1 — fires immediately
+# audit_trail_agent.freeze() called</code></pre>
+  <p><strong>What this illustrates:</strong> The distinction between a genuine arm's length loan (which can support a green-zone outcome under PCG 2022/2) and a circular arrangement (which is red) is not a matter of how the parties characterise the transaction. It is a matter of whether there is a documented arm's length agreement with interest and repayment terms. An undocumented verbal arrangement returning 91 per cent of the distribution in the same year is a textbook circular arrangement under TA 2022/1. Legal advice is required before any step is taken.</p>
+
+  <hr/>
+
+  <h3 id="07.7">Consequence of s100A applying — s99A and the 47 per cent effective rate</h3>
+  <p>Where s100A applies, the operative consequence is in s100A(1): the beneficiary is treated as if they were never presently entitled to the relevant share of trust income. The entitlement is stripped. Division 6 then operates on the basis that the income in question is not attributed to any beneficiary. The income falls to be assessed in the hands of the trustee under s99A.</p>
+  <p>Section 99A imposes tax on the trustee at the rate applicable to individuals at the top marginal rate — 45 per cent as at June 2026 — plus the 2 per cent Medicare levy, producing an effective rate of 47 per cent. The tax is assessed on the amount that would have been included in the beneficiary's assessable income but for s100A. It is not limited to the distributed amount. It applies to the full share of net income of the trust estate to which the beneficiary was presently entitled before s100A stripped that entitlement.</p>
+  <p>The distribution-engine computes the s99A exposure when s100A is flagged. The computation is straightforward: the share of net income that would have been attributed to the affected beneficiary is identified, and 47 per cent is applied to that amount. The resulting liability is the trustee's exposure if the Commissioner exercises the discretion to assess under s99A. The engine does not determine whether the Commissioner will or will not exercise that discretion — that is a legal and factual question that depends on the conduct of the examination and any objection process. The engine quantifies the exposure so the practitioner and the client understand what is at risk.</p>
+
+  <table>
+    <caption><span class="table__number">Table 7.4</span> s99A exposure computation — distribution-engine output (as at June 2026)</caption>
+    <thead>
+      <tr>
+        <th>Input</th>
+        <th>Source</th>
+        <th>Example value</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Net income of trust estate</td>
+        <td>s97 calculation — distribution-engine</td>
+        <td>$400,000</td>
+      </tr>
+      <tr>
+        <td>Beneficiary's share of net income (pre-s100A)</td>
+        <td>Distribution resolution, engine attribution</td>
+        <td>$200,000 (50%)</td>
+      </tr>
+      <tr>
+        <td>s100A applied — entitlement stripped</td>
+        <td>s100a-agent RED zone output</td>
+        <td>$200,000 removed from beneficiary</td>
+      </tr>
+      <tr>
+        <td>s99A rate (as at June 2026)</td>
+        <td>Engine — 45% + 2% Medicare levy</td>
+        <td>47%</td>
+      </tr>
+      <tr>
+        <td>s99A tax payable on stripped amount</td>
+        <td>Distribution-engine computation</td>
+        <td>$94,000</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <pre><code># distribution-engine — s99A exposure computation when s100A applies
+def compute_s99a_exposure(trust_net_income, beneficiary_share_fraction, zone):
+    if zone != "RED":
+        return None  # s99A only computed for RED-zone distributions
+
+    beneficiary_share = trust_net_income * beneficiary_share_fraction
+
+    # s99A rate as at June 2026: 45% top marginal + 2% Medicare levy
+    S99A_RATE = 0.45 + 0.02  # = 0.47
+
+    s99a_tax = round(beneficiary_share * S99A_RATE, 2)
+
+    return {
+        "beneficiary_share": beneficiary_share,
+        "s99a_rate": S99A_RATE,
+        "s99a_tax_exposure": s99a_tax,
+        "note": "Trustee assessed if Commissioner applies s99A. "
+                "Legal advice required. Do not treat as certain outcome without opinion."
+    }
+
+# Singh Discretionary Trust — Davidco distribution (Example 7.3)
+exposure = compute_s99a_exposure(
+    trust_net_income=400000,
+    beneficiary_share_fraction=0.50,
+    zone="RED"
+)
+# exposure["s99a_tax_exposure"] = $94,000</code></pre>
+
+  <p>The s99A figure is an exposure quantification, not a liability confirmation. The Commissioner must exercise the discretion to assess under s99A. Objection rights exist. The outcome of an examination is not deterministic. What the engine provides is the number the client and the lawyer need to frame the risk discussion: if s100A applies and the Commissioner assesses, the trustee will owe $X. That is the number that determines whether settlement, litigation, or voluntary disclosure makes commercial sense.</p>
+
+  <div class="callout tip">
+    <p><strong>My take:</strong> The 47 per cent effective rate on a stripped distribution is not a penalty — it is the structural consequence of the provision. It applies to the full amount that would have been included in the beneficiary's assessable income, not to a smaller base. On a $200,000 distribution, the exposure is $94,000 in additional tax. That is the number that makes clients pay attention. I present the s99A computation at the point the red zone is flagged, before any distribution is made, so the client understands what is at risk. Then I explain that the only path forward is a legal opinion that addresses the three elements and the s100A(8) exclusion on the specific facts. Documentation alone cannot manage a red-zone risk. Legal advice can.</p>
+  </div>
+
+  <h3 id="07.8">Workflow — the full s100A compliance pipeline</h3>
+  <p>The complete s100A compliance pipeline runs at the time of distribution resolution, not at lodgement. Waiting until lodgement to assess s100A risk is too late — the resolution has already been made, the UPEs are already on the ledger, and correcting a resolved distribution is a deed question as much as a tax question. The pipeline runs when the distribution minutes are being prepared, so the practitioner knows the zone before the resolution is signed.</p>
+
+  <pre><code># Full s100A pipeline — runs at distribution resolution time
+pipeline_result = trust_orchestrator.run_s100a_pipeline(
+    trust="Singh Discretionary Trust",
+    income_year="2025-26",
+    proposed_resolutions=[
+        {"beneficiary": "robert",  "amount": 85000},
+        {"beneficiary": "priya",   "amount": 120000},
+        {"beneficiary": "davidco", "amount": 200000},
+        {"beneficiary": "nathan",  "amount": 60000}
+    ]
+)
+
+# Pipeline steps:
+# 1. trust-orchestrator: verify deed authority for each proposed distribution
+# 2. s100a-agent: assign zone for each distribution — deterministic rules
+# 3. distribution-engine: compute s99A exposure for any RED-zone distributions
+# 4. audit-trail-agent: freeze contemporaneous record for each distribution
+# 5. Gate outcomes:
+#    robert  → GREEN  → no gate
+#    priya   → AMBER  → H3 practitioner review
+#    davidco → RED    → H1 gate — HALT — legal advice required
+#    nathan  → RED    → H1 gate — HALT — legal advice required</code></pre>
+
+  <p>The pipeline result for the Singh Discretionary Trust in the example above is: two red-zone distributions (Davidco and Nathan) halt the entire resolution process. The trustee cannot resolve distributions to any beneficiary until the red-zone positions are resolved — because a partial resolution that proceeds while red-zone issues are outstanding creates a record inconsistency that will be difficult to explain in any subsequent examination. trust-orchestrator coordinates the halt and escalation across all distributions simultaneously.</p>
+  <p>The green and amber distributions (Robert and Priya) are not yet approved for execution. They wait in the pipeline queue pending resolution of the red-zone positions. Once the legal advice on Davidco and Nathan has been obtained and the red-zone positions have been addressed — whether by restructuring the proposed distributions, abandoning the Davidco and Nathan distributions, or proceeding on advice — the pipeline resumes for the remaining distributions. The halt is structural. It is not the practitioner's discretion to release it.</p>
+
+  <pre><code># trust-orchestrator — pipeline halt on RED zone
+def coordinate_distribution_pipeline(results):
+    red_zones = [r for r in results if r["zone"] == "RED"]
+
+    if red_zones:
+        # Halt all distributions — do not partial-process
+        for r in results:
+            r["status"] = "HELD — awaiting resolution of RED zone distributions"
+
+        notify_practitioner(
+            level="H1",
+            message=f"{len(red_zones)} RED-zone distribution(s) detected. "
+                    "All distributions for this trust are held pending legal advice. "
+                    "Do not execute any distribution resolution until RED-zone "
+                    "positions are resolved.",
+            red_zone_items=red_zones
+        )
+        return "PIPELINE_HALTED"
+
+    # Process amber gates
+    amber_zones = [r for r in results if r["zone"] == "AMBER"]
+    for r in amber_zones:
+        trust_orchestrator.escalate(level="H3", item=r)
+
+    return "PIPELINE_ACTIVE — amber items escalated, green items cleared"</code></pre>
+
+  <p>The pipeline discipline ensures that the distribution resolution minutes, when signed, reflect a set of distributions that have been assessed against s100A and cleared (or have a legal opinion supporting them). The minutes are not merely a record of what the trustee resolved. They are — when the pipeline is run correctly — a record of a decision that was made with the benefit of the zone assessment, the s99A exposure computation, and where required, a legal opinion. That is the standard of compliance that a registered tax agent advising on trust distributions should maintain in the current environment.</p>
+
+  <div class="callout tip">
+    <p><strong>My take:</strong> The pipeline runs before the minutes are signed. Not after. Not at lodgement. Before. That sequencing is the single most important operational decision in the s100A compliance workflow. Every engagement I have reviewed where s100A risk was not identified early enough had the same characteristic: the distribution decision was made — often informally, in a phone call between the trustee and the accountant — and the s100A assessment came later, if at all. By then the resolution had been made, the UPE was on the books, and correcting it required a deed amendment, a new resolution, and potentially an amended return. Run the pipeline before the minutes are signed. Document the zone for every distribution. Freeze the audit trail at the time. That is the standard. Anything less is a gap that an ATO examination will find.</p>
+  </div>
+
+  <div class="callout tip"><p><strong>Next:</strong> Chapter 08 walks the PCG 2022/2 red zone in detail — the red-zone scenarios (trust splitting, circular distributions, corporate beneficiary UPEs, low-rate distributions with controller benefit), the s99A exposure computation, the escalation pipeline, and the H1 gate that halts all distributions when RED is assigned.</p></div>
+</section>

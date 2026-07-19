@@ -1,0 +1,548 @@
+<section class="content" id="chapter-04">
+  <h2 class="section-title"><span class="num">04</span> CGT Streaming — Subdiv 115-C and the Streaming Election</h2>
+  <p class="section-en">Proportionate vs streaming, the streaming election, character flow-through, and the streaming-agent</p>
+  <p class="section-intro">The CGT discount that flows through a trust is not free. Stream it to a beneficiary and the discount character flows through with it — the beneficiary re-grosses the gain under s 115-215(3) and applies their own discount eligibility. Do nothing and the proportionate method applies by default, spreading the discount across all beneficiaries whether that serves them or not. Neither path is neutral. The streaming-agent maps the income-type composition against the beneficiary list, checks the deed's streaming power clause, and calls the distribution-engine for the character-flow calculation. The figure the engine produces belongs to the engine. The registered tax agent reads the output, checks the streaming schedule against the resolution, and signs off at H1 before lodgement.</p>
+
+  <h3 id="04.1">Proportionate method — the default</h3>
+
+  <p>Where no streaming election is in place, the proportionate method applies. It is the legislative default under Division 6E and Subdivision 115-C for years in which the trustee does not make a valid streaming election covering the relevant income type.</p>
+
+  <p>Under the proportionate method, each beneficiary's share of the trust's net income is calculated as their proportionate share of the distributable income. Every income type — ordinary income, discounted capital gains, non-discounted capital gains, franked dividends — flows to each beneficiary in the same proportion as their overall entitlement.</p>
+
+  <p>If Angela is entitled to 40% of the Wallace Family Trust's distributable income, she receives 40% of the ordinary income, 40% of the discounted capital gains, 40% of the non-discounted capital gains. The trustee has no mechanism to direct capital gains to Angela and ordinary income to David. That discretion requires a streaming election.</p>
+
+  <p>The proportionate method imposes a calculation burden of its own. The distribution-engine must establish the proportion for each beneficiary, classify each item of income into its correct income type, and produce the per-beneficiary, per-income-type breakdown. It is deterministic: the same inputs produce the same output every time. The engine owns that figure.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Income type</th>
+        <th>Proportionate share (Angela 40%)</th>
+        <th>Proportionate share (David 35%)</th>
+        <th>Proportionate share (Mei 25%)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Ordinary income</td>
+        <td>40%</td>
+        <td>35%</td>
+        <td>25%</td>
+      </tr>
+      <tr>
+        <td>Discounted capital gain (gross)</td>
+        <td>40%</td>
+        <td>35%</td>
+        <td>25%</td>
+      </tr>
+      <tr>
+        <td>Non-discounted capital gain</td>
+        <td>40%</td>
+        <td>35%</td>
+        <td>25%</td>
+      </tr>
+      <tr>
+        <td>Franked dividend</td>
+        <td>40%</td>
+        <td>35%</td>
+        <td>25%</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>The proportionate method produces one distribution resolution covering all income types. No streaming schedule is required. It is administratively simpler — but it forfeits the trustee's ability to target the CGT discount at beneficiaries who can use it most effectively.</p>
+
+  <div class="callout">
+    <p><strong>My take:</strong> I see the proportionate method treated as a harmless default — a fallback that costs nothing. That reading is wrong. If the trust has significant discounted capital gains and the beneficiaries have materially different marginal rates, the proportionate method can destroy value that a streaming election would have preserved. The decision should be made in advance, with numbers, not on 28 June when the resolution is half-drafted.</p>
+  </div>
+
+  <h3 id="04.2">Streaming election — deed power required</h3>
+
+  <p>A streaming election is a specific resolution or schedule in which the trustee elects to stream a particular income type to one or more named beneficiaries. It is not a vague statement about intentions. It must be precise, deed-anchored, and in place before the income year closes.</p>
+
+  <p>The legislative framework for CGT streaming is in Division 6E and Subdivision 115-C of ITAA 1997. The provisions contemplate that a trustee may make a choice — the streaming election — to specifically direct discounted capital gains and the associated CGT discount to particular beneficiaries. Where that election is made correctly, Subdivision 115-C governs how the discount character flows through to the beneficiary and how the beneficiary re-grosses the gain under s 115-215(3).</p>
+
+  <p>Three things must be true before the streaming-agent can proceed:</p>
+
+  <p>First, the trust deed must confer streaming power. This is a deed clause — typically expressed as a power to resolve that specific items of income or gain are to be treated as the entitlement of a specific beneficiary. Read the deed. A deed that is silent on streaming does not confer streaming power by implication. The streaming-agent treats a missing deed clause as a hard stop at H3.</p>
+
+  <p>Second, the streaming election must be documented as a formal resolution or a schedule attached to the distribution resolution. It must name the beneficiary, identify the income type being streamed, and cite the deed clause that authorises the power. A resolution that says "we stream the capital gain to Angela" without the deed clause reference is incomplete.</p>
+
+  <p>Third, the election must be in place by the distribution resolution deadline — generally 30 June of the income year. Present entitlement must exist by year-end (s 97 ITAA 1936) and resolutions cannot be backdated. A streaming schedule executed on 5 July purporting to cover the prior year is invalid. Verify the current ATO position before relying on this.</p>
+
+  <pre><code>streaming-agent check: streaming_election_prerequisites
+  trust_name: "Wallace Family Trust"
+  deed_clause: "clause 12.3(b) — streaming power"
+  income_year: "FY2026"
+  checks:
+    - deed_streaming_power: PRESENT (clause 12.3(b))
+    - election_documented: PENDING
+    - resolution_deadline: "30 June 2026"
+    - beneficiary_named: "Angela Chen"
+    - income_type: "discounted_capital_gain"
+  status: AMBER — election documentation required before 30 June 2026
+  gate: H3 — practitioner review of streaming schedule before execution</code></pre>
+
+  <div class="callout warning">
+    <p><strong>Warning:</strong> A deed without a streaming power clause means the trustee has no authority to make a streaming election. The streaming-agent will pause at H3 and request a deed review. Do not attempt to document a streaming election without confirming the deed clause exists. Where the deed is silent, the proportionate method is the only available path. Seek legal advice before concluding the deed cannot be amended.</p>
+  </div>
+
+  <h3 id="04.3">Subdiv 115-C — how the CGT discount flows through</h3>
+
+  <p>When a trust makes a capital gain on an asset held for more than 12 months, the 50% CGT discount is available to the trust — as at June 2026, for assets held by a trustee on behalf of individual beneficiaries, the discount is 50%. Verify this rate against the ATO's current guidance before relying on it.</p>
+
+  <p>The mechanics work in two layers. At the trust level, the trustee calculates the gross capital gain, applies available cost-base reductions and capital losses, and arrives at a net capital gain. If the asset was held 12 months or more, the 50% discount is potentially available. That discount does not reduce the trust's net income directly — it flows to the beneficiary who is assessed on the discounted gain.</p>
+
+  <p>Subdivision 115-C operates at the beneficiary level. Where a streaming election is in place covering the discounted capital gain, the provision determines:</p>
+
+  <p>First, the amount of the discount capital gain that is attributed to the beneficiary — the beneficiary's "share" of the trust's discount capital gain, reduced by any capital losses applied at the trust level.</p>
+
+  <p>Second, the beneficiary's "adjusted Division 6E percentage" — their share of the trust's net financial benefit from the capital gain, adjusted for the distribution of different income types.</p>
+
+  <p>Third — and this is the part most practitioners get wrong — the beneficiary-level re-grossing. Section 115-215(3) ITAA 1997 treats the beneficiary as making an extra capital gain of double their attributed share of the trust's discount capital gain. The beneficiary then applies their own capital losses and their own discount eligibility against that extra capital gain — an individual re-discounts at 50%, a complying superannuation fund at 33⅓%, a company not at all. The streamed discount does not reduce the beneficiary's cost base in any trust interest: the general 50% CGT discount component is excluded from the CGT event E4 non-assessable part (ss 104-70/104-71), so no cost-base reduction and no deferred gain arises on that component.</p>
+
+  <div class="callout warning">
+    <p><strong>Law status (as at June 2026):</strong> The 50% CGT discount is current law. The 2026 Budget (13 May 2026) proposes abolishing it — CPI cost-base indexation instead — from a proposed 1 July 2027 start. Status: PROPOSED / NOT LAW — no draft legislation as at June 2026. Every figure in this chapter uses current law. For sell-before/after scenario modelling see platform case <code>cgt-timing-50pct-discount-abolition</code> and knowledge module <code>rules/tax/proposed-cgt-discount-abolition.md</code>.</p>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Concept</th>
+        <th>Where it lives</th>
+        <th>Who computes it</th>
+        <th>Verify as at</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>CGT discount rate (individual)</td>
+        <td>Subdiv 115-B ITAA 1997</td>
+        <td>distribution-engine</td>
+        <td>June 2026</td>
+      </tr>
+      <tr>
+        <td>Trust net capital gain</td>
+        <td>s102-5 ITAA 1997</td>
+        <td>distribution-engine</td>
+        <td>June 2026</td>
+      </tr>
+      <tr>
+        <td>Beneficiary's share of discount gain</td>
+        <td>s 115-215 ITAA 1997</td>
+        <td>distribution-engine</td>
+        <td>June 2026</td>
+      </tr>
+      <tr>
+        <td>Beneficiary re-grossed extra capital gain</td>
+        <td>s 115-215(3) ITAA 1997</td>
+        <td>distribution-engine</td>
+        <td>June 2026</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>The distribution-engine owns every figure in that table. The streaming-agent never performs the computation. It routes the inputs to the engine and reads back the output. That separation — deterministic computation in the engine, classification and routing in the agent — is the spine of the whole system.</p>
+
+  <h3 id="04.4">Beneficiary-level re-grossing — the engine's calculation</h3>
+
+  <p>The streamed CGT discount is not taxed to the beneficiary as a pre-discounted amount, and it does not reduce any cost base. Section 115-215(3) ITAA 1997 treats the beneficiary as making an extra capital gain of double their share of the trust's discount capital gain — the gain is re-grossed in the beneficiary's hands. The beneficiary then applies their own capital losses against that gain, and their own discount eligibility. The concession the trustee claimed is effectively re-tested at the beneficiary level.</p>
+
+  <p>A cost-base reduction can still arise from trust distributions — but only under CGT event E4 (ss 104-70/104-71 ITAA 1997), and only for other non-assessable components: tax-deferred amounts (for example, building-allowance-sheltered distributions) and small business 50% active-asset reduction amounts. The general 50% CGT discount component has been excluded from the E4 non-assessable part since the Taxation Laws Amendment (No. 5) 2001 — a payment of a CGT discount amount does not reduce the beneficiary's cost base and does not produce a capital gain when the cost base is exhausted. The "floor at zero → capital gain" rule in s 104-71 applies to genuine E4 amounts only. As at June 2026, verify the exact operative provisions against the current consolidated Act before relying on this.</p>
+
+  <p>The distribution-engine receives four inputs to perform the beneficiary-level character-flow calculation:</p>
+
+  <p>The gross discount capital gain — the capital gain before the 50% discount is applied.</p>
+  <p>The capital losses applied at the trust level against that gain — reducing the gross gain before the discount is calculated.</p>
+  <p>The beneficiary's streaming percentage — the proportion of the discounted gain the trustee has elected to stream to that beneficiary.</p>
+  <p>The beneficiary's own position — entity type, carried-forward capital losses, and discount eligibility — required to compute their assessable amount.</p>
+
+  <pre><code>engine: distribution-engine
+method: s115_215_character_flow
+inputs:
+  gross_discount_capital_gain: 200000
+  trust_capital_losses_applied: 20000
+  net_gain_before_discount: 180000
+  cgt_discount_rate: 0.50
+  discount_amount: 90000
+  streaming_percentage_angela: 1.00
+  angela_attributed_share: 90000
+  angela_entity_type: individual
+  angela_own_capital_losses: 0
+output:
+  s115_215_3_extra_capital_gain: 180000   # attributed share re-grossed (× 2)
+  angela_own_discount_applied: 0.50
+  angela_assessable_net_gain: 90000
+  cost_base_reduction: NIL — CGT discount component excluded from CGT event E4 (ss 104-70/104-71)
+  engine: distribution-engine
+  citation: "s 115-215(3) ITAA 1997; ss 104-70/104-71 (E4 exclusion)"
+  as_at: "June 2026"
+  noOverride: true
+  flag: "Verify against current consolidated Act before relying"</code></pre>
+
+  <p>The engine owns the figure. $180,000 is the re-grossed extra capital gain under s 115-215(3); $90,000 is Angela's assessable net gain after her own 50% discount. Those numbers belong to the engine's output envelope, not to any agent's reasoning.</p>
+
+  <p>The E4 cost-base floor remains a live boundary condition — but only for genuine E4 non-assessable amounts. If accumulated tax-deferred or small-business reduction amounts across multiple years exceed the beneficiary's cost base in the interest, the excess does not create a negative cost base — it becomes a capital gain in that income year (s 104-71). The engine must apply this floor to E4 amounts. It never applies it to the CGT discount component, which is excluded from E4. Where the engine detects a cost base approaching zero on E4 amounts, it flags the condition at H3 for practitioner review before any further distributions of that character are made.</p>
+
+  <div class="callout">
+    <p><strong>My take:</strong> The beneficiary-level re-grossing is the most consistently under-documented aspect of CGT streaming. I have seen streaming schedules executed correctly — deed clause cited, beneficiary named, percentage specified — but the workpaper carrying no record of the s 115-215(3) computation that produced the beneficiary's assessable figure. Years later, when the beneficiary's own return position is queried, neither the current adviser nor the client can reconstruct the character flow. The distribution-engine's output must be written to the trust's permanent file at the time of each streaming election, not reconstructed retrospectively.</p>
+  </div>
+
+  <h3 id="04.5">streaming-agent workflow</h3>
+
+  <p>The streaming-agent sits between the trust-orchestrator and the distribution-engine. Its role is classification, validation, and routing — not computation. It never produces a streaming amount or a beneficiary-level gain figure on its own.</p>
+
+  <p>The workflow runs in this order:</p>
+
+  <p>The trust-orchestrator ingests the trust deed, the income-type schedule for the year, the beneficiary list, and the prior year streaming record. Where discounted capital gains are present and the beneficiary list includes individuals (who can access the 50% discount), the orchestrator routes to the streaming-agent.</p>
+
+  <pre><code>trust-orchestrator: route_to_streaming_agent
+  trust_name: "Wallace Family Trust"
+  income_year: "FY2026"
+  income_type_detected: ["ordinary_income", "discounted_capital_gain"]
+  beneficiaries: ["Angela Chen", "David Wallace", "Mei Huang", "James Wallace"]
+  individual_beneficiaries_present: true
+  deed_streaming_power_clause: "clause 12.3(b)"
+  prior_year_streaming_record: "FY2025_streaming_schedule.pdf"
+  routing_decision: "streaming-agent — CGT discount present, individuals eligible"</code></pre>
+
+  <p>The streaming-agent then runs its three-gate check. Gate one: does the deed have a streaming power clause? Gate two: is a streaming election in place or does one need to be drafted? Gate three: has the distribution-engine been called to compute the beneficiary-level re-grossed gain under s 115-215(3)?</p>
+
+  <pre><code>streaming-agent: validate_streaming_prerequisites
+  deed_clause_check:
+    clause: "12.3(b)"
+    status: CONFIRMED
+    text_extract: "The trustee may by resolution determine that a specific item
+                   of income or gain constitutes the entitlement of a named beneficiary."
+  streaming_election_check:
+    status: NOT_YET_DOCUMENTED
+    action_required: "Draft streaming schedule — name Angela Chen, cite clause 12.3(b)"
+    deadline: "30 June 2026"
+  character_flow_check:
+    status: PENDING_ENGINE_CALL
+    action_required: "Call distribution-engine for s 115-215(3) character-flow calculation"
+  overall_status: AMBER
+  gate: H3 — send draft streaming schedule to practitioner before execution</code></pre>
+
+  <p>Where gate one fails — no deed streaming power clause — the streaming-agent stops and issues a hard H3 pause. It does not draft a streaming schedule. It cannot confer deed authority that does not exist.</p>
+
+  <p>Where gate one passes, the agent drafts the streaming schedule using the template registered in the system. The draft schedule names the beneficiary, states the income type, cites the deed clause, and expresses the streaming percentage. It is a draft: it goes to H3 before the practitioner sends it to the trustee for execution.</p>
+
+  <pre><code>streaming-agent: draft_streaming_schedule
+  trust_name: "Wallace Family Trust"
+  income_year: "FY2026"
+  deed_clause: "12.3(b)"
+  streamed_income_type: "discounted_capital_gain"
+  streamed_to: "Angela Chen"
+  streaming_percentage: 100%
+  gross_capital_gain: 200000
+  capital_losses_applied: 20000
+  net_gain_before_discount: 180000
+  discount_amount: 90000 [PENDING — engine call required]
+  s115_215_3_extra_capital_gain: [PENDING — engine call required]
+  schedule_status: DRAFT
+  gate: H3 — practitioner review before trustee execution
+  next_action: "Call distribution-engine: s115_215_character_flow"</code></pre>
+
+  <p>After the practitioner reviews the draft and confirms the streaming election is appropriate, the agent calls the distribution-engine. The engine runs the s 115-215(3) character-flow calculation and returns the output envelope. The streaming-agent attaches the engine output to the workpaper. The workpaper then proceeds to the trustee for execution of the resolution, and ultimately to the registered tax agent for H1 sign-off before lodgement.</p>
+
+  <pre><code>streaming-agent: call_distribution_engine
+  method: s115_215_character_flow
+  trust_name: "Wallace Family Trust"
+  income_year: "FY2026"
+  beneficiary: "Angela Chen"
+  inputs_forwarded:
+    gross_discount_capital_gain: 200000
+    capital_losses_applied: 20000
+    cgt_discount_rate: 0.50
+    streaming_percentage: 1.00
+    angela_entity_type: individual
+  engine_response: [see engine output block — distribution-engine owns the figure]</code></pre>
+
+  <h3 id="04.6">Choosing between proportionate and streaming</h3>
+
+  <p>The decision between proportionate and streaming is a planning decision, not an administrative one. It must be made before the income year closes — ideally in May, with a draft income position in hand, not on the morning of 30 June.</p>
+
+  <p>Four factors drive the analysis.</p>
+
+  <p>Beneficiary marginal rates. The CGT discount is most valuable to a high-marginal-rate individual. If the trust has individual beneficiaries at 47% and a corporate beneficiary, streaming the discounted capital gain to the individual preserves the 50% discount. The corporate does not access the CGT discount — companies are excluded from the 50% CGT discount rule as at June 2026. Verify before relying.</p>
+
+  <p>Beneficiary-level position. Streaming targets the discount at beneficiaries who can use it — individuals with capital losses or high marginal rates; companies get no discount. There is no cost-base reduction for the discount component. The distribution-engine must model each beneficiary's own position — carried-forward capital losses, entity type, discount eligibility — before the practitioner makes a recommendation.</p>
+
+  <p>Available capital losses. If the beneficiary has carried-forward capital losses available to offset capital gains in their personal return, streaming the discounted gain to them is doubly valuable — it delivers both the 50% discount and the ability to apply personal capital losses. The proportionate method leaves that planning on the table.</p>
+
+  <p>Deed authority. No streaming election is possible without the deed clause. Where the deed is silent, the proportionate method is not a second-best option — it is the only option. The streaming-agent surfaces this at first run. The earlier the deed review happens, the more options remain open.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Factor</th>
+        <th>Favours proportionate</th>
+        <th>Favours streaming</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Deed streaming power</td>
+        <td>No clause — streaming unavailable</td>
+        <td>Clause confirmed — streaming available</td>
+      </tr>
+      <tr>
+        <td>Beneficiary marginal rates</td>
+        <td>All beneficiaries at similar rates</td>
+        <td>Material disparity — stream to highest rate</td>
+      </tr>
+      <tr>
+        <td>Beneficiary-level position</td>
+        <td>All beneficiaries at similar rates, no capital losses</td>
+        <td>Individuals with capital losses or high rates; companies get no discount — and no cost-base reduction arises on the discount component</td>
+      </tr>
+      <tr>
+        <td>Personal capital losses in beneficiary's hands</td>
+        <td>No capital losses available</td>
+        <td>Capital losses available — offsets streamed gain</td>
+      </tr>
+      <tr>
+        <td>Corporate beneficiary in the mix</td>
+        <td>Corporate takes proportionate share — no discount lost</td>
+        <td>Stream away from corporate — preserve discount for individuals</td>
+      </tr>
+      <tr>
+        <td>Administrative complexity</td>
+        <td>Single resolution — lower effort</td>
+        <td>Streaming schedule + character-flow record — higher effort</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>The streaming-agent does not make the choice. It models both paths, presents the outputs from the distribution-engine, and routes the analysis to the registered tax agent at H3. The H3 gate is the practitioner's review of the engine's output. The H1 gate is the registered tax agent's sign-off before the distribution resolution — including any streaming schedule — is executed.</p>
+
+  <hr />
+
+  <h3 id="04.7">Worked examples</h3>
+
+  <p class="assumed-fact-flag"><em>All examples below are assumed-fact illustrations only. Names, figures, and facts are fictional. Nothing in these examples is tax advice.</em></p>
+
+  <h4>Example 1 — Angela and the full streaming election (basic)</h4>
+
+  <p>Angela holds a 60% beneficial interest in the Wallace Family Trust. David holds 40%. The trust sold shares in an Australian company that it had held for four years, producing a gross capital gain of $160,000. No capital losses are available at the trust level. The deed contains a streaming power at clause 12.3(b). Angela's marginal rate is 45% (+2% Medicare levy = 47% effective). David is on 30% (+2% Medicare levy). As at June 2026 — verify.</p>
+
+  <p>The trust-orchestrator identifies a discounted capital gain and two individual beneficiaries. It routes to the streaming-agent with the deed clause reference.</p>
+
+  <pre><code>trust-orchestrator: route_to_streaming_agent
+  trust_name: "Wallace Family Trust"
+  deed_clause: "12.3(b)"
+  gross_capital_gain: 160000
+  asset_held: "4 years — CGT discount available"
+  beneficiaries: ["Angela (60%)", "David (40%)"]
+  routing: "streaming-agent — discounted capital gain, individual beneficiaries"</code></pre>
+
+  <p>The streaming-agent confirms the deed clause, confirms no streaming election is yet documented, and drafts a streaming schedule directing 100% of the discounted capital gain to Angela. It flags H3 before sending to the practitioner.</p>
+
+  <p>The practitioner reviews the draft and confirms the election. The streaming-agent calls the distribution-engine.</p>
+
+  <pre><code>distribution-engine: s115_215_character_flow
+  beneficiary: "Angela"
+  gross_discount_capital_gain: 160000
+  capital_losses_applied: 0
+  net_gain_before_discount: 160000
+  cgt_discount: 0.50
+  discount_amount: 80000
+  streaming_percentage: 1.00
+  angela_attributed_share: 80000
+output:
+  s115_215_3_extra_capital_gain: 160000   # attributed share re-grossed (× 2)
+  angela_own_discount: 0.50
+  angela_assessable_gain: 80000
+  cost_base_reduction: NIL — CGT discount component excluded from CGT event E4 (ss 104-70/104-71)
+  engine: distribution-engine
+  citation: "s 115-215(3) ITAA 1997"
+  as_at: "June 2026"
+  noOverride: true</code></pre>
+
+  <p>The workpaper records: s 115-215(3) treats Angela as making an extra capital gain of $160,000, against which she applies her own 50% discount — she is assessable on $80,000. No cost-base reduction arises on her trust interest. David is assessed on ordinary income only under the proportionate method — no discounted capital gain flows to David.</p>
+
+  <p>Gate: H3 (practitioner review of engine output and streaming schedule). Gate: H1 (registered tax agent review before distribution resolution executed and return lodged).</p>
+
+  <p><strong>What this illustrates:</strong> The streaming election — anchored to deed clause 12.3(b) — directs the entire discount capital gain to the beneficiary at the highest marginal rate, and s 115-215(3) re-tests the discount in her hands. The distribution-engine produces the re-grossed gain and the assessable figure, and the engine owns those figures. The character-flow computation must be recorded in the trust's permanent file at execution — not reconstructed years later.</p>
+
+  <h4>Example 2 — No deed clause, proportionate method by default (basic)</h4>
+
+  <p>Mei holds a 50% interest in the Wallace Family Trust. James holds 50%. The trust realised a discounted capital gain of $100,000 in FY2026. The trustee's adviser begins drafting a streaming schedule. The streaming-agent is invoked with the deed reference but returns an immediate H3 pause: the deed has no streaming power clause.</p>
+
+  <pre><code>streaming-agent: validate_streaming_prerequisites
+  trust_name: "Wallace Family Trust"
+  deed_clause_check:
+    clause: "NONE IDENTIFIED"
+    status: ABSENT
+    action: HARD STOP — no streaming power in deed
+  result: Streaming election cannot be made
+  fallback: Proportionate method applies by default
+  gate: H3 — advise practitioner; deed review required
+  recommendation: "Seek legal advice on deed amendment if streaming is required"</code></pre>
+
+  <p>The distribution-engine runs the proportionate calculation instead.</p>
+
+  <pre><code>distribution-engine: proportionate_method
+  trust_name: "Wallace Family Trust"
+  gross_discount_capital_gain: 100000
+  cgt_discount: 0.50
+  discount_amount: 50000
+  distributable_gain: 50000
+  mei_share: 0.50
+  james_share: 0.50
+output:
+  mei_assessable_gain: 25000
+  james_assessable_gain: 25000
+  cost_base_reduction: NIL — CGT discount amounts never reduce cost base; excluded from CGT event E4
+  engine: distribution-engine
+  citation: "Div 6E ITAA 1997 — proportionate method"
+  as_at: "June 2026"
+  noOverride: true</code></pre>
+
+  <p>Gate: H3 (practitioner notified of deed gap and proportionate method application). Gate: H1 (registered tax agent sign-off on return including proportionate CGT disclosure).</p>
+
+  <p><strong>What this illustrates:</strong> The absence of a streaming power clause in the deed is not a drafting oversight the agent can work around — it is a hard stop. The proportionate method applies, and both beneficiaries receive equal shares of the discounted gain regardless of their respective marginal rates. The deed governs.</p>
+
+  <h4>Example 3 — E4 cost-base floor on a tax-deferred amount (intermediate)</h4>
+
+  <p>Angela holds an interest in the Wallace Family Trust. She acquired that interest for $80,000. Over the past three years, the trust has made distributions carrying tax-deferred amounts — building-allowance-sheltered distributions, a genuine CGT event E4 non-assessable component — totalling $65,000 in cost-base reductions. In FY2026, the trustee proposes a further distribution carrying a $40,000 tax-deferred amount to Angela. Her current cost base, after the accumulated E4 reductions, is $15,000.</p>
+
+  <p>The streaming-agent calls the distribution-engine with the current cost base and the proposed E4 amount.</p>
+
+  <pre><code>distribution-engine: cgt_event_e4
+  beneficiary: "Angela"
+  proposed_e4_non_assessable_amount: 40000
+  amount_character: "tax-deferred amount (building-allowance-sheltered distribution)"
+  angela_current_cost_base: 15000
+  floor_check: TRIGGERED — proposed E4 amount (40000) exceeds current cost base (15000)
+output:
+  cost_base_reduction_applied: 15000
+  angela_revised_cost_base: 0
+  excess_treated_as_capital_gain: 25000
+  capital_gain_assessable_year: "FY2026"
+  engine: distribution-engine
+  citation: "ss 104-70/104-71 ITAA 1997 (CGT event E4)"
+  as_at: "June 2026"
+  noOverride: true
+  flag: "Cost base floor reached — excess is a capital gain in FY2026. H3 review required."</code></pre>
+
+  <p>The streaming-agent flags H3 before proceeding. The excess $25,000 is not lost — it becomes a capital gain in Angela's hands in FY2026 under s 104-71. That is a consequence the practitioner must account for in Angela's personal return, not an error in the engine's calculation.</p>
+
+  <p>Gate: H3 (cost-base floor triggered on an E4 amount — practitioner review before the distribution is finalised). Gate: H1 (registered tax agent confirms treatment of $25,000 capital gain in Angela's personal return and trust return).</p>
+
+  <p><strong>What this illustrates:</strong> The E4 cost-base reduction has a floor at zero. Accumulated tax-deferred distributions across multiple years can exhaust the cost base, converting the excess into an immediate capital gain (s 104-71). The engine detects this and flags it. Note the boundary: this floor applies only to genuine E4 non-assessable amounts — tax-deferred amounts and small business 50% active-asset reductions. It never applies to the general 50% CGT discount component, which is excluded from E4. A permanent file that records each year's E4 amounts from the moment of each distribution is the only reliable way to track the accumulated position.</p>
+
+  <h4>Example 4 — Streaming away from a corporate beneficiary (advanced)</h4>
+
+  <p>The Wallace Family Trust's beneficiaries for FY2026 are Angela (individual, 45% + 2% Medicare levy = 47% effective), David (individual, 30% + 2% Medicare levy), and Wallace Pty Ltd (corporate beneficiary, 30% tax rate). The trust made a discounted capital gain of $300,000 in FY2026. The deed contains a streaming power at clause 12.3(b).</p>
+
+  <p>The trust-orchestrator identifies the corporate beneficiary and routes to the streaming-agent with a flag: companies are not entitled to the 50% CGT discount. Streaming the discounted gain to Wallace Pty Ltd wastes the discount. The agent models three scenarios: proportionate, stream to Angela only, stream to Angela and David in proportion.</p>
+
+  <pre><code>streaming-agent: model_streaming_scenarios
+  trust_name: "Wallace Family Trust"
+  gross_discount_capital_gain: 300000
+  cgt_discount: 0.50
+  discount_amount: 150000
+  beneficiaries:
+    angela:
+      type: individual
+      marginal_rate: 0.47   # 45% + 2% Medicare levy
+    david:
+      type: individual
+      marginal_rate: 0.32   # 30% + 2% Medicare levy
+    wallace_pty_ltd:
+      type: company
+      tax_rate: 0.30
+      cgt_discount_eligibility: NONE
+  scenarios: [proportionate, stream_to_angela, stream_to_angela_and_david]
+  action: call distribution-engine for each scenario
+  gate: H3 — return scenario outputs to practitioner for decision</code></pre>
+
+  <pre><code>distribution-engine: scenario_comparison
+  scenario_A: proportionate
+    angela_assessable: 50000 (1/3 share of 150000 discounted gain)
+    david_assessable: 50000
+    wallace_pty_ltd_assessable: 50000
+    effective_tax_total: [engine computes — verify before relying]
+  scenario_B: stream_100pct_to_angela
+    angela_assessable: 150000
+    david_assessable: 0 (no capital gain streamed)
+    wallace_pty_ltd_assessable: 0
+    effective_tax_total: [engine computes — verify before relying]
+  scenario_C: stream_to_angela_and_david_proportionate_between_them
+    angela_assessable: 75000 (50% of 150000)
+    david_assessable: 75000 (50% of 150000)
+    wallace_pty_ltd_assessable: 0
+  note: "no cost-base reduction arises in any scenario — CGT discount component excluded from CGT event E4 (ss 104-70/104-71)"
+  engine: distribution-engine
+  citation: "s115-C ITAA 1997; Subdiv 115-B (discount eligibility)"
+  as_at: "June 2026"
+  noOverride: true
+  flag: "Corporate beneficiary excluded from CGT discount — verify before relying"</code></pre>
+
+  <p>The practitioner reviews the three scenarios at H3. The decision is a planning judgement: which allocation of the discounted gain best serves Angela and David's circumstances — each beneficiary's own capital losses and discount eligibility are re-tested in their hands under s 115-215(3). The streaming-agent does not make that call. The registered tax agent does.</p>
+
+  <p>Gate: H3 (practitioner reviews engine output across three scenarios and selects streaming election). Gate: H1 (registered tax agent confirms the chosen election, reviews the streaming schedule citing clause 12.3(b), and approves before the resolution is executed and lodgement proceeds).</p>
+
+  <p><strong>What this illustrates:</strong> Streaming is most powerful when a corporate beneficiary is in the mix. The company cannot access the CGT discount, so any discounted gain flowing to it proportionately is wasted tax efficiency. The engine models all scenarios; the practitioner selects the election; the streaming-agent documents it with the deed clause reference. No beneficiary's cost base is affected in any scenario: the CGT discount component is excluded from CGT event E4, so streaming the discount never reduces any cost base.</p>
+
+  <hr />
+
+  <table>
+    <thead>
+      <tr>
+        <th>Step</th>
+        <th>Agent or engine</th>
+        <th>Output</th>
+        <th>Gate</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Detect discounted capital gain</td>
+        <td>trust-orchestrator</td>
+        <td>Route decision — streaming-agent invoked</td>
+        <td>None — automated routing</td>
+      </tr>
+      <tr>
+        <td>Check deed streaming power</td>
+        <td>streaming-agent</td>
+        <td>CONFIRMED / ABSENT / H3 STOP</td>
+        <td>H3 if absent</td>
+      </tr>
+      <tr>
+        <td>Draft streaming schedule</td>
+        <td>streaming-agent</td>
+        <td>Draft schedule citing deed clause</td>
+        <td>H3 — practitioner review</td>
+      </tr>
+      <tr>
+        <td>Beneficiary character flow — s 115-215(3)</td>
+        <td>distribution-engine</td>
+        <td>Re-grossed extra capital gain, beneficiary assessable amount</td>
+        <td>H3 — practitioner confirms engine output</td>
+      </tr>
+      <tr>
+        <td>Trustee executes streaming schedule</td>
+        <td>Trustee (human)</td>
+        <td>Signed resolution + streaming schedule</td>
+        <td>H1 — registered tax agent sign-off precedes execution</td>
+      </tr>
+      <tr>
+        <td>Return lodgement</td>
+        <td>Registered tax agent (human)</td>
+        <td>Lodged trust return</td>
+        <td>H1 — non-delegable</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <p><strong>My take:</strong> The character flow is silent until the beneficiary's own return is prepared. That silence is what makes it dangerous. I now treat the permanent recording of the s 115-215(3) computation — at the time of each streaming election, in the client's file, linked to the engine output envelope — as a non-negotiable workpaper step. The alternative is a reconstruction exercise years later, working backwards through old distribution resolutions, with an adviser who may not have been involved at the time. The engine's output envelope, with its noOverride flag and as-at date, is the evidence trail.</p>
+  </div>
+
+  <div class="callout tip">
+    <p><strong>Next:</strong> Chapter 05 covers franked dividend streaming under Subdivision 207-B — when the trustee can stream franking credits to specific beneficiaries, the integrity rules that apply to corporate beneficiaries, and how the streaming-agent's integrity check runs before any franking credit election is finalised.</p>
+  </div>
+</section>

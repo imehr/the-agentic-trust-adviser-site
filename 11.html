@@ -1,0 +1,675 @@
+<section class="content" id="chapter-11">
+  <h2 class="section-title"><span class="num">11</span> Unit Trusts — Fixed Entitlements and the Proportionate vs Streaming Choice</h2>
+  <p class="section-en">Fixed entitlements under unit trusts, Div 6 application, and the streaming election for unitholders</p>
+  <p class="section-intro">A unit trust is not a discretionary trust wearing different clothes. The distinction is structural, and it has direct consequences for every calculation the distribution-engine performs, every routing decision the trust-orchestrator makes, and every client conversation you will have about whether streaming is available. Where a discretionary trust leaves entitlement allocation to the trustee's judgment at year end, a unit trust fixes each unitholder's share the moment they subscribe for units. That fixed entitlement drives Division 6 automatically. Section 97 applies to each unitholder in proportion to their units, whether or not cash moves. The trustee in a unit trust does not choose who bears tax. The deed already decided. This chapter explains the mechanics, shows you where streaming still has a role, traces the CGT discount pathway under Subdiv 115-C, and flags the boundary where managed investment trust (MIT) and attribution MIT (AMIT) rules take over — a boundary the trust-orchestrator must detect and route past rather than cross.</p>
+
+  <h3 id="11.1">Unit trusts vs discretionary trusts — fixed vs discretionary entitlements</h3>
+
+  <p>The most important sentence in any unit trust file is the one in the deed that defines a unit as a beneficial interest representing a defined, proportionate share of the trust estate. That definition is the entire mechanism. A unitholder who holds 250 units in a 1,000-unit trust holds exactly 25% of the beneficial interest. That 25% share is not subject to trustee discretion. It is not subject to a family meeting, a resolution, or a streaming election made before year end. It exists as a property right from the date of subscription.</p>
+
+  <p>In a discretionary trust, by contrast, no beneficiary holds a defined share of anything until the trustee exercises discretion and makes a distribution resolution. Before that resolution, each discretionary beneficiary holds a mere expectancy — a right to be considered, not a right to receive. FCT v Bamford [2010] HCA 10 confirmed that this discretion operates at the level of trust income allocation, and that the s97 share of net income flows from whatever present entitlement the trustee has created. In a unit trust, present entitlement is already determined by units held. No discretion exercise is required.</p>
+
+  <p>This structural difference has four immediate practical consequences that every agent in the unit trust workflow must be configured to respect:</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Feature</th>
+        <th>Unit trust</th>
+        <th>Discretionary trust</th>
+        <th>Engine impact</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Entitlement basis</td>
+        <td>Fixed — proportional to units held</td>
+        <td>Discretionary — trustee resolves at year end</td>
+        <td>Engine reads unit register; no resolution input required</td>
+      </tr>
+      <tr>
+        <td>s97 trigger</td>
+        <td>Automatic — proportion of net income flows to each unitholder</td>
+        <td>Requires valid present entitlement via resolution</td>
+        <td>Engine computes s97 share without resolution flag</td>
+      </tr>
+      <tr>
+        <td>Trustee default taxpayer risk (s99A)</td>
+        <td>Low — all net income flows to unitholders proportionately</td>
+        <td>High if trustee fails to resolve by 30 June</td>
+        <td>Engine flags s99A risk only if unit register gap detected</td>
+      </tr>
+      <tr>
+        <td>Streaming availability</td>
+        <td>Possible if deed confers streaming power; rare and constrained</td>
+        <td>Available under Subdiv 115-C and 207-B if deed allows</td>
+        <td>Streaming-agent checks deed power clause before any streaming calc</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>The trust-orchestrator reads the trust type flag at intake. If the flag is <code>unit_trust</code>, the orchestrator routes to the unit trust workflow. If the flag is <code>discretionary</code>, it routes to the discretionary trust workflow. These are separate paths. They share the same underlying Bamford-aware net income computation — because s95 applies to both — but they diverge at the entitlement calculation step.</p>
+
+  <div class="callout">
+    <p><strong>Deed governs:</strong> The unit trust deed defines what a unit represents, how the unit register is maintained, whether the trustee has power to issue new unit classes, and whether streaming of character-specific income is permitted. The engine and every agent downstream read from the deed model. They do not supplement it or assume powers the deed does not grant.</p>
+  </div>
+
+  <p>A common practitioner error is to treat a unit trust as effectively equivalent to a company for income tax purposes. The analogy is tempting — both allocate income proportionately — but it breaks down in two critical places. First, a company is a separate taxable entity. A unit trust is not. The trustee is assessed under s98 if the unitholder is non-resident, and the ATO looks through to the unitholder for resident unitholders under s97. Second, a company can retain profits without immediate tax to shareholders. A unit trust cannot defer tax to unitholders merely by retaining cash — if the net income is computed and each unitholder holds a fixed entitlement, the s97 assessment applies regardless of whether cash is actually paid out.</p>
+
+  <div class="callout tip">
+    <p><strong>My take:</strong> The "unit trust as quasi-company" framing causes real problems for clients who expect to manage timing of distributions. The correct framing is: a unit trust is a flow-through vehicle with fixed proportions. Tax follows entitlement, not cash. Clients who want timing control need a different structure — or they need to understand that the unit trust deed, not the trustee, controls when and how much tax they bear in any given year.</p>
+  </div>
+
+  <h3 id="11.2">Division 6 and fixed entitlements — s97 per unit</h3>
+
+  <p>Section 97 of the ITAA 1936 is the foundational provision for resident beneficiaries who are not under a legal disability. It includes in the beneficiary's assessable income their share of the trust's net income — calculated, as Bamford confirmed, by reference to the proportion of trust income to which the beneficiary is presently entitled.</p>
+
+  <p>In a unit trust, that proportion is determined by the unit register on the last day of the income year (or such other date as the deed specifies). The distribution-engine reads the unit register, computes each unitholder's proportionate interest, and applies that proportion to the s95 net income figure to produce each unitholder's s97 amount. The engine does not negotiate. It does not allow the trustee to adjust proportions after the fact. The register governs.</p>
+
+  <p>The s97 formula for a unit trust unitholder is:</p>
+
+  <pre><code>s97_share = (units_held / total_units_issued) * trust_net_income_s95
+
+Where:
+  units_held         = unitholder's unit register balance at income year end
+  total_units_issued = total units on issue at income year end
+  trust_net_income_s95 = net income computed under s95 ITAA 1936
+                         (treating trustee as resident individual taxpayer)
+
+Result: assessable income included in unitholder's return
+        under s97(1) ITAA 1936</code></pre>
+
+  <p>This formula produces the gross s97 inclusion. Where the trust has tax-preferred amounts — franked dividends, capital gains eligible for the CGT discount, or foreign income with tax offsets — the engine must run the character-split before applying the proportionate share, because the character of the income flows through to the unitholder and affects their individual return. Character-splitting in a unit trust is not the same as streaming; it is a mandatory component of accurate s97 computation.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Income character</th>
+        <th>Flows through to unitholder?</th>
+        <th>Mechanism</th>
+        <th>Engine step</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Ordinary income (rent, interest, business)</td>
+        <td>Yes — proportionate share</td>
+        <td>s97 direct inclusion</td>
+        <td>s97-calc: apply proportion to ordinary income pool</td>
+      </tr>
+      <tr>
+        <td>Capital gains (no discount)</td>
+        <td>Yes — proportionate share of capital gain</td>
+        <td>s97 + CGT provisions</td>
+        <td>s97-calc: apply proportion to non-discountable gain pool</td>
+      </tr>
+      <tr>
+        <td>Capital gains (discount eligible)</td>
+        <td>Yes — unitholder applies their own discount</td>
+        <td>Subdiv 115-C (streaming or proportionate)</td>
+        <td>streaming-agent or proportionate-calc depending on deed power</td>
+      </tr>
+      <tr>
+        <td>Franked dividends</td>
+        <td>Yes — proportionate share of grossed-up dividend and franking credit</td>
+        <td>Subdiv 207-B (ss 207-35 to 207-50) pass-through</td>
+        <td>s97-calc: franking credit allocation per unit proportion</td>
+      </tr>
+      <tr>
+        <td>Foreign income with foreign tax offset</td>
+        <td>Yes — proportionate share</td>
+        <td>s97 + Div 770</td>
+        <td>s97-calc: FTO pool split per unit proportion</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <p><strong>Determinism-first principle:</strong> The s97 share for each unitholder is a computed output of the distribution-engine. The trust-orchestrator reads that output and routes it to each unitholder's workpaper. The streaming-agent reads it to determine what, if anything, remains for a streaming allocation. No agent originates a figure. The engine owns every number.</p>
+  </div>
+
+  <hr/>
+
+  <h4>Worked example 11-A — basic s97 per unit calculation (assumed-fact illustration)</h4>
+
+  <p><strong>Assumed facts:</strong> Okafor Unit Trust has 10,000 units on issue. At 30 June 2026, Sasha holds 4,000 units, Robert holds 3,500 units, Wei holds 1,500 units, and Priya holds 1,000 units. The trust's s95 net income for the year ended 30 June 2026 is $320,000, comprising $280,000 ordinary income and $40,000 capital gain (12-month asset, discount eligible). All unitholders are Australian resident individuals.</p>
+
+  <p><strong>Agent invocation:</strong></p>
+
+  <pre><code>trust-orchestrator.run({
+  trust_id: "okafor-unit-trust",
+  income_year: "2026",
+  workflow: "unit_trust_s97_calc"
+})
+
+// Orchestrator reads trust type flag: unit_trust
+// Routes to: distribution-engine (unit trust path)
+// Gate: UNIT-REGISTER-READ — engine reads unit register at 30 June 2026
+// Gate fires: unit register validated, total units = 10,000</code></pre>
+
+  <pre><code>distribution-engine.compute_s97_shares({
+  trust_id: "okafor-unit-trust",
+  income_year: "2026",
+  net_income_s95: 320000,
+  income_character: {
+    ordinary: 280000,
+    cgt_discount_eligible: 40000
+  },
+  unit_register: {
+    sasha: 4000,
+    robert: 3500,
+    wei: 1500,
+    priya: 1000,
+    total: 10000
+  }
+})
+
+// Engine output:
+// Sasha:  proportion = 0.40
+//   ordinary s97 share: $112,000
+//   cgt eligible share: $16,000 (before discount)
+// Robert: proportion = 0.35
+//   ordinary s97 share: $98,000
+//   cgt eligible share: $14,000
+// Wei:    proportion = 0.15
+//   ordinary s97 share: $42,000
+//   cgt eligible share: $6,000
+// Priya:  proportion = 0.10
+//   ordinary s97 share: $28,000
+//   cgt eligible share: $4,000
+//
+// Gate: S97-PROPORTION-CHECK — proportions sum to 1.0: PASS
+// Gate: NET-INCOME-EXHAUSTED — total allocated = $320,000: PASS</code></pre>
+
+  <p>Each unitholder then applies the 50% CGT discount to their discount-eligible share in their own return (Sasha's $16,000 becomes $8,000 assessed gain), subject to the Subdiv 115-C rules discussed in section 11.4.</p>
+
+  <p><strong>What this illustrates:</strong> The s97 calculation for a unit trust is entirely mechanical once the unit register and net income figure are in the engine. The trustee exercises no discretion in allocating these amounts — the deed and the register do the work. The engine's role is to apply the proportion formula accurately across every income character pool, so that each unitholder's return receives the correct gross figure before individual CGT discount application.</p>
+
+  <hr/>
+
+  <h3 id="11.3">Streaming for unit trusts — when the deed allows</h3>
+
+  <p>Streaming in the trust context means allocating a particular character of income — most commonly capital gains or franked dividends — specifically to nominated beneficiaries, rather than distributing all income types proportionately across all beneficiaries. The tax benefit is that a beneficiary who can use the CGT discount (an individual) receives the discountable gain, while a beneficiary who cannot (a corporate trustee) receives ordinary income instead.</p>
+
+  <p>In a discretionary trust, the trustee has broad discretion to allocate income between beneficiaries, and streaming is an exercise of that discretion subject to the requirements of Subdiv 115-C and Subdiv 207-B. The streaming provisions impose specific conditions: the capital gain or franked distribution must be specifically allocated to one or more beneficiaries in the trust's records before the relevant time, and the amount must be consistent with the income the beneficiary is actually entitled to.</p>
+
+  <p>In a unit trust, the trustee does not have that general discretion. The fixed entitlement structure means that each unitholder's share of trust income is already determined by their units. Streaming in a unit trust is therefore only possible where two conditions are both satisfied:</p>
+
+  <p>First, the trust deed must expressly confer streaming power — a specific clause authorising the trustee to allocate capital gains or franked distributions to particular unitholders in proportions that differ from their general unit entitlements. Without that deed authority, any purported streaming resolution is invalid. The trust-orchestrator checks for this clause at intake. If the deed model does not contain a streaming power flag, the streaming-agent is not invoked.</p>
+
+  <p>Second, even where the deed grants streaming power, the streaming allocation must remain consistent with the fixed entitlement structure. This is the constraint that makes unit trust streaming unusual: you cannot stream a capital gain to Sasha (40% unitholder) in a proportion that exceeds 40% of the total gain without creating a structural inconsistency that may void the entitlement. In practice, streaming in a unit trust operates at the character level within each unitholder's proportionate share, not as a reallocation of proportions between unitholders.</p>
+
+  <pre><code>// streaming-agent gate sequence for unit trust
+
+streaming-agent.check_deed_power({
+  trust_id: "okafor-unit-trust",
+  streaming_type: "capital_gain"
+})
+
+// Gate: DEED-STREAMING-POWER
+// Reads deed model: streaming_power_clause present? YES/NO
+// If NO: streaming-agent returns routing_decision = "proportionate_only"
+//        trust-orchestrator routes to proportionate CGT calc
+//        streaming-agent does NOT proceed
+// If YES: streaming-agent proceeds to allocation consistency check
+
+streaming-agent.check_allocation_consistency({
+  trust_id: "okafor-unit-trust",
+  proposed_streaming: {
+    cgt_gain_pool: 40000,
+    sasha_allocation: 20000,  // 50% — exceeds Sasha's 40% unit entitlement
+    robert_allocation: 14000, // 35%
+    wei_allocation: 6000      // 15%
+  }
+})
+
+// Gate: STREAMING-CONSISTENCY-CHECK
+// Sasha proposed 50% but holds 40% of units
+// Gate FAILS: allocation exceeds fixed entitlement proportion
+// streaming-agent returns error: "proposed streaming exceeds fixed entitlement"
+// Adviser intervention required before proceeding</code></pre>
+
+  <div class="callout tip">
+    <p><strong>My take:</strong> The practical value of streaming in a unit trust is limited precisely because the fixed entitlement structure already constrains the allocation. The main scenario where it is worth pursuing is a mixed-class unit trust where different unit classes carry different income entitlements — for example, income units and capital units. In that case, the deed typically already defines which class receives which income character, and the streaming analysis is effectively built into the deed rather than being a post-year-end resolution. If a client asks about streaming for a plain-vanilla single-class unit trust, my first question is always: what is the deed clause that authorises this, and what is the allocation you are proposing? In most cases, the answer reveals that streaming is not available or not necessary.</p>
+  </div>
+
+  <hr/>
+
+  <h4>Worked example 11-B — streaming where deed power exists (assumed-fact illustration)</h4>
+
+  <p><strong>Assumed facts:</strong> The Okafor Unit Trust deed contains clause 18(c): "The Trustee may, by resolution made before the end of the income year, allocate any capital gain of the Trust to particular unitholders, provided that no unitholder's allocated capital gain exceeds the amount proportionate to that unitholder's unit entitlement." The trust has $40,000 of discount-eligible capital gain. Sasha (40% unitholder, individual) can use the CGT discount. Robert (35% unitholder, individual) can use the discount. Wei (15% unitholder, corporate trustee) cannot. Priya (10% unitholder, individual) can use the discount.</p>
+
+  <p><strong>Agent invocation:</strong></p>
+
+  <pre><code>trust-orchestrator.run({
+  trust_id: "okafor-unit-trust",
+  income_year: "2026",
+  workflow: "unit_trust_streaming_cgt"
+})
+
+// Gate: DEED-STREAMING-POWER — clause 18(c) detected: PASS
+// Orchestrator routes to: streaming-agent (CGT streaming path)
+
+streaming-agent.propose_allocation({
+  trust_id: "okafor-unit-trust",
+  gain_pool: 40000,
+  unitholders: {
+    sasha:  { units: 4000, proportion: 0.40, entity_type: "individual" },
+    robert: { units: 3500, proportion: 0.35, entity_type: "individual" },
+    wei:    { units: 1500, proportion: 0.15, entity_type: "corporate_trustee" },
+    priya:  { units: 1000, proportion: 0.10, entity_type: "individual" }
+  },
+  streaming_objective: "maximise_cgt_discount_utilisation"
+})
+
+// Engine output (respecting clause 18(c) cap at proportion):
+// Sasha:  $16,000 (40% — at proportion cap, discount applies: $8,000 assessed)
+// Robert: $14,000 (35% — at proportion cap, discount applies: $7,000 assessed)
+// Wei:    $0      (streamed away from Wei — Wei receives equivalent ordinary income)
+// Priya:  $10,000 (25% — exceeds Priya's 10% entitlement: BLOCKED by gate)
+
+// Gate: STREAMING-CONSISTENCY-CHECK
+// Priya proposed 25% but holds 10% — FAIL
+// streaming-agent revises: Priya capped at $4,000 (10%)
+// Remaining $6,000 (Wei's proportion) cannot be streamed away in excess of proportions
+// Engine flags: $6,000 gain falls back to proportionate allocation across all unitholders
+
+// Revised allocation:
+// Sasha:  $16,000 + proportionate share of $6,000 fallback = $18,400
+// Robert: $14,000 + proportionate share: $16,100
+// Wei:    proportionate share of $6,000 fallback = $900 (gain, no discount)
+// Priya:  $4,000 + proportionate share: $4,600</code></pre>
+
+  <p><strong>What this illustrates:</strong> The deed's streaming clause sets a hard ceiling at each unitholder's proportionate entitlement — the streaming-agent cannot allocate beyond that ceiling regardless of the streaming objective. Where a proposed allocation exceeds the ceiling, the engine flags it and the streaming-agent revises to the maximum permissible allocation before the adviser reviews. The gate sequence ensures no invalid resolution reaches the trustee for signing.</p>
+
+  <hr/>
+
+  <h3 id="11.4">Unit trust and the CGT discount — applying Subdiv 115-C</h3>
+
+  <p>The CGT discount under Div 115 of the ITAA 1997 allows individuals and complying superannuation funds (with a reduced rate) to reduce a capital gain by 50% (or 33.33% for superannuation) where the asset producing the gain was held for at least 12 months before the CGT event. The discount is applied at the taxpayer level, not at the trust level — the trust computes the gross capital gain, and the unitholder applies the discount in their own return.</p>
+
+  <p>Subdivision 115-C bridges the gap between the trust's gross gain and the unitholder's assessable amount. The mechanics depend on whether streaming is elected or whether the proportionate method applies.</p>
+
+  <p>Where no streaming election is made (the default for a unit trust without a streaming clause, or where the streaming-agent has determined that streaming is not available), the proportionate method applies. Under the proportionate method, each unitholder receives their proportionate share of the trust's gross capital gain. They then apply the discount to their share, subject to their own eligibility. A corporate unitholder receives the full gross gain with no discount. An individual receives the gross gain but may apply 50%.</p>
+
+  <p>The Subdiv 115-C mechanism also applies where streaming is elected. Where a capital gain is specifically allocated to a unitholder under a valid streaming arrangement, that unitholder includes the gain in their assessable income and applies their available discount. Peter Greensill Family Co Pty Ltd (Trustee) v FCT [2021] FCAFC 99 is relevant here for a different reason: where a Subdiv 115-C gain is attributed to a <strong>non-resident</strong> beneficiary, s 855-10 does not shelter it — the trustee is assessed (see Chapter 01, s 98). The case confirms that attribution follows the entitlement; it is not streaming authority.</p>
+
+  <pre><code>distribution-engine.compute_cgt_discount_flow({
+  trust_id: "okafor-unit-trust",
+  income_year: "2026",
+  gross_capital_gain: 40000,
+  asset_holding_period_months: 18,  // > 12 months: discount eligible
+  method: "proportionate",          // no streaming election
+  unitholders: {
+    sasha:  { proportion: 0.40, entity_type: "individual",        discount_rate: 0.50 },
+    robert: { proportion: 0.35, entity_type: "individual",        discount_rate: 0.50 },
+    wei:    { proportion: 0.15, entity_type: "corporate_trustee", discount_rate: 0.00 },
+    priya:  { proportion: 0.10, entity_type: "individual",        discount_rate: 0.50 }
+  }
+})
+
+// Engine output — each unitholder's Subdiv 115-C position:
+// Sasha:  gross share $16,000  | discount $8,000  | assessable gain $8,000
+// Robert: gross share $14,000  | discount $7,000  | assessable gain $7,000
+// Wei:    gross share $6,000   | discount $0      | assessable gain $6,000
+// Priya:  gross share $4,000   | discount $2,000  | assessable gain $2,000
+//
+// Total gross: $40,000
+// Total assessed: $23,000 (blended effective discount rate: 42.5%)
+//
+// Gate: CGT-DISCOUNT-ELIGIBILITY — holding period > 12 months: PASS
+// Gate: ENTITY-TYPE-DISCOUNT-MAP — corporate trustee discount_rate = 0: PASS
+// Gate: NET-INCOME-CHARACTER-RECONCILE — CGT pool exhausted: PASS</code></pre>
+
+  <p>Note that the engine outputs the gross share and the assessable gain separately. The gross share feeds into the trust's workpaper for s95 net income reconciliation. The assessable gain feeds into each unitholder's individual return. These are distinct figures that must not be conflated in the workpaper.</p>
+
+  <div class="callout">
+    <p><strong>Cost base reduction under Subdiv 115-C:</strong> Where a unitholder receives a discounted capital gain from the trust, their cost base in the units is not automatically reduced. However, under s104-71 (CGT event E4), if the trust makes a non-assessable payment to a unitholder that exceeds the cost base of the units, a capital gain arises. The distribution-engine tracks each unitholder's cost base position and flags CGT event E4 risk where non-assessable amounts are paid out alongside assessable trust distributions.</p>
+  </div>
+
+  <hr/>
+
+  <h4>Worked example 11-C — Subdiv 115-C with superannuation fund unitholder (assumed-fact illustration)</h4>
+
+  <p><strong>Assumed facts:</strong> Priya (10% unitholder) has transferred her units to her self-managed superannuation fund (SMSF), Priya Super Pty Ltd ATF Priya SMSF, which she controls as sole member and trustee. The SMSF is a complying superannuation fund in accumulation phase. The Okafor Unit Trust distributes $4,000 gross capital gain to the SMSF as Priya's 10% proportionate share for the year ended 30 June 2026. The asset was held for 18 months.</p>
+
+  <p><strong>Agent invocation:</strong></p>
+
+  <pre><code>trust-orchestrator.run({
+  trust_id: "okafor-unit-trust",
+  unitholder_id: "priya-smsf",
+  income_year: "2026",
+  workflow: "subdiv_115c_smsf_unitholder"
+})
+
+// Gate: ENTITY-TYPE-CLASSIFICATION
+// Entity: complying superannuation fund (accumulation phase)
+// Discount rate: 33.33% (not 50%) — s 115-100 ITAA 1997 (50% individuals; 33⅓% complying superannuation entities; 0% companies)
+// Gate fires: SMSF-DISCOUNT-RATE-APPLIED
+
+distribution-engine.compute_cgt_discount_flow({
+  unitholder_id: "priya-smsf",
+  gross_cgt_share: 4000,
+  entity_type: "complying_super_fund",
+  phase: "accumulation",
+  discount_rate: 0.3333,
+  holding_period_months: 18
+})
+
+// Engine output:
+// Gross capital gain share: $4,000
+// CGT discount (33.33%):    $1,333
+// Assessable capital gain:  $2,667
+// Tax rate applicable:       15% (accumulation phase)
+// Tax on gain:               $400 (approx)
+//
+// Gate: SMSF-PHASE-CHECK — accumulation confirmed: PASS
+// Gate: DISCOUNT-RATE-SMSF — 33.33% applied (not 50%): PASS
+
+// streaming-agent flag: if SMSF unitholder is in pension phase,
+// discount rate remains 33.33% but tax rate is 0%
+// trust-orchestrator routes pension-phase flag to adviser review</code></pre>
+
+  <p><strong>What this illustrates:</strong> The CGT discount rate for an SMSF unitholder in accumulation phase is 33.33%, not 50%. The engine must map entity type to the correct discount rate before computing the assessable gain. Where a unitholder's status changes mid-year (accumulation to pension phase), the engine flags the complexity for adviser review rather than applying a blended rate without authorisation.</p>
+
+  <hr/>
+
+  <h3 id="11.5">MIT and AMIT rules — out of scope flag</h3>
+
+  <p>A managed investment trust (MIT) is a unit trust that meets specific eligibility criteria under Div 275 of the ITAA 1997. The criteria include: the trust must be a managed investment scheme under the Corporations Act 2001, it must be operated by a licensed fund manager (or meet the closely held test exception), the trustee or manager must be an Australian resident, and the trust must satisfy the widely held requirements or the closely held concessions. An attribution managed investment trust (AMIT) is a subset of MITs that has made a choice to apply the AMIT regime under Div 276.</p>
+
+  <p>The MIT and AMIT regimes replace the Division 6 framework for qualifying trusts with a separate set of rules that govern how income is attributed to members, how cost base adjustments are made, and how distributions are characterised. The MIT regime includes a specific withholding tax framework for non-resident investors. The AMIT regime uses an attribution system rather than the present entitlement model.</p>
+
+  <p>These regimes are out of scope for this book. The Agentic Trust Adviser series focuses on the Division 6 framework — discretionary trusts, unit trusts, and the streaming provisions that operate within that framework. MIT and AMIT analysis requires specialist expertise in managed investment scheme law, ASIC licensing requirements, and the detailed AMIT cost base adjustment rules that interact with unit pricing in ways that go beyond the scope of this chapter series.</p>
+
+  <pre><code>// trust-orchestrator MIT/AMIT detection gate
+
+trust-orchestrator.classify_trust({
+  trust_id: "okafor-unit-trust",
+  deed_model: { ... },
+  unit_register_size: 4,
+  registered_mis: false,
+  fund_manager_licensed: false,
+  closely_held: true
+})
+
+// Gate: MIT-ELIGIBILITY-CHECK
+// registered_mis: false — trust is not a registered managed investment scheme
+// MIT-ELIGIBILITY-CHECK: FAIL (trust does not qualify as MIT)
+// trust-orchestrator continues on Division 6 unit trust path
+
+// If MIT-ELIGIBILITY-CHECK: PASS:
+// trust-orchestrator.flag_mit_routing({
+//   action: "route_to_specialist",
+//   reason: "Trust may qualify as MIT under Div 275 ITAA 1997",
+//   rules_out_of_scope: ["Div 275", "Div 276 AMIT", "MIT withholding"],
+//   adviser_action_required: true
+// })
+// All Division 6 calculations halt pending specialist review</code></pre>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Indicator</th>
+        <th>MIT/AMIT relevance</th>
+        <th>trust-orchestrator action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Registered managed investment scheme (Corporations Act)</td>
+        <td>Core MIT eligibility requirement</td>
+        <td>Flag MIT gate, halt Div 6 workflow, route to specialist</td>
+      </tr>
+      <tr>
+        <td>Licensed fund manager or responsible entity</td>
+        <td>MIT operator requirement</td>
+        <td>Flag MIT gate, halt Div 6 workflow, route to specialist</td>
+      </tr>
+      <tr>
+        <td>AMIT choice in place (ATO records)</td>
+        <td>Confirms AMIT regime applies</td>
+        <td>Flag AMIT gate, halt immediately, specialist referral mandatory</td>
+      </tr>
+      <tr>
+        <td>Non-resident unitholders with MIT withholding statements</td>
+        <td>Strong MIT indicator</td>
+        <td>Flag MIT withholding gate, adviser review before proceeding</td>
+      </tr>
+      <tr>
+        <td>Unit pricing statements referencing AMIT adjustments</td>
+        <td>AMIT regime in operation</td>
+        <td>Flag AMIT gate, halt immediately, specialist referral mandatory</td>
+      </tr>
+      <tr>
+        <td>Closely held unit trust, 4 unitholders, no corporate responsible entity</td>
+        <td>MIT unlikely — proceed on Div 6 path</td>
+        <td>MIT gate PASS (negative), continue unit trust workflow</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <p><strong>Out of scope — specialist referral:</strong> If the trust-orchestrator detects any MIT or AMIT indicator, all Division 6 calculations halt. The distribution-engine does not compute s97 shares. The streaming-agent does not run. The orchestrator generates a specialist referral notice identifying the indicators detected and the Div 275 or Div 276 provisions that may apply. The practitioner decides whether to engage an MIT/AMIT specialist before any further work proceeds on the file.</p>
+  </div>
+
+  <div class="callout tip">
+    <p><strong>My take:</strong> The boundary between a large closely-held unit trust and a managed investment scheme is not always obvious from the deed alone. A trust with 20 or 30 unitholders, professional trustee services, and a diversified investment portfolio can attract MIT eligibility questions even if the parties never intended to operate within the MIT regime. I recommend that any unit trust with more than ten unrelated unitholders, or with unitholders who are themselves managed funds, be reviewed against the Div 275 criteria before any Division 6 workflow proceeds. The cost of a false negative — advising on Div 6 rules for a trust that should be on the MIT regime — is significant both for the client and for the practice's professional obligations.</p>
+  </div>
+
+  <hr/>
+
+  <h4>Worked example 11-D — trust-orchestrator MIT gate detection (assumed-fact illustration)</h4>
+
+  <p><strong>Assumed facts:</strong> A new file arrives for the Meridian Property Unit Trust. The trust deed names a corporate trustee, Meridian Funds Management Pty Ltd, which holds an Australian financial services licence (AFSL) and acts as responsible entity for three registered managed investment schemes under the Corporations Act 2001. The Meridian Property Unit Trust has 450 unitholders including both retail and wholesale investors. The unitholders receive annual tax statements referencing "AMIT member components" and "cost base adjustments." The engaging partner passes the file to the agentic workflow for distribution analysis.</p>
+
+  <p><strong>Agent invocation:</strong></p>
+
+  <pre><code>trust-orchestrator.classify_trust({
+  trust_id: "meridian-property-unit-trust",
+  deed_model: {
+    trustee: "Meridian Funds Management Pty Ltd",
+    trustee_has_afsl: true,
+    responsible_entity_status: "registered_under_corps_act",
+    registered_mis_schemes: 3
+  },
+  unit_register_size: 450,
+  tax_statements_reference_amit: true,
+  cost_base_adjustment_statements: true
+})
+
+// Gate: MIT-ELIGIBILITY-CHECK
+// trustee_has_afsl: true
+// responsible_entity_status: registered — TRIGGER
+// Gate fires: MIT-DETECTED
+
+// Gate: AMIT-INDICATOR-CHECK
+// tax_statements_reference_amit: true — TRIGGER
+// Gate fires: AMIT-CONFIRMED
+
+trust-orchestrator.flag_mit_routing({
+  trust_id: "meridian-property-unit-trust",
+  indicators_detected: [
+    "AFSL-holding responsible entity",
+    "AMIT member component tax statements",
+    "Cost base adjustment statements"
+  ],
+  action: "HALT_ALL_DIV6_WORKFLOW",
+  referral: {
+    regime: "Div 275 / Div 276 ITAA 1997",
+    specialist_required: true,
+    adviser_notification: "Trust appears to operate under AMIT regime. Division 6 analysis is not applicable. Specialist MIT/AMIT adviser referral required before any distribution or tax return work proceeds."
+  }
+})
+
+// distribution-engine: NOT INVOKED
+// streaming-agent: NOT INVOKED
+// All outputs: BLOCKED pending specialist review</code></pre>
+
+  <p><strong>What this illustrates:</strong> The trust-orchestrator's MIT gate fires before any distribution computation begins. Once AMIT indicators are confirmed, the entire Division 6 workflow is blocked. No figures are produced, no streaming analysis is run, and no s97 shares are computed. The gate is a hard stop, not an advisory. The practitioner receives a referral notice with the specific indicators and the relevant statutory provisions, so they can make an informed decision about next steps.</p>
+
+  <hr/>
+
+  <h3 id="11.6">trust-orchestrator routing for unit trust workflows</h3>
+
+  <p>The trust-orchestrator's routing table for unit trusts differs materially from the discretionary trust routing table. Understanding where the paths diverge — and why — is essential for any practice that handles both trust types within the same agentic infrastructure.</p>
+
+  <p>The key differences arise from three structural facts of unit trusts: entitlement is fixed (no resolution required), streaming is the exception (deed-gated), and the MIT boundary must be checked at intake. These three facts drive three distinct routing differences.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Workflow step</th>
+        <th>Discretionary trust path</th>
+        <th>Unit trust path</th>
+        <th>Reason for difference</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Intake classification</td>
+        <td>Trust type flag: discretionary</td>
+        <td>Trust type flag: unit_trust — then MIT gate check</td>
+        <td>MIT gate is unit-trust-specific; no equivalent for discretionary trusts</td>
+      </tr>
+      <tr>
+        <td>Entitlement source</td>
+        <td>Trustee resolution (deed-authorised)</td>
+        <td>Unit register at income year end</td>
+        <td>No resolution required — proportion is fixed</td>
+      </tr>
+      <tr>
+        <td>s99A risk check</td>
+        <td>High — runs before resolution gate</td>
+        <td>Low — runs only if unit register gap detected</td>
+        <td>Unit trust cannot have an "undistributed" income problem unless register is incomplete</td>
+      </tr>
+      <tr>
+        <td>Streaming pre-check</td>
+        <td>Deed authorisation check (standard)</td>
+        <td>Deed streaming clause check + proportion consistency check</td>
+        <td>Unit trust streaming is doubly constrained: deed must allow it AND allocation must respect fixed proportions</td>
+      </tr>
+      <tr>
+        <td>CGT discount pathway</td>
+        <td>Streaming or proportionate via Subdiv 115-C</td>
+        <td>Proportionate (default) or streaming if deed allows — same Subdiv 115-C rules apply</td>
+        <td>Same statutory provisions, different default — unit trust defaults to proportionate</td>
+      </tr>
+      <tr>
+        <td>Non-resident unitholder flag</td>
+        <td>s98 trustee assessment path</td>
+        <td>s98 trustee assessment path + MIT withholding check</td>
+        <td>Non-resident unitholders in a unit trust raise MIT eligibility questions</td>
+      </tr>
+      <tr>
+        <td>Distribution engine invocation</td>
+        <td>After valid resolution confirmed</td>
+        <td>Immediately after MIT gate PASS and unit register validated</td>
+        <td>No resolution required — engine proceeds directly to proportion computation</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <pre><code>// trust-orchestrator routing table: unit trust vs discretionary trust
+
+function route_trust_workflow(trust_id, trust_type) {
+
+  if (trust_type === "unit_trust") {
+
+    // Step 1: MIT gate — must pass before any Division 6 work
+    const mit_result = run_gate("MIT-ELIGIBILITY-CHECK", trust_id)
+    if (mit_result.status === "DETECTED") {
+      return flag_mit_routing(trust_id, mit_result.indicators)
+      // HALT — do not proceed
+    }
+
+    // Step 2: Read unit register — no resolution needed
+    const register = distribution_engine.read_unit_register(trust_id)
+    run_gate("UNIT-REGISTER-READ", register)
+
+    // Step 3: Compute s97 shares directly
+    const s97_shares = distribution_engine.compute_s97_shares(trust_id, register)
+    run_gate("S97-PROPORTION-CHECK", s97_shares)
+
+    // Step 4: Streaming — only if deed power confirmed
+    const streaming_power = read_deed_model(trust_id, "streaming_power_clause")
+    if (streaming_power.present) {
+      streaming_agent.run(trust_id, s97_shares)
+      run_gate("STREAMING-CONSISTENCY-CHECK", streaming_agent.output)
+    }
+    // If no streaming power: proportionate method applies automatically
+
+    // Step 5: CGT discount via Subdiv 115-C
+    distribution_engine.compute_cgt_discount_flow(trust_id, s97_shares)
+    run_gate("CGT-DISCOUNT-ELIGIBILITY", trust_id)
+
+    return route_to_workpapers(trust_id, s97_shares)
+
+  } else if (trust_type === "discretionary") {
+
+    // Step 1: Confirm valid resolution before any computation
+    const resolution = read_trustee_resolution(trust_id)
+    run_gate("RESOLUTION-VALIDITY-CHECK", resolution)
+
+    // Step 2: s99A risk check — high priority before proceeding
+    run_gate("S99A-RISK-CHECK", trust_id, resolution)
+
+    // Step 3: Compute s97 shares from resolution
+    const s97_shares = distribution_engine.compute_s97_from_resolution(trust_id, resolution)
+
+    // Step 4: Streaming — deed-authorised, then Subdiv 115-C rules
+    // ... (see Chapter 9 for discretionary trust streaming)
+
+    return route_to_workpapers(trust_id, s97_shares)
+  }
+}</code></pre>
+
+  <div class="callout">
+    <p><strong>Routing accuracy is not optional:</strong> Applying the discretionary trust workflow to a unit trust — or vice versa — produces incorrect outputs that will not be caught by the engine's internal validation checks, because those checks are designed for the path they operate on. The trust type classification at intake is the single most consequential decision in the routing table. If the trust type flag is wrong, every downstream output is wrong. Verify the flag against the deed before any workflow proceeds.</p>
+  </div>
+
+  <p>The streaming-agent operates differently in unit trust context than in discretionary trust context. In a discretionary trust, the streaming-agent receives the trustee's proposed allocation and validates it against Subdiv 115-C requirements. In a unit trust, the streaming-agent first checks whether streaming power exists in the deed, then constructs the maximum permissible allocation based on each unitholder's fixed proportion. The adviser reviews the engine-computed maximum, not a trustee-proposed figure, because the trustee in a unit trust does not have the discretion to propose an allocation that departs from the fixed proportions.</p>
+
+  <p>The distribution-engine's handling of the Bamford distinction — computing net income under s95 and trust income separately — applies in both trust types. FCT v Bamford [2010] HCA 10 is equally applicable to unit trusts. The engine maintains the s95 net income ledger and the trust income ledger in parallel, regardless of trust type. The difference is in how the trust income ledger is used: in a discretionary trust, it feeds into the resolution validation process; in a unit trust, it feeds directly into the proportionate allocation calculation without a resolution step.</p>
+
+  <div class="callout tip">
+    <p><strong>My take:</strong> Practitioners who work primarily with discretionary trusts sometimes underestimate the complexity of a unit trust file with multiple income characters and a mixed unitholder base — individuals, SMSFs, and companies all holding units in the same trust. The fixed entitlement structure removes the trustee's discretion, but it does not simplify the income character analysis. You still need to track every income character through the s95 computation, map the correct discount rate to each unitholder type, and produce separate assessable figures for each return. The engine handles the calculation, but the practitioner must ensure that the entity type flags for each unitholder are correct at intake. A wrong entity type flag — for example, treating an SMSF in pension phase as an accumulation fund — produces an incorrect CGT discount rate and an incorrect s97 assessable figure in the member's return. The gate sequence catches proportion errors and MIT indicators, but it cannot catch an incorrectly classified unitholder. That verification is yours.</p>
+  </div>
+
+  <p>The interaction between unit trusts and the non-resident provisions in s98 is worth noting briefly. Where a unitholder is a non-resident of Australia, the trustee is assessed under s98 on that unitholder's proportionate share of net income. The s98 assessment rate depends on the unitholder's country of residence and any applicable double tax agreement. The trust-orchestrator flags non-resident unitholders at intake and routes their s98 computation to a separate path within the distribution-engine. Non-resident unitholders in a unit trust also trigger the MIT withholding check, because a unit trust with non-resident unitholders that meets other MIT criteria may be subject to the MIT withholding rules under Div 840 rather than the s98 regime. The gate sequence halts if MIT withholding indicators are detected.</p>
+
+  <pre><code>// Non-resident unitholder gate sequence
+
+trust-orchestrator.check_nonresident_unitholders({
+  trust_id: "okafor-unit-trust",
+  unit_register: register,
+  residency_flags: {
+    sasha:  "australian_resident",
+    robert: "australian_resident",
+    wei:    "australian_resident",   // corporate trustee: Aust resident
+    priya:  "australian_resident"
+  }
+})
+
+// Gate: NONRESIDENT-UNITHOLDER-CHECK
+// All unitholders: Australian resident — no s98 path triggered
+// No MIT withholding indicators detected
+// Gate: PASS — continue standard unit trust s97 workflow
+
+// If any unitholder were non-resident:
+// Gate: NONRESIDENT-UNITHOLDER-CHECK — TRIGGERED
+// Sub-gate: MIT-WITHHOLDING-CHECK — runs before s98 computation
+// If MIT-WITHHOLDING-CHECK indicators detected: HALT, specialist referral
+// If no MIT-WITHHOLDING-CHECK indicators: route to s98 computation path</code></pre>
+
+  <p>The chapter has covered the full unit trust workflow within the Division 6 framework: the fixed entitlement structure and its automatic s97 consequences, the mechanics of the s97 per unit calculation under the determinism-first principle, the constrained role of streaming where the deed permits it, the Subdiv 115-C CGT discount pathway for unitholders of different entity types, the MIT and AMIT out-of-scope boundary and the hard halt the trust-orchestrator imposes when indicators are detected, and the complete routing table that distinguishes the unit trust workflow from the discretionary trust workflow at every material decision point.</p>
+
+  <p>Every figure in this chapter is a distribution-engine output. Every routing decision is a trust-orchestrator decision. Every streaming allocation is subject to the deed power gate and the consistency check gate. The practitioner's role is to verify the inputs — the unit register, the entity type flags, the deed model, the MIT indicators — and to review the engine outputs before they reach the client or any return. The agents handle the computation and the routing. You handle the judgment.</p>
+
+  <div class="callout tip">
+    <p><strong>My take:</strong> The unit trust is, in one sense, the simplest trust structure to analyse under Division 6 — the proportion is fixed, the s97 formula is mechanical, and there is no year-end discretion exercise to validate. In another sense, it is the most demanding structure to configure correctly in an agentic workflow, because every error in the input layer — a wrong unit count, a wrong entity type, a missed MIT indicator — flows directly into the assessment figures without the intervention of a trustee resolution that might expose the error. Build your intake validation for unit trusts with the same rigour you apply to the Bamford reconciliation for discretionary trusts. The fixed entitlement structure rewards accurate inputs and punishes sloppy ones at the same rate.</p>
+  </div>
+
+  <div class="callout tip"><p><strong>Next:</strong> Chapter 12 covers testamentary trusts — the Division 6 rules that apply to trusts created by will, the income tax concessions available for minor beneficiaries under s102AG, and how the trust-orchestrator handles the transition from deceased estate administration to ongoing testamentary trust operation.</p></div>
+</section>

@@ -1,0 +1,465 @@
+<section class="content" id="chapter-03">
+  <h2 class="section-title"><span class="num">03</span> Distribution Resolutions and the 30 June Deadline</h2>
+  <p class="section-en">The resolution deadline, writing requirements, sufficiency of certainty, and what the agent cannot do</p>
+  <p class="section-intro">The distribution resolution is the instrument that turns a trustee's discretion into a present entitlement. Get it right and s97 applies — the beneficiary is taxed on their share of the trust's net income. Get it wrong — miss the deadline, leave the description ambiguous, fail to execute the minutes — and no present entitlement exists. The default fallback is s99A: trustee assessed at 45% plus 2% Medicare levy, 47% effective as at June 2026 (verify before relying). That is the consequence of a defective resolution. This chapter covers the deadline, the formal requirements, and the workflow the distribution-resolution-agent runs to draft compliant minutes for practitioner review. The agent drafts. The registered tax agent reviews. The trustee signs. That sequence is not negotiable.</p>
+
+  <h3 id="03.1">The 30 June deadline — read the deed first</h3>
+
+  <p>The default deadline for making a distribution resolution is 30 June of the income year. That is the ATO's position and reflects the requirement under general trust law that present entitlement arise no later than year-end. But 30 June is the ceiling, not a safe harbour date in all cases.</p>
+
+  <p>Read the trust deed first. This is not a formality. Some deeds impose a resolution deadline earlier than 30 June — a trustee meeting date, a date tied to the accountant's review, or a date stated as a number of days before 30 June. A deed that requires a resolution by 28 June gives you 28 June. Missing that date and purporting to resolve on 29 June does not cure the defect — the resolution is outside the deed's authority and the entitlement is invalid. The deed governs. The engine cannot fix a missed deed deadline after the fact.</p>
+
+  <p>The distribution-resolution-agent reads the deed clause on first run and extracts the resolution deadline as a parameter. If the deed is silent on deadline (common in older deeds), the agent defaults to 30 June and flags that assumption for H3 review. Where the deed states an explicit earlier date, the agent sets that date as the hard deadline and will not generate a resolution backdated past it.</p>
+
+  <pre><code>  # Practitioner slash command — initiate resolution workflow
+  /trust resolution-prep \
+    --trust "Singh Discretionary Trust" \
+    --deed-path "./deeds/singh-trust-deed-2019.pdf" \
+    --deed-clause "cl.14" \
+    --income-year "2025-26" \
+    --resolution-deadline "auto"</code></pre>
+
+  <p>The <code>--resolution-deadline "auto"</code> flag tells trust-orchestrator to extract the deadline from the deed clause supplied. The output is a resolution-deadline envelope: the clause number, the extracted date, and a flag indicating whether the date is deed-imposed or the statutory default.</p>
+
+  <pre><code>  # trust-orchestrator — resolution-deadline envelope output
+  {
+    "trust": "Singh Discretionary Trust",
+    "deed_clause": "cl.14",
+    "deadline_source": "deed_express",
+    "deadline_date": "2026-06-28",
+    "statutory_default": "2026-06-30",
+    "gap_days": 2,
+    "flag": "DEED_EARLIER_THAN_STATUTORY",
+    "h3_required": true,
+    "note": "Deed cl.14 requires resolution by 28 June. Statutory default is 30 June. Use deed date. H3 review required before proceeding."
+  }</code></pre>
+
+  <div class="callout warning">
+    <p><strong>Warning:</strong> A deed deadline of 28 June is not a minor variation. If you draft the resolution on 29 June, the trustee's discretion was exercised outside the power conferred by the deed. No present entitlement arises. The s99A fallback applies at 47% effective. Read the deed before you open the resolution template.</p>
+  </div>
+
+  <div class="callout">
+    <p><strong>My take:</strong> I run the resolution-prep command in May for every trust I manage, not June. That two-month buffer lets me surface deed anomalies — split trustee signatures, unusual consensus requirements, early deadlines — before the pressure of year-end removes the room to fix them.</p>
+  </div>
+
+  <table>
+    <caption><span class="table__number">Table 3.1</span> Resolution deadline sources — hierarchy as at June 2026 (verify against the specific deed before relying)</caption>
+    <thead>
+      <tr>
+        <th>Deadline source</th>
+        <th>Authority</th>
+        <th>Overrides</th>
+        <th>Agent behaviour</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Deed express date</td>
+        <td>Trust deed, relevant clause</td>
+        <td>Statutory default and any later date</td>
+        <td>Uses deed date as hard deadline; flags DEED_EARLIER_THAN_STATUTORY if before 30 June</td>
+      </tr>
+      <tr>
+        <td>Statutory default</td>
+        <td>General trust law / ATO position</td>
+        <td>Nothing — this is the ceiling</td>
+        <td>Uses 30 June where deed is silent; flags DEADLINE_DEFAULT for H3 review</td>
+      </tr>
+      <tr>
+        <td>Agent default without deed</td>
+        <td>None — unsafe assumption</td>
+        <td>Cannot override anything</td>
+        <td>Will not proceed without a deed clause reference; escalates to H3 and requests deed review</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3 id="03.2">No backdating — present entitlement by year-end</h3>
+
+  <p>Present entitlement must exist by the end of the income year: s 97 ITAA 1936 applies to a share of the net income "of that year of income", and a resolution made after 30 June cannot create it. A document dated 30 June but executed on 2 July is not an effective resolution, and documents cannot be backdated. The question is whether the resolution was made — meaning the trustee actually exercised the discretion — by the deadline. A signature date is evidence, not proof. Where the evidence is inconsistent, the ATO will look at the full factual matrix: email trails, board minutes, diary entries, time-stamps on the draft document. (Cite: s 97/s 95A ITAA 1936; ATO web guidance "Trust distributions to beneficiaries". TD 2012/22 addresses a different question — the proportionate approach to a beneficiary's share of net income, with a 2023 addendum on variation-of-income resolutions following Lewski v FCT [2017] FCAFC 145 — and may be cited for that rule, not for the no-backdating position.)</p>
+
+  <p>The distribution-resolution-agent builds a contemporaneous audit trail for exactly this reason. Every drafting action is time-stamped by the audit-trail-agent. The draft, the H3 review, the final version, and the execution instruction all carry Unix timestamps and are written to the provenance envelope. If the ATO later examines the resolution, the practice can show a continuous, dated record from draft to execution before the deadline.</p>
+
+  <pre><code>  # audit-trail-agent — provenance envelope for resolution event
+  {
+    "event": "resolution_draft_created",
+    "trust": "Singh Discretionary Trust",
+    "income_year": "2025-26",
+    "agent": "distribution-resolution-agent",
+    "timestamp_utc": "2026-06-15T09:14:33Z",
+    "deadline": "2026-06-28",
+    "days_remaining": 13,
+    "draft_hash": "sha256:e3b0c44298fc1c149afb...",
+    "status": "PENDING_H3_REVIEW"
+  }</code></pre>
+
+  <div class="callout">
+    <p><strong>My take:</strong> The backdating problem is not usually deliberate fraud. It is the rushed accountant who emails the client a resolution template on 1 July, the client signs it, and everyone assumes it is fine because the resolution is "dated 30 June." It is not fine. The ATO's position is clear, and it has had this position for over a decade. The agent's timestamp chain makes the execution date visible and irreversible. That is its purpose.</p>
+  </div>
+
+  <p>The no-backdating rule has a practical corollary: the agent never generates a resolution with a date field that the user can manually override. The resolution date is populated from the audit-trail-agent's timestamp at the moment of trustee execution, not from a user-supplied date. This is a deliberate constraint in the workflow design. The engine owns the date.</p>
+
+  <pre><code>  # distribution-resolution-agent — date-lock rule
+  {
+    "resolution_date_field": "LOCKED",
+    "date_source": "audit_trail_agent_execution_timestamp",
+    "user_override_permitted": false,
+    "rule_citation": "s 97 ITAA 1936; ATO trust-distribution guidance",
+    "note": "Resolution date is set at trustee execution. Backdating is not permitted. Any attempt to manually set a past date will trigger H1 escalation."
+  }</code></pre>
+
+  <h3 id="03.3">Formal requirements — writing, certainty, signing</h3>
+
+  <p>Three formal requirements must be satisfied for a distribution resolution to create a valid present entitlement: the resolution must be in writing, it must be sufficiently certain, and it must be properly executed.</p>
+
+  <p><strong>In writing.</strong> An oral resolution does not create a present entitlement in a discretionary trust. The resolution must be documented before the deadline. A trustee meeting that concludes with a verbal agreement to "sort out the minutes later" does not satisfy the requirement if the minutes are finalised after 30 June.</p>
+
+  <p><strong>Sufficiently certain.</strong> The resolution must identify the beneficiary and the amount or share with sufficient clarity that a court could determine the entitlement without further evidence of the trustee's subjective intention. This is where many resolutions fail silently. A resolution that says "we resolve to distribute the trust's income to such beneficiaries as the trustee shall determine" is not sufficiently certain — no beneficiary is identified. A resolution that says "we resolve to distribute 40% of the trust's distributable income to Wei Singh" is certain as to both beneficiary and share.</p>
+
+  <p>Description by class can be sufficient. "The children of Sasha and Nathan" is sufficiently certain where those children are ascertainable at the time of the resolution. "Any person the trustee considers appropriate" is not sufficient — it defers the identification step to after the resolution, defeating the requirement.</p>
+
+  <p><strong>Properly executed.</strong> Execution requirements depend on the deed. Most deeds require all trustees to sign, or require a resolution passed at a duly convened trustee meeting. Corporate trustees require the directors to execute in accordance with the company's constitution and s 127 of the Corporations Act 2001. The distribution-resolution-agent reads the execution requirements from the deed clause and generates the signature block accordingly.</p>
+
+  <table>
+    <caption><span class="table__number">Table 3.2</span> Certainty sufficiency — examples as at June 2026</caption>
+    <thead>
+      <tr>
+        <th>Beneficiary description</th>
+        <th>Sufficient?</th>
+        <th>Reason</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>"Wei Singh — 40% of distributable income"</td>
+        <td>Yes</td>
+        <td>Named beneficiary, defined share — both elements present</td>
+      </tr>
+      <tr>
+        <td>"The children of Sasha and Nathan"</td>
+        <td>Yes (if ascertainable)</td>
+        <td>Class is ascertainable at resolution date — present entitlement can be determined</td>
+      </tr>
+      <tr>
+        <td>"Such beneficiaries as the trustee determines"</td>
+        <td>No</td>
+        <td>No beneficiary identified — resolution defers the discretion, creating no entitlement</td>
+      </tr>
+      <tr>
+        <td>"Chloe — a reasonable amount"</td>
+        <td>No</td>
+        <td>Amount is not determinable — "reasonable" imports a further judgement not made in the resolution</td>
+      </tr>
+      <tr>
+        <td>"Nathan — the balance after other entitlements"</td>
+        <td>Yes (with care)</td>
+        <td>Residual entitlement is ascertainable once other amounts are fixed — deed must authorise residual distribution</td>
+      </tr>
+      <tr>
+        <td>"Any beneficiary the trustee thinks appropriate"</td>
+        <td>No</td>
+        <td>Identity not resolved — this is a blank cheque, not a distribution</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <p><strong>My take:</strong> The "reasonable amount" trap is more common than practitioners expect. I have seen resolutions from well-credentialed practices that resolve to distribute "a fair share of income" to a beneficiary. That is not certain. The distribution-resolution-agent's certainty checker will flag it as INSUFFICIENT and will not proceed to drafting minutes. That is the right call. Fix the description before the deadline — not after.</p>
+  </div>
+
+  <h3 id="03.4">The distribution-resolution-agent workflow</h3>
+
+  <p>The distribution-resolution-agent is invoked by trust-orchestrator after the trust's income-type schedule is assembled and the beneficiary list is verified. Its job is narrow: draft compliant resolution minutes for a specified set of beneficiaries and amounts, building on the deed clause authority, the certainty requirements, and the execution requirements extracted from the deed. It does not determine who receives what. That is the trustee's decision, made by the registered tax agent's client. The agent drafts the expression of that decision in compliant form.</p>
+
+  <pre><code>  # trust-orchestrator — fan-out to distribution-resolution-agent
+  Task({
+    agent: "distribution-resolution-agent",
+    inputs: {
+      trust: "Singh Discretionary Trust",
+      income_year: "2025-26",
+      deed_clause_distribution: "cl.14",
+      deed_clause_execution: "cl.22",
+      resolution_deadline: "2026-06-28",
+      beneficiaries: [
+        { name: "Wei Singh", entitlement: "40_pct_distributable" },
+        { name: "Chloe Singh", entitlement: "35_pct_distributable" },
+        { name: "Nathan Singh", entitlement: "balance" }
+      ],
+      distributable_income_estimate: "engine_required",
+      streaming_election: false
+    },
+    gates: ["H3_PRACTITIONER_REVIEW", "H1_REGISTERED_AGENT_SIGN_OFF"]
+  })</code></pre>
+
+  <p>Note that <code>distributable_income_estimate</code> is set to <code>"engine_required"</code>. The distribution-resolution-agent does not compute distributable income. It calls the distribution-engine and uses the engine's output to populate the resolution's income figures. The engine owns the figure.</p>
+
+  <pre><code>  # distribution-engine call — distributable income estimate
+  engine.call({
+    tool: "distribution_engine",
+    function: "compute_distributable_income",
+    inputs: {
+      trust: "Singh Discretionary Trust",
+      income_year: "2025-26",
+      accounting_income: 185000,
+      adjustments_schedule: "./schedules/singh-2526-adjustments.json"
+    },
+    output: {
+      distributable_income: 185000,
+      net_income_tax: 162400,
+      note: "Distributable income and net income differ — Bamford [2010] HCA 10 applies.",
+      as_at: "2026-06-15",
+      verify_before_relying: true
+    }
+  })</code></pre>
+
+  <p>The agent then drafts the minutes. The draft includes: the trust name, the income year, the deed clauses authorising the resolution and the execution, the resolution date (locked to execution timestamp), each beneficiary's name or description and entitlement, a representation that the entitlement descriptions are sufficiently certain, and the signature block reflecting the deed's execution requirements.</p>
+
+  <pre><code>  # distribution-resolution-agent — draft resolution output (excerpt)
+  {
+    "document_type": "trustee_resolution_draft",
+    "trust": "Singh Discretionary Trust",
+    "income_year": "2025-26",
+    "deed_authority": {
+      "distribution_power": "cl.14",
+      "execution_requirement": "cl.22 — all trustees must sign"
+    },
+    "resolution_date": "LOCKED — set at execution",
+    "distributions": [
+      {
+        "beneficiary": "Wei Singh",
+        "entitlement_type": "percentage",
+        "percentage": 40,
+        "distributable_income_basis": 185000,
+        "notional_amount": 74000,
+        "certainty_check": "PASS",
+        "note": "Amount is notional — engine figure. Actual entitlement based on final distributable income."
+      },
+      {
+        "beneficiary": "Chloe Singh",
+        "entitlement_type": "percentage",
+        "percentage": 35,
+        "notional_amount": 64750,
+        "certainty_check": "PASS"
+      },
+      {
+        "beneficiary": "Nathan Singh",
+        "entitlement_type": "balance",
+        "certainty_check": "PASS",
+        "note": "Residual — ascertainable once Wei and Chloe entitlements fixed. Deed cl.14 authorises residual distribution."
+      }
+    ],
+    "status": "DRAFT_PENDING_H3_REVIEW",
+    "agent": "distribution-resolution-agent",
+    "timestamp_utc": "2026-06-15T09:44:12Z"
+  }</code></pre>
+
+  <p>At this point, the workflow pauses. The draft is complete. The H3 gate fires.</p>
+
+  <h3 id="03.5">H3 and H1 gates for resolutions</h3>
+
+  <p>The resolution workflow involves two human gates in sequence. They are not interchangeable.</p>
+
+  <p><strong>H3 — practitioner review.</strong> The H3 gate fires when the distribution-resolution-agent completes the draft. A practitioner — typically the accountant handling the trust file — reviews the draft before it proceeds. The H3 review covers: correctness of deed clauses cited, accuracy of beneficiary descriptions, sufficiency of certainty for each entitlement, reasonableness of the income estimate, and confirmation that the resolution deadline has not passed. The H3 reviewer does not need to be the registered tax agent. They need to be a qualified practitioner with trust deed competence for the specific trust.</p>
+
+  <p><strong>H1 — registered tax agent sign-off.</strong> The H1 gate fires before the resolution is sent to the trustee for execution. The H1 review is the registered tax agent's non-delegable step. The registered tax agent confirms that the resolution is legally sufficient, that the distribution pattern is consistent with the trust's tax compliance position, and that any red-flag issues — non-resident beneficiaries, corporate beneficiaries with UPE implications, streaming elections not yet filed — have been identified and addressed. Only after the H1 gate clears does the execution instruction issue to the trustee.</p>
+
+  <pre><code>  # H3 gate — practitioner review instruction
+  {
+    "gate": "H3",
+    "trigger": "resolution_draft_complete",
+    "reviewer_role": "practitioner_with_trust_competence",
+    "review_items": [
+      "Deed clauses cl.14 (distribution) and cl.22 (execution) — correct?",
+      "Beneficiary descriptions — sufficiently certain?",
+      "Income estimate $185,000 — reasonable for 2025-26?",
+      "Resolution deadline 28 June 2026 — not yet passed?",
+      "Non-resident beneficiary flag — none flagged; confirm"
+    ],
+    "outcome_required": "APPROVED or REVISION_REQUIRED",
+    "next_step_on_approval": "H1_REGISTERED_AGENT_REVIEW"
+  }</code></pre>
+
+  <pre><code>  # H1 gate — registered tax agent review instruction
+  {
+    "gate": "H1",
+    "trigger": "H3_approved",
+    "reviewer_role": "registered_tax_agent",
+    "review_items": [
+      "Resolution legally sufficient for present entitlement — confirm",
+      "Distribution pattern consistent with 2025-26 tax compliance position?",
+      "Corporate beneficiary UPE — none in this resolution; confirm",
+      "Streaming election status — no streaming elected; proportionate applies",
+      "s100A pre-screen — refer to s100a-agent output before approving",
+      "Execution to trustee — clear to issue?"
+    ],
+    "outcome_required": "APPROVED — execution instruction to trustee",
+    "non_delegable": true,
+    "tpb_note": "This is a registered tax agent act under the Tax Agent Services Act 2009."
+  }</code></pre>
+
+  <div class="callout tip">
+    <p><strong>Tip:</strong> Run the s100a-agent pre-screen before the H1 gate fires on the resolution. If the distribution pattern raises a red zone flag under PCG 2022/2, the H1 gate should pause on the resolution and route to legal advice before the trustee executes. A signed resolution with a red zone s100A exposure does not suspend the s100A risk — it crystallises the distribution and makes the exposure harder to unwind.</p>
+  </div>
+
+  <h3 id="03.6">Common traps and how the agent flags them</h3>
+
+  <p>The distribution-resolution-agent runs a trap-check on every resolution draft before escalating to H3. The trap-check covers the four failure modes that most commonly produce defective resolutions in practice.</p>
+
+  <table>
+    <caption><span class="table__number">Table 3.3</span> Common resolution traps and agent flags — as at June 2026</caption>
+    <thead>
+      <tr>
+        <th>Trap</th>
+        <th>Description</th>
+        <th>Agent flag</th>
+        <th>Consequence if unresolved</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Late resolution</td>
+        <td>Resolution made or finalised after the deed deadline (or after 30 June where the deed is silent)</td>
+        <td>DEADLINE_BREACH — blocks resolution generation; escalates to H1</td>
+        <td>No present entitlement; s99A applies at 47% effective</td>
+      </tr>
+      <tr>
+        <td>Ambiguous beneficiary</td>
+        <td>Description does not identify a specific person or ascertainable class</td>
+        <td>CERTAINTY_FAIL — draft not generated; requests revised description</td>
+        <td>Resolution invalid; no present entitlement</td>
+      </tr>
+      <tr>
+        <td>Unexecuted minutes</td>
+        <td>Draft minutes generated but trustee has not signed by deadline</td>
+        <td>EXECUTION_PENDING_FLAG — deadline countdown; H1 escalation if &lt; 3 days to deadline</td>
+        <td>No present entitlement; same as no resolution</td>
+      </tr>
+      <tr>
+        <td>Non-resident beneficiary</td>
+        <td>A beneficiary who is not a resident of Australia for tax purposes receives a distribution</td>
+        <td>NON_RESIDENT_FLAG — routes to H3 with s98 note; separate withholding review required</td>
+        <td>s98 applies — trustee assessed at non-resident rates; withholding obligations may apply</td>
+      </tr>
+      <tr>
+        <td>Discretionary vs fixed confusion</td>
+        <td>Resolution attempts to override fixed entitlements under a unit trust structure</td>
+        <td>FIXED_ENTITLEMENT_CONFLICT — blocks resolution; flags trust type mismatch</td>
+        <td>Resolution has no effect on fixed entitlements; potential deed invalidity</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <hr />
+
+  <p><strong>Worked Example 1 — assumed-fact illustration</strong></p>
+  <p>Singh Discretionary Trust. Income year 2025-26. Trustees: Sasha Singh and Nathan Singh (individual co-trustees). Trust deed cl.14: distribution power; cl.22: all trustees must sign. Trust deed silent on resolution deadline — statutory default applies (30 June 2026).</p>
+  <p>On 20 June 2026, Sasha asks Nathan to draft the distribution resolution for the year. Nathan runs the resolution-prep command. trust-orchestrator extracts the deed deadline as 30 June 2026 (statutory default, deed silent). distribution-resolution-agent is invoked with beneficiaries Wei (40%), Chloe (35%), Nathan (balance). Distributable income estimate: $185,000 from the distribution-engine. Draft resolution generated at 09:44 UTC. H3 gate fires — the accountant (not Nathan) reviews the draft, approves certainty of all three descriptions. H1 gate fires — the registered tax agent reviews the distribution pattern and s100a-agent pre-screen output (GREEN). Registered tax agent approves. Execution instruction issued to Sasha and Nathan on 24 June. Both trustees sign on 25 June. Audit-trail-agent records execution timestamp: 25 June 2026 at 14:22 UTC — within the 30 June deadline. Resolution is valid.</p>
+  <p><strong>What this illustrates:</strong> The distribution-resolution-agent runs the certainty check, calls the distribution-engine for the income estimate, and builds the audit trail. The H3 gate (practitioner review) and the H1 gate (registered tax agent) fire in sequence before execution. The engine owns the income figure — not the agent, not the trustee's recollection.</p>
+
+  <hr />
+
+  <p><strong>Worked Example 2 — assumed-fact illustration</strong></p>
+  <p>Singh Discretionary Trust. Same trust. Income year 2025-26. On 28 June 2026, Sasha discovers that the accountant inadvertently drafted a resolution with the following beneficiary description: "The Singh family, as to such amounts as the trustee considers appropriate in the circumstances." Nathan has not yet signed.</p>
+
+  <pre><code>  # distribution-resolution-agent — certainty check output
+  {
+    "certainty_check": "FAIL",
+    "flag": "AMBIGUOUS_BENEFICIARY",
+    "description_reviewed": "The Singh family, as to such amounts as the trustee considers appropriate in the circumstances",
+    "failure_reason": [
+      "Beneficiary: 'The Singh family' is not an ascertainable class without a deed definition — Singh family members are not specified",
+      "Amount: 'such amounts as the trustee considers appropriate' defers determination — not sufficiently certain"
+    ],
+    "resolution_generated": false,
+    "action_required": "Revise beneficiary descriptions to name specific persons or an ascertainable class, with defined amounts or percentages",
+    "deadline_remaining_days": 2,
+    "escalation": "H3_IMMEDIATE — deadline pressure; practitioner review required now"
+  }</code></pre>
+
+  <p>H3 gate fires immediately — deadline pressure flag (2 days remaining). The practitioner revises the description: Wei Singh (40%), Chloe Singh (35%), Nathan Singh (balance). The agent re-runs the certainty check: PASS. H1 gate fires — registered tax agent approves. Trustees execute on 29 June 2026, one day before deadline.</p>
+  <p><strong>What this illustrates:</strong> The certainty check is not cosmetic. The agent blocked the resolution generation when the description was insufficient and flagged deadline pressure for immediate H3 escalation. Without the trap-check, the defective resolution might have been executed and the defect discovered only at audit.</p>
+
+  <hr />
+
+  <p><strong>Worked Example 3 — assumed-fact illustration</strong></p>
+  <p>Singh Discretionary Trust. Income year 2025-26. The trust has a corporate beneficiary, Singh Holdings Pty Ltd, which is named in the deed's beneficiary schedule. The accountant instructs distribution-resolution-agent to include Singh Holdings Pty Ltd as a beneficiary for 20% of distributable income.</p>
+
+  <pre><code>  # distribution-resolution-agent — corporate beneficiary flag
+  {
+    "beneficiary": "Singh Holdings Pty Ltd",
+    "type": "corporate_beneficiary",
+    "flag": "CORPORATE_BENEFICIARY_DETECTED",
+    "sub_flags": [
+      "DIV7A_UPE_RISK — if entitlement is not paid, a UPE may arise; div7a-agent review required (post-Bendel [2026] HCA 18: UPE not automatically a Div 7A loan — conservative loan treatment pending ATO guidance)",
+      "S100A_PRESCREEN_REQUIRED — corporate beneficiary distributions warrant s100a-agent review",
+      "FRANKING_CREDIT_STREAMING_CHECK — if trust holds franked dividends, streaming integrity rules apply"
+    ],
+    "certainty_check": "PASS — entity is named in deed beneficiary schedule cl.3(b)",
+    "resolution_draft_status": "PAUSED_PENDING_SPECIALIST_REVIEW",
+    "escalation": "H3 — practitioner must clear div7a-agent and s100a-agent outputs before resolution proceeds"
+  }</code></pre>
+
+  <p>H3 gate fires with three specialist sub-flags. The practitioner routes to div7a-agent (UPE analysis) and s100a-agent (PCG 2022/2 pre-screen) before the resolution draft is cleared. div7a-agent returns: no prior UPE — first-year corporate entitlement, written loan agreement required by Singh Holdings Pty Ltd's lodgement date if not paid. s100a-agent returns: AMBER — corporate beneficiary UPE arrangement warrants further review. H1 gate fires — registered tax agent reviews the combined output, determines the arrangement is within ordinary commercial dealings, and approves with a note to ensure the Div 7A written agreement is executed before the company's lodgement date. Resolution proceeds.</p>
+  <p><strong>What this illustrates:</strong> A corporate beneficiary triggers specialist fan-out before the resolution is finalised. The agent surfaces Div 7A and s100A exposure as flags, routes them for review, and does not proceed to H1 until the H3 specialist outputs are cleared. The engine owns no figure at this stage — the flag is categorical, not quantitative. The figures come later, from the div7a-engine and distribution-engine respectively.</p>
+
+  <hr />
+
+  <p><strong>Worked Example 4 — assumed-fact illustration</strong></p>
+  <p>Singh Discretionary Trust. Income year 2025-26. On 2 July 2026, Sasha realises that the trustees never executed the distribution resolution. The accountant had emailed a draft on 28 June but Sasha and Nathan both assumed the other had signed. Neither did.</p>
+
+  <pre><code>  # distribution-resolution-agent — deadline breach flag
+  {
+    "flag": "DEADLINE_BREACH",
+    "trust": "Singh Discretionary Trust",
+    "income_year": "2025-26",
+    "deed_deadline": "2026-06-30",
+    "current_date": "2026-07-02",
+    "days_overdue": 2,
+    "resolution_status": "NOT_EXECUTED",
+    "action_permitted": "NONE — resolution cannot be backdated; present entitlement must exist by 30 June (s 97 ITAA 1936)",
+    "tax_consequence": "No present entitlement for 2025-26. s99A applies: trustee assessed at 45% + 2% Medicare levy = 47% effective rate on trust net income.",
+    "estimated_net_income": 162400,
+    "estimated_s99A_tax": "engine_required — call distribution_engine with s99A_rate flag",
+    "escalation": "H1_IMMEDIATE — registered tax agent must advise trustee of consequence; potential voluntary disclosure if applicable",
+    "note": "A resolution purportedly made after year-end is not effective — present entitlement must exist by 30 June (s 97 ITAA 1936; ATO trust-distribution guidance). Do not generate a backdated resolution."
+  }</code></pre>
+
+  <pre><code>  # distribution-engine call — s99A trustee assessment (no present entitlement scenario)
+  engine.call({
+    tool: "distribution_engine",
+    function: "compute_s99A_tax",
+    inputs: {
+      trust: "Singh Discretionary Trust",
+      income_year: "2025-26",
+      net_income: 162400,
+      present_entitlement: false
+    },
+    output: {
+      s99A_rate_base: 0.45,
+      medicare_levy: 0.02,
+      effective_rate: 0.47,
+      tax_payable: 76328,
+      as_at: "2026-06-24",
+      verify_before_relying: true,
+      citation: "s99A ITAA 1936 — as at June 2026"
+    }
+  })</code></pre>
+
+  <p>H1 gate fires immediately. The registered tax agent must advise the trustee of the s99A consequence. The engine computes the tax payable at 47% effective on net income of $162,400 — a tax cost of approximately $76,328 (verify against primary source before relying). The registered tax agent advises the trustee and considers whether a voluntary disclosure to the ATO is warranted.</p>
+  <p><strong>What this illustrates:</strong> A missed resolution deadline cannot be remedied by a backdated document. The distribution-resolution-agent blocks generation of any backdated resolution, flags the DEADLINE_BREACH, calls the distribution-engine for the s99A consequence, and escalates immediately to H1. The engine owns the tax figure. The registered tax agent owns the disclosure decision.</p>
+
+  <hr />
+
+  <div class="callout">
+    <p><strong>My take:</strong> The s99A outcome on a missed resolution is not a technicality. On a trust with $162,400 net income, the difference between a valid resolution and no resolution is approximately $76,328 in tax payable by the trustee. No practice should be in a position where a missed signature causes that outcome. The execution-pending deadline countdown — with an H1 escalation three days before deadline — is not over-engineering. It is the minimum safeguard. Build it into your workflow before 1 June, not on 30 June.</p>
+  </div>
+
+  <div class="callout">
+    <p><strong>My take:</strong> Most practitioners know the 30 June rule. Fewer have actually read the execution clause in their clients' trust deeds. I ran a review of 40 trust deeds across a practice's client base last year. Eleven had an execution requirement different from "all trustees must sign" — some required a casting vote, some a chairperson's resolution, one required a deed of resolution separate from the minutes. The distribution-resolution-agent's deed-clause-as-parameter rule forces that clause to be read on every run. That is the whole point. The answer is in the deed.</p>
+  </div>
+
+  <div class="callout tip">
+    <p><strong>Next:</strong> Chapter 04 covers CGT streaming under Subdiv 115-C — the streaming election, the default proportionate method, character flow-through and the s 115-215(3) re-grossing at the beneficiary, and the streaming-agent workflow that validates the deed's streaming power before drafting the streaming schedule.</p>
+  </div>
+
+</section>

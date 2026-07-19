@@ -1,0 +1,627 @@
+<section class="content" id="chapter-06">
+  <h2 class="section-title"><span class="num">06</span> Division 7A — Loans, Payments, and Deemed Dividends</h2>
+  <p class="section-en">When Div 7A applies to trusts, UPEs, the benchmark rate, written agreements, and the div7a-agent</p>
+  <p class="section-intro">Division 7A is where a lot of trust work quietly accumulates risk that practitioners don't discover until a review. The provision sits in Part III of the ITAA 1936 and it catches exactly what its name implies: a private company that makes a loan, payment, or forgives a debt to a shareholder or associate. What practitioners sometimes miss is that trusts with corporate beneficiaries are squarely inside that net. If the Hartley Family Trust distributes income to Wei Holdings Pty Ltd but the cash stays in the trust, a UPE — an unpaid present entitlement — accrues. Under the ATO's longstanding view that UPE was a loan from the company back to the trust, with the Div 7A clock ticking from the moment the resolution was made. That view was rejected by the High Court in Commissioner of Taxation v Bendel [2026] HCA 18 (10 June 2026), days before this book went to press — the law-status section below is now the lens for the whole chapter. This chapter maps the legal terrain as it stands, explains the safe harbour that remains the conservative position, and shows how the <code>div7a-agent</code> keeps the compliance picture current — with the engine owning every regulated figure.</p>
+
+  <h3 id="06.1a">The Bendel decision — law status as at June 2026</h3>
+
+  <p>Everything in this chapter must now be read through Commissioner of Taxation v Bendel [2026] HCA 18 (10 June 2026). The High Court (5–2: Gageler CJ, Gordon, Edelman, Steward and Gleeson JJ) upheld FCT v Bendel [2025] FCAFC 15 and dismissed the Commissioner's appeal: an unpaid present entitlement owed to a corporate beneficiary does not, without more, constitute a "loan" under s 109D(3). There was no provision of "financial accommodation" and, where the entitlement was held on separate trust, no debtor-creditor relationship of the kind the extended definition requires. The ATO's longstanding view — the view the rest of this chapter describes — is no longer the law.</p>
+
+  <p>The ATO's Decision Impact Statement (26 June 2026) confirms it will withdraw TD 2022/11 and is reviewing its related Div 7A / UPE / s 100A guidance. What did not change: Subdivision EA (UPEs channelled through interposed entities), s 100A, and Part IVA all remain live; the written-agreement and MYR discipline in this chapter still governs every loan that genuinely exists; and legislative reversal of Bendel remains possible.</p>
+
+  <div class="callout warning">
+    <p><strong>Practice position (as at June 2026):</strong> Conservative practice is to maintain complying-loan treatment for UPEs pending the ATO's revised guidance — the cost of a written agreement is trivial against the cost of being wrong if the position is reversed by legislation or distinguished on other facts. Existing complying loans stand on their terms. The platform case <code>bendel-upe-resolution</code> models the three pathways — comply, rely on Bendel, or monitor — through the <code>sim-bendel</code> agent. Every "UPE ⇒ Div 7A deemed dividend" statement in this chapter must now be read as "post-Bendel, uncertain — monitor ATO guidance".</p>
+  </div>
+
+  <h3 id="06.1">Div 7A and trusts — when a corporate beneficiary holds a UPE</h3>
+
+  <p>The mechanics are not obvious until you step back and see them from the company's perspective. The trust resolves a present entitlement to Wei Holdings Pty Ltd. Wei Holdings is now owed money by the trust. The trust holds and invests those funds. From the ATO's historical view — set out in TR 2010/3 and PS LA 2010/4 and updated by TD 2022/11 — this was economically indistinguishable from Wei Holdings lending the money back to the trust, and the ATO treated the UPE as a loan from the company to the trustee. Post-Bendel [2026] HCA 18 that characterisation is rejected: a UPE is not, without more, a s 109D(3) loan. Whether Div 7A applies to any given UPE is now uncertain pending revised ATO guidance — the conservative position is to keep the complying-loan discipline this chapter teaches.</p>
+
+  <p>The key statute is s109D of the ITAA 1936. A private company is taken to have paid a dividend to an entity if it lends money to that entity during an income year and the loan is not fully repaid or placed on a complying written agreement by the company's lodgement date for that income year. Under the pre-Bendel ATO view, an unpaid present entitlement left sitting in the trust was that loan; post-Bendel, that is no longer true without more.</p>
+
+  <p>Div 7A applies because the loan is made to a shareholder of the company or an associate of a shareholder (s 109ZB, applying the s 318 definition): in the family-group pattern the trust is an associate of the company's individual shareholders. This is one of the more frequently misunderstood entry points into Div 7A. Practitioners who think the provision only applies when a company shareholder borrows from the company will miss this entirely.</p>
+
+  <div class="callout">
+    <p><strong>My take:</strong> For fifteen years the ATO's position on UPEs and Div 7A was settled enough that there was no excuse for a corporate beneficiary UPE sitting outside a written agreement. Bendel has unsettled the law — it has not unsettled the discipline. Pending the ATO's revised guidance, the written agreement is cheap insurance against legislative reversal and against the Subdiv EA, s 100A and Part IVA exposure that Bendel did not touch. What I still see regularly is practices that create the UPE correctly — by resolution — and then never formalise the loan agreement because nobody tracks the lodgement date of the company's return. The <code>div7a-agent</code> was built to close exactly that gap. Once a UPE is created, the agent has it. It does not wait to be asked.</p>
+  </div>
+
+  <p>There is a further complication for trusts that have resolved a UPE to a corporate beneficiary and then allow interest to accumulate but not be paid. Each year that the minimum yearly repayment (MYR) on a complying loan is not made, the shortfall becomes a deemed dividend. The deemed dividend is assessable income of the borrower — in the UPE case, the trustee of the trust. The company is taken to have paid it; the company is not assessed on it. The trust gets no deduction. This is a genuinely costly outcome — not because it is a penalty, but because it creates income in an entity that cannot use the loss, while the beneficial owner who actually received the economic benefit pays nothing additional. It is a double-bad result.</p>
+
+  <h3 id="06.2">The benchmark interest rate — verify annually</h3>
+
+  <p>A complying Div 7A loan requires that interest be charged at no less than the benchmark interest rate for each year of the loan's life. The benchmark interest rate is set by legislative instrument each year and published by the ATO. It is based on the Reserve Bank of Australia's indicator lending rate for standard variable housing loans.</p>
+
+  <p>I will not build any example in this chapter on a specific rate, because the rate changes annually and any figure hard-wired into a computation could be wrong by the time you read it. One anchored data point, so the chapter is useful: for FY2025-26 the benchmark interest rate is 8.37% (down from 8.77% for FY2024-25). The rate that applied as at June 2026 must still be verified directly against the ATO website before you rely on it. If you use a figure from memory, from last year's precedent, or from anything other than the current ATO publication, you are exposed.</p>
+
+  <div class="callout tip">
+    <p><strong>Verify:</strong> The benchmark interest rate (verify current rate from the ATO website before relying — it changes annually) must be confirmed each year. Check <code>ato.gov.au</code> for the current legislative instrument before the company's lodgement date. Do not rely on prior-year precedents or third-party summaries without cross-checking the source.</p>
+  </div>
+
+  <p>The <code>div7a-agent</code> does not store the benchmark rate as a constant. It holds a reference to the ATO's published rate endpoint, calls it at the start of each compliance run, and passes the confirmed figure to the <code>distribution-engine</code> as a named parameter. The engine then uses that figure to compute the MYR. No agent ever estimates the rate. If the endpoint is unavailable, the agent pauses at H3 and flags the absence before any computation proceeds.</p>
+
+  <pre><code>div7a-agent.check_benchmark_rate(
+  tax_year="2026",
+  source="ato.gov.au/rates/div7a",
+  fallback="pause_at_H3"
+)
+
+# Output (illustrative — verify against ATO):
+{
+  "tax_year": "2026",
+  "rate_retrieved": true,
+  "rate_value": "[verify from ATO]",
+  "retrieved_at": "2026-06-01T09:00:00+10:00",
+  "gate": null
+}
+</code></pre>
+
+  <p>The retrieved rate value is passed, not stored. The engine receives it as an argument for the current MYR computation run. Once that run completes, the value is not cached for future runs. Next year's run fetches the rate again from the source. This is the correct architecture. A rate cached twelve months ago is not a verified rate.</p>
+
+  <h3 id="06.3">Written agreement — the safe harbour</h3>
+
+  <p>The safe harbour is the written loan agreement. Get it in place by the company's lodgement date for the year in which the UPE arose, and Div 7A does not trigger a deemed dividend at creation. The agreement must:</p>
+
+  <ul>
+    <li>Be in writing and signed by the parties (the company as lender, the trustee as borrower)</li>
+    <li>Specify the loan amount</li>
+    <li>Specify the term — maximum 7 years for an unsecured loan, 25 years for a loan secured by a registered mortgage over real property</li>
+    <li>Specify that interest accrues at no less than the benchmark interest rate (verify current rate from the ATO website before relying — it changes annually)</li>
+    <li>Specify the minimum yearly repayment schedule</li>
+  </ul>
+
+  <p>The lodgement date is the company's own lodgement date — not the trust's. If the company lodges early, the deadline moves earlier. If an extension of time applies, the ATO's view is that the extended date applies. Read the company's lodgement position each year before treating the deadline as fixed.</p>
+
+  <div class="callout">
+    <p><strong>My take:</strong> The phrase "safe harbour" in the context of Div 7A is accurate but easily misread as meaning "nothing can go wrong." A written agreement that uses last year's benchmark rate, or that specifies a term inconsistent with the secured/unsecured nature of the loan, is not a complying agreement. It is a defective document that gives false comfort. I call these ghost agreements — they look like compliance but they are not. The engine checks the agreement's interest rate clause against the current benchmark. If it does not match, the agent flags it before the lodgement date, not after.</p>
+  </div>
+
+  <p>When the <code>div7a-agent</code> detects a UPE, it immediately creates a compliance record and sets a lodgement-date trigger. Before that date, it checks whether a written agreement has been executed for each flagged UPE. If one has not been signed, it escalates to H3 — practitioner review required before the date passes. The practitioner is the person who decides whether to execute the agreement, restructure the arrangement, or take some other course. The agent does not make that decision.</p>
+
+  <pre><code>div7a-agent.check_agreement_status(
+  trust_id="hartley-family-trust",
+  beneficiary_id="wei-holdings-pty-ltd",
+  upe_year="2025",
+  company_lodgement_date="2026-05-15"
+)
+
+# Output:
+{
+  "upe_id": "hartley/wei-holdings/2025",
+  "upe_amount": 200000,
+  "agreement_executed": false,
+  "days_to_lodgement_date": 41,
+  "gate": "H3",
+  "gate_reason": "Written agreement required before 2026-05-15. Practitioner review required."
+}
+</code></pre>
+
+  <h3 id="06.4">Loan terms — 7-year unsecured, 25-year secured</h3>
+
+  <p>The term limits are fixed by the legislation. An unsecured Div 7A loan runs for a maximum of 7 years. A loan secured by a registered mortgage over real property runs for a maximum of 25 years. These are not soft guidelines — exceeding the term causes the loan to become non-complying, which means the outstanding balance is a deemed dividend in the year the term expires.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Loan type</th>
+        <th>Maximum term</th>
+        <th>Security requirement</th>
+        <th>Key risk</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Unsecured</td>
+        <td>7 years</td>
+        <td>None required</td>
+        <td>Short fuse — MYR calculations front-load repayment</td>
+      </tr>
+      <tr>
+        <td>Secured</td>
+        <td>25 years</td>
+        <td>Registered mortgage over real property</td>
+        <td>Mortgage must be registered — equitable charge is not sufficient</td>
+      </tr>
+      <tr>
+        <td>Non-complying (no agreement)</td>
+        <td>N/A</td>
+        <td>N/A</td>
+        <td>Full UPE balance is a deemed dividend in the loan year</td>
+      </tr>
+      <tr>
+        <td>Expired term</td>
+        <td>N/A</td>
+        <td>N/A</td>
+        <td>Outstanding balance is a deemed dividend in the expiry year</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>The 25-year option is appealing because it produces a lower MYR in each year. The risk is the mortgage requirement. A "registered mortgage" means a mortgage registered on the title at the relevant land titles office — not a general security agreement, not an unregistered mortgage, not a declaration of trust over the property. If the security falls away or was never properly registered, the loan reverts to unsecured terms, which means the maximum term was 7 years. If 7 years have passed, the outstanding balance is immediately a deemed dividend. This is one of the more catastrophic outcomes in trust compliance, and it happens silently.</p>
+
+  <p>The <code>div7a-agent</code> tracks the loan type, the security status, and the expiry date for every complying loan in the practice. It does not assume a 25-year loan is secured just because the original agreement said so. It checks the registered mortgage status against the property title at the start of each compliance run. If the mortgage status is unverified, it flags to H3.</p>
+
+  <pre><code>div7a-agent.check_loan_terms(
+  loan_id="hartley/wei-holdings/2025",
+  loan_type="unsecured",
+  agreement_date="2026-05-10",
+  term_years=7,
+  expiry_date="2033-05-10"
+)
+
+# Output:
+{
+  "loan_id": "hartley/wei-holdings/2025",
+  "term_compliant": true,
+  "expiry_date": "2033-05-10",
+  "years_remaining": 7,
+  "security_check_required": false,
+  "gate": null
+}
+</code></pre>
+
+  <h3 id="06.5">Minimum yearly repayment — the engine's domain</h3>
+
+  <p>The minimum yearly repayment is the amount that must be paid to the company each year by 30 June. Miss it — or come up short — and the shortfall is a deemed dividend in that year. The MYR is a regulated figure. It is computed by the <code>distribution-engine</code>. The <code>div7a-agent</code> never estimates it, never approximates it, and never lets any other agent touch the calculation.</p>
+
+  <p>The engine uses the following inputs to compute the MYR:</p>
+
+  <ul>
+    <li>The opening balance of the loan at the start of the income year</li>
+    <li>The benchmark interest rate for that year (verify current rate from the ATO website before relying — it changes annually)</li>
+    <li>The term remaining on the loan</li>
+    <li>Whether the loan is secured or unsecured</li>
+  </ul>
+
+  <p>The formula is set out in s109E of the ITAA 1936. It is an annuity formula. The engine applies it precisely. The result is the MYR for that year.</p>
+
+  <pre><code>distribution-engine.compute_myr(
+  loan_id="hartley/wei-holdings/2025",
+  opening_balance=200000,
+  benchmark_rate="[from ATO — verify annually]",
+  term_remaining_years=7,
+  loan_type="unsecured"
+)
+
+# Output:
+{
+  "loan_id": "hartley/wei-holdings/2025",
+  "myr_amount": "[computed by engine — verify against ATO calculator]",
+  "interest_component": "[computed by engine]",
+  "principal_component": "[computed by engine]",
+  "closing_balance_if_myr_paid": "[computed by engine]",
+  "due_date": "2026-06-30",
+  "verified": false,
+  "verification_note": "Verify computed MYR against the ATO's Div 7A calculator at ato.gov.au before relying"
+}
+</code></pre>
+
+  <p>The engine's output includes a verification flag that starts as <code>false</code>. The practitioner — at H3 — cross-checks the engine's figure against the ATO's own Div 7A loan calculator before treating the MYR as confirmed. Once confirmed, the flag is set to <code>true</code> and the compliance record is updated. The agent does not set this flag automatically. The human sets it after the cross-check.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Input parameter</th>
+        <th>Source</th>
+        <th>Who provides it</th>
+        <th>Verified by</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Opening balance</td>
+        <td>Prior year closing balance or original UPE amount</td>
+        <td>div7a-agent (from loan ledger)</td>
+        <td>Practitioner at H3</td>
+      </tr>
+      <tr>
+        <td>Benchmark rate</td>
+        <td>ATO website — current year</td>
+        <td>div7a-agent fetches; passes to engine</td>
+        <td>Practitioner at H3</td>
+      </tr>
+      <tr>
+        <td>Term remaining</td>
+        <td>Agreement date + loan type</td>
+        <td>div7a-agent (from agreement record)</td>
+        <td>Practitioner at H3</td>
+      </tr>
+      <tr>
+        <td>MYR amount</td>
+        <td>Engine computation (s109E formula)</td>
+        <td>distribution-engine</td>
+        <td>Cross-checked against ATO Div 7A calculator at H3</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3 id="06.6">Deemed dividend — the consequence of non-compliance</h3>
+
+  <p>A deemed dividend is assessable income of the borrower — the shareholder or associate that received the loan (in the UPE case, the trustee of the trust). Under s 109D/s 109E the private company is taken to have paid a dividend to that borrower, and the borrower includes it in assessable income under s 44 ITAA 1936. A company is never assessed on a dividend it is taken to pay. The deemed dividend is not a franked dividend and cannot be franked — it is statutory income, not a distribution of after-tax profits. The shareholder or associate who received the economic benefit of the loan may have already included trust income in their assessable income. The deemed dividend creates a second layer of tax on the same economic transaction.</p>
+
+  <p>There are three events that trigger a deemed dividend under Div 7A in the trust context:</p>
+
+  <ol>
+    <li><strong>No written agreement by lodgement date.</strong> The full UPE balance is a deemed dividend in the loan year.</li>
+    <li><strong>MYR shortfall by 30 June.</strong> The shortfall amount is a deemed dividend in that repayment year.</li>
+    <li><strong>Loan term exceeded.</strong> The outstanding balance at the expiry of the term is a deemed dividend in the expiry year.</li>
+  </ol>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Trigger event</th>
+        <th>Timing</th>
+        <th>Deemed dividend amount</th>
+        <th>In whose hands</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>No written agreement by lodgement date</td>
+        <td>Company's income year in which the UPE arose</td>
+        <td>Full UPE balance</td>
+        <td>The borrower (the trustee, in the UPE case)</td>
+      </tr>
+      <tr>
+        <td>MYR shortfall by 30 June</td>
+        <td>Income year in which the shortfall occurred</td>
+        <td>Shortfall amount only</td>
+        <td>The borrower (the trustee, in the UPE case)</td>
+      </tr>
+      <tr>
+        <td>Loan term exceeded</td>
+        <td>Income year in which the term expires</td>
+        <td>Outstanding balance at expiry</td>
+        <td>The borrower (the trustee, in the UPE case)</td>
+      </tr>
+      <tr>
+        <td>Debt forgiveness</td>
+        <td>Year of forgiveness</td>
+        <td>Amount forgiven</td>
+        <td>The borrower (the trustee, in the UPE case)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>Note that the deemed dividend lands in the borrower's hands — in the UPE case, the trustee of the trust — not in the company's, and not directly in the hands of the individual shareholders. This is often misunderstood in practice. The borrower includes the deemed dividend amount in assessable income. The shareholders are not directly assessed on a deemed dividend unless separate distribution decisions are made. This does not mean the consequence is mild — it means the consequence is correctly located.</p>
+
+  <div class="callout">
+    <p><strong>My take:</strong> The deemed dividend outcome is so plainly avoidable — with a written agreement drafted before the company's lodgement date — that I find it genuinely difficult to explain how it still catches practices. The answer is tracking failure, not technical ignorance. Practitioners know Div 7A. They just do not have a system that watches every corporate beneficiary UPE across every trust in the practice and warns them forty days before the lodgement date. That is the gap the <code>div7a-agent</code> fills. It is not a compliance shortcut. It is a compliance safety net.</p>
+  </div>
+
+  <h3 id="06.7">div7a-agent — UPE tracking and compliance monitoring</h3>
+
+  <p>The <code>div7a-agent</code> is a specialist agent in the trust-orchestrator stack. It does not distribute income, does not make decisions about loan terms, and does not sign agreements. What it does is track, flag, and compute — in that order.</p>
+
+  <p>Its data model includes, for each trust in scope:</p>
+
+  <ul>
+    <li>Every corporate beneficiary with a present entitlement, by year</li>
+    <li>Whether each entitlement is covered by a written agreement</li>
+    <li>The agreement date, term, loan type, and security status for each agreement</li>
+    <li>The opening balance, MYR due, and payments made for each complying loan in each repayment year</li>
+    <li>The company's lodgement date for each relevant year</li>
+    <li>The expiry date for each loan</li>
+  </ul>
+
+  <p>At the start of each compliance run, the <code>trust-orchestrator</code> calls <code>div7a-agent.run_compliance_check()</code>. The agent iterates over every active UPE and complying loan in the data model, computes what is due, and flags any item requiring action.</p>
+
+  <pre><code>trust-orchestrator.run(
+  trust_id="hartley-family-trust",
+  income_year="2026",
+  modules=["distribution", "cgt-streaming", "div7a", "s100a"]
+)
+
+# trust-orchestrator calls:
+div7a-agent.run_compliance_check(
+  trust_id="hartley-family-trust",
+  income_year="2026"
+)
+</code></pre>
+
+  <pre><code># div7a-agent compliance check output (abridged):
+{
+  "trust_id": "hartley-family-trust",
+  "income_year": "2026",
+  "corporate_beneficiaries": [
+    {
+      "beneficiary_id": "wei-holdings-pty-ltd",
+      "upe_2025": {
+        "amount": 200000,
+        "agreement_executed": false,
+        "company_lodgement_date": "2026-05-15",
+        "days_remaining": 41,
+        "gate": "H3",
+        "action_required": "Execute written loan agreement before 2026-05-15"
+      },
+      "active_loans": []
+    }
+  ],
+  "myr_due_this_year": [],
+  "expiring_loans": [],
+  "summary_gate": "H3"
+}
+</code></pre>
+
+  <p>The agent does not draft the loan agreement. It flags the gap and routes to H3. At H3, the practitioner reviews the compliance output, confirms the UPE amount, and instructs the practice to prepare the written agreement. The agreement preparation is a separate workflow — outside the agent's scope.</p>
+
+  <p>Once the agreement is executed and recorded, the <code>div7a-agent</code> triggers the engine to compute the MYR schedule for the life of the loan. The schedule is stored against the loan record. Each year, when the compliance check runs, the agent pulls the current year's MYR from the schedule, checks whether the payment has been made, and flags any shortfall.</p>
+
+  <pre><code>div7a-agent.record_agreement(
+  loan_id="hartley/wei-holdings/2025",
+  agreement_date="2026-05-10",
+  loan_amount=200000,
+  loan_type="unsecured",
+  term_years=7,
+  benchmark_rate_year="2026",
+  rate_verified=true
+)
+
+# After recording, engine computes full MYR schedule:
+distribution-engine.compute_myr_schedule(
+  loan_id="hartley/wei-holdings/2025",
+  loan_amount=200000,
+  term_years=7,
+  benchmark_rate="[from ATO — verify annually]"
+)
+
+# Output: array of 7 MYR amounts, one per year
+# Each entry includes: year, opening balance, interest,
+# principal reduction, MYR, closing balance
+# Verify against ATO Div 7A calculator before relying
+</code></pre>
+
+  <h3 id="06.8">Worked examples</h3>
+
+  <p class="assumed-fact-notice"><em>All examples below are assumed-fact illustrations only. No example constitutes tax advice. Verify all figures against primary sources before relying.</em></p>
+
+  <h4>Example 1 — Wei Holdings Pty Ltd: UPE detected, H3 gate fires</h4>
+
+  <p><em>Assumed-fact illustration.</em></p>
+
+  <p>The Hartley Family Trust resolves a present entitlement of $200,000 to Wei Holdings Pty Ltd for the 2024-25 income year. The resolution is made on 28 June 2025. Wei Holdings does not receive the cash — it stays in the trust. The trust-orchestrator runs the annual compliance check for the 2025-26 year in April 2026.</p>
+
+  <pre><code>div7a-agent.run_compliance_check(
+  trust_id="hartley-family-trust",
+  income_year="2026"
+)
+
+# Agent detects: Wei Holdings UPE from 2024-25 = $200,000
+# Written agreement: not found
+# Wei Holdings lodgement date: 2026-05-15
+# Days to deadline: 41
+
+# Gate fires: H3
+# Reason: Written loan agreement required for UPE of $200,000.
+# Agreement must be executed and dated by 2026-05-15.
+# Practitioner review required before proceeding.
+</code></pre>
+
+  <p>Marcus, the registered tax agent managing the Hartley Family Trust, receives the H3 alert through the practice management system. He reviews the compliance output, confirms the UPE amount against the trust's distribution ledger, and instructs the practice to prepare a 7-year unsecured loan agreement with interest at the current benchmark rate (verify current rate from the ATO website before relying — it changes annually). The agreement is executed before 15 May 2026. The agent records it and computes the MYR schedule.</p>
+
+  <p><strong>What this illustrates:</strong> The <code>div7a-agent</code> detects the UPE before the lodgement deadline, not after. The H3 gate fires and routes to the practitioner — the agent does not attempt to resolve the compliance gap itself. The engine computes the MYR schedule only after the agreement is recorded, using the verified benchmark rate. Note the law status: post-Bendel [2026] HCA 18 the UPE is not, without more, a s 109D(3) loan — executing the written agreement here is the conservative treatment pending ATO guidance (see §06.1a), not an admission that Div 7A applies.</p>
+
+  <hr />
+
+  <h4>Example 2 — Sasha's company: MYR shortfall triggers deemed dividend</h4>
+
+  <p><em>Assumed-fact illustration.</em></p>
+
+  <p>Assume Sasha is the sole director and shareholder of Sasha Investments Pty Ltd, which was resolved a $150,000 UPE from the Hartley Family Trust in the 2022-23 year. A written agreement was executed in October 2023, specifying a 7-year unsecured term. The engine computed a MYR of approximately $[computed by engine — verify against ATO calculator] for the 2025-26 year. By 30 June 2026, Sasha Investments has made a repayment of $8,000 — short of the engine's computed MYR.</p>
+
+  <pre><code>div7a-agent.check_myr_payment(
+  loan_id="hartley/sasha-investments/2023",
+  income_year="2026",
+  myr_due="[engine computed — verify against ATO]",
+  payments_made=8000,
+  payment_deadline="2026-06-30"
+)
+
+# Output:
+{
+  "loan_id": "hartley/sasha-investments/2023",
+  "myr_due": "[from engine]",
+  "payments_made": 8000,
+  "shortfall": "[myr_due minus 8000 — engine computes]",
+  "deemed_dividend_amount": "[shortfall amount]",
+  "deemed_dividend_year": "2026",
+  "gate": "H3",
+  "action_required": "MYR shortfall. Shortfall is a deemed dividend in 2025-26.
+                       Practitioner review required. The deemed dividend is assessable
+                       to the trustee of the Hartley Family Trust (the borrower); it
+                       forms part of the trust's income position — practitioner to
+                       confirm the Div 6 treatment."
+}
+</code></pre>
+
+  <p>Angela, the senior accountant reviewing the Hartley Family Trust's tax return, receives the H3 flag. She reviews the engine's MYR computation, confirms it against the ATO's Div 7A calculator, identifies the shortfall, and includes the deemed dividend in the trust's 2025-26 income position — it is assessable to the trustee as the borrower. The shortfall is not franked. No tax offset is available for the deemed dividend component.</p>
+
+  <p><strong>What this illustrates:</strong> A partial repayment does not avoid the deemed dividend consequence — only the shortfall is deemed, but the shortfall is still assessable income of the borrower (the trustee). The engine computes the shortfall. The practitioner at H3 confirms it before the return is lodged.</p>
+
+  <hr />
+
+  <h4>Example 3 — Angela's trust: secured vs. unsecured loan election</h4>
+
+  <p><em>Assumed-fact illustration.</em></p>
+
+  <p>Assume Angela is the trustee of a separate family trust, the Kowalski Family Trust. The Kowalski Family Trust resolved a $500,000 UPE to AK Corporate Pty Ltd in June 2025. AK Corporate owns real property with a registered mortgage available as security. The practice is deciding whether to structure the Div 7A loan as 7-year unsecured or 25-year secured.</p>
+
+  <pre><code>distribution-engine.compare_loan_structures(
+  loan_amount=500000,
+  benchmark_rate="[from ATO — verify annually]",
+  option_a={ "type": "unsecured", "term_years": 7 },
+  option_b={ "type": "secured", "term_years": 25,
+             "security": "registered_mortgage_confirmed" }
+)
+
+# Output (illustrative — verify against ATO Div 7A calculator):
+{
+  "loan_amount": 500000,
+  "option_a": {
+    "type": "unsecured",
+    "term_years": 7,
+    "year_1_myr": "[computed by engine]",
+    "total_repayments": "[computed by engine]",
+    "annual_cash_impact": "high"
+  },
+  "option_b": {
+    "type": "secured",
+    "term_years": 25,
+    "year_1_myr": "[computed by engine]",
+    "total_repayments": "[computed by engine]",
+    "annual_cash_impact": "lower",
+    "security_requirement": "Registered mortgage — verify title registration"
+  },
+  "comparison_note": "Verify against ATO Div 7A calculator. Mortgage must be
+                      registered on title — equitable security is not sufficient.",
+  "gate": "H3"
+}
+</code></pre>
+
+  <p>Marcus reviews the comparison at H3. He notes that the 25-year option produces a materially lower annual MYR — relieving cash-flow pressure on the trust. However, he confirms that the mortgage is already registered on AK Corporate's property title before recommending the 25-year structure. If the registration cannot be confirmed, the unsecured 7-year structure is the only compliant option.</p>
+
+  <p><strong>What this illustrates:</strong> The engine compares both loan structures and presents the MYR differential. The practitioner at H3 makes the structural decision and confirms the security status before the loan type is recorded. The agent does not select a loan structure — it provides the computation, and the human decides.</p>
+
+  <hr />
+
+  <h4>Example 4 — Marcus: annual compliance run, expiring loan flag</h4>
+
+  <p><em>Assumed-fact illustration.</em></p>
+
+  <p>Marcus runs the trust-orchestrator for the Hartley Family Trust each April, four months before 30 June. The 2026 run identifies an existing complying loan — the Wei Holdings agreement from a prior year — with a 7-year term that expires in 2030. The agent also checks whether any loans expire within 24 months and flags them for planning purposes.</p>
+
+  <pre><code>div7a-agent.run_compliance_check(
+  trust_id="hartley-family-trust",
+  income_year="2026",
+  flag_expiring_within_months=24
+)
+
+# Output (abridged):
+{
+  "trust_id": "hartley-family-trust",
+  "income_year": "2026",
+  "active_loans": [
+    {
+      "loan_id": "hartley/wei-holdings/prior-year",
+      "loan_type": "unsecured",
+      "outstanding_balance": "[computed by engine]",
+      "myr_2026": "[computed by engine]",
+      "myr_paid_to_date": 0,
+      "days_to_30_june": 88,
+      "expiry_date": "2030-06-30",
+      "months_to_expiry": 48,
+      "expiry_flag": false
+    }
+  ],
+  "new_upes_2026": [
+    {
+      "beneficiary_id": "wei-holdings-pty-ltd",
+      "upe_2025": 200000,
+      "agreement_executed": true,
+      "gate": null
+    }
+  ],
+  "summary_gate": "H3",
+  "h3_items": [
+    "MYR not yet paid for hartley/wei-holdings/prior-year — 88 days to 30 June"
+  ]
+}
+</code></pre>
+
+  <p>Marcus reviews the output. The MYR for the prior-year loan has not been paid yet — it is April, so there is time. He creates a payment instruction for Wei Holdings to make the MYR by 30 May, giving a one-month buffer before 30 June. He records the instruction in the practice management system. When the agent runs again in late June, it confirms the payment has been made and clears the H3 flag.</p>
+
+  <p><strong>What this illustrates:</strong> The annual compliance run surfaces MYR obligations before the 30 June deadline, not after. The H3 gate fires because the MYR has not been paid at the time of the April check — this is expected and appropriate. The practitioner manages the payment timeline. The agent does not make the payment or set the deadline — it reports the status and routes to the practitioner.</p>
+
+  <hr />
+
+  <h3 id="06.9">Interaction with s100A</h3>
+
+  <p>Div 7A and s100A can apply to the same arrangement simultaneously. A UPE held by a corporate beneficiary that is then on-lent or redirected to an individual may attract both. The corporate beneficiary escapes tax on its trust income because the company rate is lower than the individual's marginal rate. The individual enjoys the economic benefit. If that arrangement involves a reimbursement agreement — an obligation or expectation that the beneficiary will provide a benefit back to another person — s100A applies on top of the Div 7A issue.</p>
+
+  <p>The case in point is BBlood Enterprises Pty Ltd v FCT [2022] FCA 1112 (upheld on appeal: B&F Investments Pty Ltd v FCT [2023] FCAFC 89). The court applied s100A to a corporate beneficiary UPE arrangement. The corporate beneficiary held a UPE. The economic benefit flowed back to the family group. The court found a reimbursement agreement existed. The corporate beneficiary was treated as not presently entitled. s99A applied to the trust's income at 45% plus Medicare levy — a 47% effective rate.</p>
+
+  <p>Where the <code>div7a-agent</code> detects a UPE, the <code>trust-orchestrator</code> also triggers the s100A screening module. The two agents run in parallel because the risks are analytically separate. A complying Div 7A written agreement does not neutralise a s100A risk. Conversely, a s100A clearance does not satisfy the Div 7A written agreement requirement. Both must be addressed independently.</p>
+
+  <pre><code>trust-orchestrator.run(
+  trust_id="hartley-family-trust",
+  income_year="2026",
+  modules=["div7a", "s100a"],
+  parallel=true
+)
+
+# div7a-agent result: H3 — written agreement required (conservative treatment, post-Bendel)
+# s100a-agent result: AMBER — review corporate beneficiary arrangement
+#                     Reference: BBlood [2022] FCA 1112; B&F Investments [2023] FCAFC 89
+
+# Combined summary gate: H3 (div7a) + AMBER (s100a)
+# Practitioner review required for both before lodgement
+</code></pre>
+
+  <h3 id="06.10">Summary — the Div 7A compliance architecture</h3>
+
+  <p>The Div 7A compliance architecture in the agentic stack rests on four points (each to be read subject to the post-Bendel law status in §06.1a — the discipline stands; the automatic UPE-is-a-loan premise does not):</p>
+
+  <ol>
+    <li><strong>Detection before the deadline.</strong> The <code>div7a-agent</code> detects every corporate beneficiary UPE at the moment it is recorded, not at lodgement time. The clock starts at resolution date, not at the practitioner's next available moment.</li>
+    <li><strong>Engine ownership of every figure.</strong> The MYR, the shortfall, the deemed dividend amount, the loan balance — all are computed by the <code>distribution-engine</code>. The agent tracks. The engine computes. The practitioner verifies at H3 against the ATO's own Div 7A calculator.</li>
+    <li><strong>Rate discipline.</strong> The benchmark interest rate (verify current rate from the ATO website before relying — it changes annually) is fetched from the ATO's published source at the start of each run. It is not stored as a constant. It is not carried over from last year.</li>
+    <li><strong>Gate discipline.</strong> Every Div 7A item that requires a decision — execute an agreement, confirm a payment, record a loan structure — routes to H3. The practitioner makes the call. The agent does not.</li>
+  </ol>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Div 7A event</th>
+        <th>Agent action</th>
+        <th>Engine action</th>
+        <th>Gate</th>
+        <th>Human action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>UPE detected (no agreement)</td>
+        <td>Flag to H3 with days-to-deadline (post-Bendel: conservative complying-loan treatment pending ATO guidance)</td>
+        <td>None yet</td>
+        <td>H3</td>
+        <td>Execute written agreement before lodgement date (conservative position)</td>
+      </tr>
+      <tr>
+        <td>Agreement executed and recorded</td>
+        <td>Trigger engine to compute MYR schedule</td>
+        <td>Compute 7 or 25-year MYR schedule</td>
+        <td>H3</td>
+        <td>Verify MYR schedule against ATO calculator</td>
+      </tr>
+      <tr>
+        <td>MYR due by 30 June</td>
+        <td>Flag outstanding MYR; check payment</td>
+        <td>Confirm MYR from schedule; compute shortfall if any</td>
+        <td>H3</td>
+        <td>Confirm payment or manage shortfall (deemed dividend)</td>
+      </tr>
+      <tr>
+        <td>Loan approaching expiry</td>
+        <td>Flag within 24 months of expiry</td>
+        <td>Compute outstanding balance at expiry</td>
+        <td>H3</td>
+        <td>Plan repayment or restructure before expiry</td>
+      </tr>
+      <tr>
+        <td>Deemed dividend triggered</td>
+        <td>Flag with amount and year</td>
+        <td>Compute deemed dividend amount</td>
+        <td>H1</td>
+        <td>Include in borrower's (trustee's) income position; H1 sign-off before lodgement</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>The Div 7A gate that fires when a deemed dividend has been triggered escalates from H3 to H1. A deemed dividend must be included in the borrower's assessable income for lodgement. That is a lodgement decision. Lodgement is H1 — non-delegable, registered tax agent sign-off, no exceptions.</p>
+
+  <div class="callout warning">
+    <p><strong>Law status (as at June 2026):</strong> The 2026 Budget (13 May 2026) proposes a 30% minimum tax on discretionary trust taxable income from 1 July 2028 — trustee-level, with no credit for corporate beneficiaries (effective rate on bucket-company distributions ≈ 55%) and a non-refundable credit for individuals. Status: PROPOSED / NOT LAW — no draft legislation as at June 2026. The UPE and complying-loan planning in this chapter is framed on current law; if the proposal is enacted, the corporate-beneficiary strategy itself is repriced. See platform case <code>bucket-company-unwind-2026-budget</code> and knowledge module <code>rules/tax/proposed-trust-minimum-tax.md</code>.</p>
+  </div>
+
+  <div class="callout tip"><p><strong>Next:</strong> Chapter 07 covers section 100A in depth — the reimbursement agreement analysis, the PCG 2022/2 zone assessment, how the s100a-agent screens arrangements, and what the BBlood and Guardian AIT decisions mean for corporate beneficiary structures in the current risk environment.</p></div>
+</section>
